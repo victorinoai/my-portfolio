@@ -74,7 +74,11 @@ body:not(.admin) .filters{grid-template-columns:2fr 1fr auto}
 .hint{color:var(--gray);font-size:14px;margin:-8px 0 20px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
-.card.off{opacity:.55}
+.card.pending{border-color:rgba(232,69,10,.6)}
+.card .row{display:flex;gap:8px;margin-top:auto}
+.sect{font:24px/1.1 var(--ff-d);letter-spacing:.03em;color:var(--gray);margin:0 0 10px}.sect small{font:500 14px var(--ff)}
+#teamCards .cards{margin-bottom:28px}
+#pendingCount{color:var(--orange)}
 .card header{display:flex;justify-content:space-between;gap:8px;align-items:center}
 .card h3{font:600 18px/1.25 var(--ff)}
 .sub{margin:0;color:var(--gray);font-size:14px}
@@ -124,7 +128,7 @@ dialog h2{font:30px/1.1 var(--ff-d);margin-bottom:14px}
   <a class="brand" href="/">VICTO <span>Work</span></a>
   <nav id="tabs" aria-label="Sections" hidden>
     <a href="#deadlines" data-tab="deadlines">Deadlines</a>
-    <a href="#team" data-tab="team" data-admin>Team</a>
+    <a href="#team" data-tab="team" data-admin>Team <span id="pendingCount"></span></a>
     <a href="#clients" data-tab="clients">Clients</a>
   </nav>
   <div class="who" id="who" hidden><span id="whoName"></span><button id="signOut" class="ghost" type="button">Sign out</button></div>
@@ -139,7 +143,7 @@ dialog h2{font:30px/1.1 var(--ff-d);margin-bottom:14px}
 
   <section id="screenLogin" class="center" hidden>
     <h1>Team sign-in</h1>
-    <p>Enter your work email. We'll send you a sign-in link.</p>
+    <p>Enter your work email. We'll send you a sign-in link. First time here? Same box: Reb approves new people.</p>
     <form id="loginForm">
       <label for="loginEmail"><span>Email</span></label>
       <input id="loginEmail" type="email" required autocomplete="email">
@@ -162,8 +166,8 @@ dialog h2{font:30px/1.1 var(--ff-d);margin-bottom:14px}
 
   <section id="viewTeam" hidden>
     <div class="head"><h1>Team</h1></div>
-    <p class="hint">To add someone, go to Supabase: Authentication, then Users, then Invite user. They appear here after their first sign-in.</p>
-    <div class="cards" id="teamCards"></div>
+    <p class="hint">To add someone, send them victohq.com/work. After they sign in they appear here under Waiting for approval.</p>
+    <div id="teamCards"></div>
   </section>
 
   <section id="viewClients" hidden>
@@ -232,7 +236,8 @@ function demoApi() {
   const db = {
     people: [me,
       {id:'u2', email:'editor1@example.com', full_name:'Ana Cruz', title:'Video editor', role:'employee', active:true},
-      {id:'u3', email:'editor2@example.com', full_name:'Jomar Reyes', title:'AI artist', role:'employee', active:true}],
+      {id:'u3', email:'editor2@example.com', full_name:'Jomar Reyes', title:'AI artist', role:'employee', active:true},
+      {id:'u4', email:'new.hire@example.com', full_name:'new.hire', title:'', role:'employee', active:false, created_at:new Date().toISOString()}],
     clients: [
       {id:'c1', name:'Sample Skincare Co', lead_id:'u2', notes:'', active:true},
       {id:'c2', name:'Sample Supplements', lead_id:'u3', notes:'', active:true},
@@ -313,11 +318,11 @@ $('#loginForm').addEventListener('submit', async e => {
   const email = $('#loginEmail').value.trim(), btn = $('#loginBtn'), note = $('#loginNote');
   btn.disabled = true; note.textContent = 'Sending...';
   try {
-    const {error} = await api.sb.auth.signInWithOtp({email, options:{shouldCreateUser:false, emailRedirectTo:location.origin + '/work'}});
+    const {error} = await api.sb.auth.signInWithOtp({email, options:{shouldCreateUser:true, emailRedirectTo:location.origin + '/work'}});
     if (error) throw error;
     note.textContent = 'Check your inbox for the sign-in link.';
   } catch (err) {
-    note.textContent = /signup|not allowed|not found/i.test(err.message || '') ? 'That email is not on the team list. Ask Reb to invite you.' : 'Could not send the link: ' + (err.message || err);
+    note.textContent = /rate limit|too many/i.test(err.message || '') ? 'Too many sign-in emails just now. Wait a few minutes and try again.' : 'Could not send the link: ' + (err.message || err);
   } finally { btn.disabled = false; }
 });
 $('#signOut').addEventListener('click', () => api && api.signOut());
@@ -328,7 +333,10 @@ async function enter() {
   try { d = await api.load(); } catch (err) { message('Could not load', String(err.message || err), 'Try again', enter); return; }
   if (!d) { showLogin(); return; }
   S = d;
-  if (!S.me || !S.me.active) { message('No access', 'Your account is not active on the team list. Ask Reb.', 'Sign out', () => api.signOut()); return; }
+  if (!S.me || !S.me.active) {
+    message('Waiting for approval', 'You are signed in as ' + ((S.me && S.me.email) || 'this email') + '. Reb approves new team members; refresh this page once you have been approved.', 'Sign out', () => api.signOut());
+    return;
+  }
   document.body.classList.toggle('admin', isAdmin());
   $('#tabs').hidden = false; $('#who').hidden = false;
   $('#whoName').textContent = S.me.full_name || S.me.email;
@@ -351,7 +359,7 @@ function render() { renderDeadlines(); if (isAdmin()) renderTeam(); renderClient
 
 function fillFilters() {
   const fp = $('#fPerson'), fc = $('#fClient'), pv = fp.value, cv = fc.value;
-  fp.innerHTML = '<option value="">Everyone</option>' + S.people.map(p => `<option value="${esc(p.id)}">${esc(p.full_name || p.email)}</option>`).join('');
+  fp.innerHTML = '<option value="">Everyone</option>' + S.people.filter(p => p.active).map(p => `<option value="${esc(p.id)}">${esc(p.full_name || p.email)}</option>`).join('');
   fc.innerHTML = '<option value="">All clients</option>' + S.clients.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
   fp.value = S.people.some(p => p.id === pv) ? pv : '';
   fc.value = S.clients.some(c => c.id === cv) ? cv : '';
@@ -397,20 +405,33 @@ function renderDeadlines() {
 
 function renderTeam() {
   const t = todayStr();
-  $('#teamCards').innerHTML = S.people.map(p => {
+  const pending = S.people.filter(p => !p.active);
+  $('#pendingCount').textContent = pending.length ? '(' + pending.length + ')' : '';
+  const card = p => {
     const mine = S.jobs.filter(j => j.assignee_id === p.id && j.status !== 'delivered');
     const late = mine.filter(j => j.due_date && j.due_date < t).length;
     const next = mine.filter(j => j.due_date).sort(byDue)[0];
     const ids = new Set([...S.clients.filter(c => c.lead_id === p.id).map(c => c.id), ...mine.map(j => j.client_id).filter(Boolean)]);
     const tags = [...ids].map(id => `<span class="tag">${esc(cname(id))}</span>`).join('');
-    return `<article class="card${p.active ? '' : ' off'}">
+    if (!p.active) return `<article class="card pending">
+      <header><h3>${esc(p.full_name || p.email)}</h3></header>
+      <p class="sub">${esc(p.email)}</p>
+      <p class="sub">Signed up ${esc(p.created_at ? new Date(p.created_at).toLocaleDateString(undefined, {month:'short', day:'numeric'}) : '')}. No access yet.</p>
+      <div class="row"><button type="button" data-approve="${esc(p.id)}">Approve</button><button type="button" class="ghost" data-person="${esc(p.id)}">Edit</button></div>
+    </article>`;
+    return `<article class="card">
       <header><h3>${esc(p.full_name || p.email)}</h3><button type="button" class="ghost" data-person="${esc(p.id)}">Edit</button></header>
       <p class="sub">${esc(p.title || 'No role title')} · ${p.role === 'admin' ? 'Admin' : 'Employee'}${p.active ? '' : ' · access off'}</p>
       <dl><div><dt>Open</dt><dd>${mine.length}</dd></div><div><dt>Overdue</dt><dd class="${late ? 'late' : ''}">${late}</dd></div><div><dt>Next due</dt><dd>${next ? esc(fmtDate(next.due_date)) : '-'}</dd></div></dl>
       <p class="tags">${tags || '<span class="muted">No clients</span>'}</p>
       <a href="#deadlines" data-see="${esc(p.id)}">See their jobs</a>
     </article>`;
-  }).join('') || '<p class="empty">No one on the team yet.</p>';
+  };
+  const off = S.people.filter(p => !p.active);
+  const on = S.people.filter(p => p.active);
+  $('#teamCards').innerHTML =
+    (off.length ? `<h2 class="sect">Waiting for approval or access off <small>${off.length}</small></h2><div class="cards">${off.map(card).join('')}</div>` : '') +
+    `<h2 class="sect">Team <small>${on.length}</small></h2><div class="cards">${on.map(card).join('')}</div>`;
 }
 
 function renderClients() {
@@ -526,6 +547,14 @@ $('#jobList').addEventListener('click', e => {
   const j = S.jobs.find(x => x.id === b.dataset.edit); if (j) jobDialog(j);
 });
 $('#teamCards').addEventListener('click', e => {
+  const ok = e.target.closest('[data-approve]');
+  if (ok) {
+    const p = person(ok.dataset.approve); if (!p) return;
+    ok.disabled = true;
+    api.saveProfile({id:p.id, active:true}).then(r => { Object.assign(p, r); fillFilters(); render(); toast((p.full_name || p.email) + ' approved'); })
+      .catch(err => { ok.disabled = false; toast('Not approved: ' + (err.message || err), true); });
+    return;
+  }
   const b = e.target.closest('[data-person]');
   if (b) { const p = person(b.dataset.person); if (p) personDialog(p); return; }
   const a = e.target.closest('[data-see]');

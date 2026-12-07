@@ -2,7 +2,7 @@
 
 Hidden page for employees, clients and deadlines. It is not linked from the site,
 not in the sitemap, and tells search engines not to index it. Data sits behind
-an invite-only email sign-in (Supabase), so knowing the URL is not enough.
+an email sign-in (Supabase) and new people need your approval, so knowing the URL is not enough.
 
 Files:
 - `my-portfolio/work/index.html` — the page
@@ -14,24 +14,22 @@ Preview with sample data (nothing saved): `/work/?demo`
 ## Status (2026-12-08)
 
 Supabase project `victo-work` (org VICTORINO, ref `mjaqnxzpjektmzjdokas`, Asia-Pacific, free plan).
-Done: steps 1, 2, 4, 5 and the URL half of step 3. Left: paste the anon key (step 3), invites (6-8).
+Set up: tables and rules (`supabase/work-tracker.sql` + `supabase/work-tracker-approval.sql`),
+sign-up ON with admin approval, Site URL and redirect URL `https://victohq.com/work`, keys in `config.js`.
 The database password was auto-generated and not saved; reset it in Project Settings > Database if ever needed.
 
-## Setup (about 10 minutes)
+## Adding people
 
-1. Create a free project at supabase.com. Region: Singapore is closest to Davao.
-2. SQL Editor > New query > paste all of `supabase/work-tracker.sql` > Run.
-3. Project Settings > API: copy the Project URL and the `anon` `public` key into
-   `my-portfolio/work/config.js`. Never paste the `service_role` key.
-4. Authentication > Sign In / Providers > Email: turn OFF "Allow new users to sign up".
-5. Authentication > URL Configuration: Site URL `https://victohq.com/work`,
-   and add `https://victohq.com/work` to Redirect URLs.
-6. Authentication > Users > Invite user: invite yourself. Click the link in the email.
-7. SQL Editor, run (with your email):
-   `update public.profiles set role = 'admin' where email = 'you@example.com';`
-   Refresh /work. You now see everything.
-8. Invite each employee the same way (step 6). They show up on the Team tab after
-   their first sign-in. Set their name and role title there.
+1. Send them `https://victohq.com/work`.
+2. They enter their email and click the sign-in link they get. They see "Waiting for approval".
+3. You open the Team tab: they are under "Waiting for approval". Click Approve.
+
+Anyone who finds the link can request access, but sees nothing until you approve them.
+
+## First admin (one time)
+
+Sign in at /work yourself, then in Supabase SQL Editor run (with your email):
+`update public.profiles set role = 'admin', active = true where email = 'you@example.com';`
 
 ## Who sees what
 
@@ -41,7 +39,7 @@ The database password was auto-generated and not saved; reset it in Project Sett
 | Team tab | everyone, edit name/title/role, turn access off | hidden |
 | Clients | all, add/edit/delete | only clients on their jobs or that they lead |
 
-Turning someone's "Access on" off blocks them right away. To fully remove them,
+Turning someone's "Access on" off (Team tab > Edit) blocks them right away. To fully remove them,
 delete the user in Supabase > Authentication > Users.
 
 ## Notes

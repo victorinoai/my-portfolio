@@ -3,6 +3,7 @@
 -- Access model:
 --   admin    = sees and edits everything (Reb)
 --   employee = sees their own jobs and the clients on them, can change status/notes of their own jobs
+--   pending  = anyone who signed up through victohq.com/work; sees nothing until an admin approves them
 --   nobody else (no profile, inactive, or signed out) sees anything.
 
 create table if not exists public.profiles (
@@ -11,7 +12,7 @@ create table if not exists public.profiles (
   full_name  text not null default '',
   title      text not null default '',
   role       text not null default 'employee' check (role in ('admin', 'employee')),
-  active     boolean not null default true,
+  active     boolean not null default false,
   created_at timestamptz not null default now()
 );
 
@@ -47,12 +48,12 @@ language sql stable security definer set search_path = public as $$
   select exists (select 1 from public.profiles where id = auth.uid() and active and role = 'admin');
 $$;
 
--- New invited user -> profile row (employee by default)
+-- New user -> pending profile (employee, no access until an admin approves)
 create or replace function public.handle_new_user() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
-  insert into public.profiles (id, email, full_name)
-  values (new.id, new.email, coalesce(new.raw_user_meta_data->>'full_name', split_part(new.email, '@', 1)))
+  insert into public.profiles (id, email, full_name, active)
+  values (new.id, new.email, coalesce(new.raw_user_meta_data->>'full_name', split_part(new.email, '@', 1)), false)
   on conflict (id) do nothing;
   return new;
 end;
@@ -126,5 +127,5 @@ drop policy if exists clients_admin_write on public.clients;
 create policy clients_admin_write on public.clients for all to authenticated
   using (public.is_admin()) with check (public.is_admin());
 
--- AFTER you have signed in once yourself, make yourself admin (replace the email):
--- update public.profiles set role = 'admin' where email = 'you@example.com';
+-- AFTER you have signed in once yourself, make yourself an approved admin (replace the email):
+-- update public.profiles set role = 'admin', active = true where email = 'you@example.com';
