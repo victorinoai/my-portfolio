@@ -6,7 +6,7 @@ an email sign-in (Supabase) and new people need your approval, so knowing the UR
 
 Files:
 - `my-portfolio/work/index.html` — the page
-- `my-portfolio/work/config.js` — Supabase URL + anon key (empty until step 3)
+- `my-portfolio/work/config.js` — Supabase URL + public anon key
 - `supabase/work-tracker.sql` — tables and access rules (not served on the site)
 
 Preview with sample data (nothing saved): `/work/?demo`
