@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>VICTO Work</title>
+<link rel="icon" type="image/svg+xml" href="/favicon-v.svg?rev=4">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: internal studio tool, calm and exact.
+   IDEA: a production call sheet: dates hang on the left, the job and the owner sit beside them.
+   PICTURE: the deadline list itself, overdue rows lit in VICTO orange.
+   COLOUR and TYPE: victohq.com's own: near-black, burgundy panels, orange accent; Bebas Neue + DM Sans.
+   LAYOUT: sticky top bar, three tabs, one column of grouped rows; stacks under 600px. */
+:root{--bg:#0A0604;--panel:#160A04;--panel2:#21110a;--line:rgba(232,69,10,.18);--orange:#E8450A;--burnt:#C23B0A;--ink:#F5F0EB;--gray:#A8978E;--good:#7FB77E;--ff-d:'Bebas Neue',Impact,sans-serif;--ff:'DM Sans',system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--ff);-webkit-font-smoothing:antialiased;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{margin:0;font-weight:400}
+h1{font:clamp(34px,5vw,48px)/1.05 var(--ff-d);letter-spacing:.01em}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+[hidden]{display:none!important}
+body:not(.admin) [data-admin]{display:none!important}
+.top{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding:12px max(4vw,16px);background:rgba(10,6,4,.94);border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+.brand{font:28px/1 var(--ff-d);text-decoration:none;letter-spacing:.02em}.brand span{color:var(--orange)}
+#tabs{display:flex;gap:4px;flex:1;overflow-x:auto}
+#tabs a{padding:10px 14px;border-radius:8px;text-decoration:none;color:var(--gray);white-space:nowrap;font-weight:500}
+#tabs a[aria-current=page]{color:var(--ink);background:var(--panel2)}
+.who{display:flex;align-items:center;gap:10px;color:var(--gray);font-size:14px}
+button{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--orange);background:var(--orange);color:#fff;font-weight:600;cursor:pointer}
+button:hover{background:var(--burnt)}button:disabled{opacity:.5;cursor:default}
+button.ghost{background:transparent;border-color:var(--line);color:var(--ink);font-weight:500}button.ghost:hover{border-color:var(--orange)}
+button.danger{background:transparent;border-color:#b3412a;color:#ff8a70}
+input,select,textarea{min-height:44px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-size:16px;width:100%}
+select:disabled{opacity:.6}
+textarea{resize:vertical}
+.demo{background:var(--orange);color:#fff;text-align:center;padding:6px;font-size:14px;font-weight:600}
+main{max-width:1100px;margin:0 auto;padding:clamp(24px,4vw,48px) max(4vw,16px) 80px}
+.center{max-width:440px;margin:8vh auto;text-align:center}
+.center p{color:var(--gray)}
+#loginForm{display:grid;gap:10px;text-align:left;margin-top:24px}
+label span,.fld>span{display:block;font-size:14px;color:var(--gray);margin-bottom:4px}
+.note{min-height:1.5em;margin-top:14px}
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;margin-bottom:20px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+.stat b{display:block;font:clamp(36px,6vw,56px)/1 var(--ff-d)}
+.stat span{color:var(--gray);font-size:14px}
+.stat.late b{color:var(--orange)}
+.filters{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:10px;align-items:center;margin-bottom:28px}
+body:not(.admin) .filters{grid-template-columns:2fr 1fr auto}
+.chk{display:flex;align-items:center;gap:8px;white-space:nowrap;color:var(--gray);min-height:44px}
+.chk input{width:20px;min-height:20px;accent-color:var(--orange)}
+.group{margin-bottom:30px}
+.group h2{font:24px/1.1 var(--ff-d);letter-spacing:.03em;color:var(--gray);margin-bottom:10px;display:flex;gap:10px;align-items:baseline}
+.group.late h2{color:var(--orange)}
+.group h2 small{font:500 14px var(--ff);color:var(--gray)}
+.jobs{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.job{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:16px;align-items:center;padding:14px 16px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.job.late{border-color:rgba(232,69,10,.6);background:linear-gradient(90deg,rgba(232,69,10,.16),var(--panel) 40%)}
+.job.done{opacity:.6}
+.when b{display:block;font:28px/1 var(--ff-d);letter-spacing:.02em;white-space:nowrap}
+.when span{font-size:13px;color:var(--gray);white-space:nowrap}
+.job.late .when span{color:#ff8a5c}.job.soon .when span{color:var(--ink)}
+.what h3{font:600 17px/1.3 var(--ff);overflow-wrap:anywhere}
+.what p{margin:2px 0 0;color:var(--gray);font-size:14px}
+.what .notes{white-space:pre-wrap;color:var(--ink);opacity:.8}
+.acts{display:flex;gap:8px}.acts select{width:150px}
+.empty{padding:40px 20px;text-align:center;color:var(--gray);border:1px dashed var(--line);border-radius:14px}
+.hint{color:var(--gray);font-size:14px;margin:-8px 0 20px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.card.off{opacity:.55}
+.card header{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.card h3{font:600 18px/1.25 var(--ff)}
+.sub{margin:0;color:var(--gray);font-size:14px}
+.card dl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0}
+.card dt{font-size:13px;color:var(--gray)}.card dd{margin:0;font:30px/1 var(--ff-d)}.card dd.late{color:var(--orange)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+.tag{background:var(--panel2);border-radius:99px;padding:3px 10px;font-size:13px}
+.muted{color:var(--gray);font-size:14px}
+.card a{color:var(--orange);font-weight:600;font-size:14px;margin-top:auto;padding:6px 0}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--gray);font-weight:500}
+td.n{text-align:right;font-variant-numeric:tabular-nums}th.n{text-align:right}
+tr:last-child td{border-bottom:0}
+dialog{width:min(560px,94vw);background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:22px}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+dialog h2{font:30px/1.1 var(--ff-d);margin-bottom:14px}
+#dlgBody{display:grid;gap:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fld{display:block}.fld.inline{display:flex;gap:10px;align-items:center}.fld.inline input{width:20px;min-height:20px;accent-color:var(--orange)}.fld.inline span{margin:0}
+.actions{display:flex;gap:8px;margin-top:18px}.actions span{flex:1}
+.err{color:#ff8a70;min-height:1.2em;margin:10px 0 0;font-size:14px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-weight:600;transition:.2s;pointer-events:none;max-width:90vw}
+#toast.show{opacity:1;transform:translate(-50%,0)}#toast.bad{background:#ff8a70}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+@media (max-width:600px){
+  .top{gap:6px 12px}
+  #tabs{order:3;flex-basis:100%}
+  .who{margin-left:auto}
+  .filters,body:not(.admin) .filters{grid-template-columns:1fr 1fr}
+  .filters #fSearch{grid-column:1/-1}
+  .job{grid-template-columns:76px minmax(0,1fr);gap:10px 12px}
+  .when b{font-size:22px}
+  .acts{grid-column:1/-1}.acts select{flex:1;width:auto}
+  .stat{padding:10px 12px}
+  .two{grid-template-columns:1fr}
+  table{font-size:14px}
+  .stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}
+  .stack td{display:flow-root;border:0;padding:3px 16px;padding-inline-start:9em;text-align:start}
+  .stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--gray)}
+  .stack td:empty{display:none}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/">VICTO <span>Work</span></a>
+  <nav id="tabs" aria-label="Sections" hidden>
+    <a href="#deadlines" data-tab="deadlines">Deadlines</a>
+    <a href="#team" data-tab="team" data-admin>Team</a>
+    <a href="#clients" data-tab="clients">Clients</a>
+  </nav>
+  <div class="who" id="who" hidden><span id="whoName"></span><button id="signOut" class="ghost" type="button">Sign out</button></div>
+</header>
+<div id="demoBar" class="demo" hidden>Demo with sample data. Nothing is saved.</div>
+<main>
+  <section id="screenMsg" class="center">
+    <h1 id="msgTitle">Loading</h1>
+    <p id="msgText"></p>
+    <button id="msgBtn" type="button" hidden></button>
+  </section>
+
+  <section id="screenLogin" class="center" hidden>
+    <h1>Team sign-in</h1>
+    <p>Enter your work email. We'll send you a sign-in link.</p>
+    <form id="loginForm">
+      <label for="loginEmail"><span>Email</span></label>
+      <input id="loginEmail" type="email" required autocomplete="email">
+      <button type="submit" id="loginBtn">Send link</button>
+    </form>
+    <p id="loginNote" class="note" role="status"></p>
+  </section>
+
+  <section id="viewDeadlines" hidden>
+    <div class="head"><h1 id="dlTitle">Deadlines</h1><button id="addJob" type="button" data-admin>Add job</button></div>
+    <div class="stats" id="stats"></div>
+    <div class="filters">
+      <input id="fSearch" type="search" placeholder="Search jobs, clients, people" aria-label="Search">
+      <select id="fPerson" aria-label="Filter by employee" data-admin></select>
+      <select id="fClient" aria-label="Filter by client"></select>
+      <label class="chk"><input type="checkbox" id="fDone"> Show delivered</label>
+    </div>
+    <div id="jobList"></div>
+  </section>
+
+  <section id="viewTeam" hidden>
+    <div class="head"><h1>Team</h1></div>
+    <p class="hint">To add someone, go to Supabase: Authentication, then Users, then Invite user. They appear here after their first sign-in.</p>
+    <div class="cards" id="teamCards"></div>
+  </section>
+
+  <section id="viewClients" hidden>
+    <div class="head"><h1>Clients</h1><button id="addClient" type="button" data-admin>Add client</button></div>
+    <div id="clientTable"></div>
+  </section>
+</main>
+
+<dialog id="dlg">
+  <form id="dlgForm">
+    <h2 id="dlgTitle"></h2>
+    <div id="dlgBody"></div>
+    <p id="dlgErr" class="err" role="alert"></p>
+    <div class="actions">
+      <button type="button" id="dlgDelete" class="danger" hidden>Delete</button><span></span>
+      <button type="button" id="dlgCancel" class="ghost">Cancel</button>
+      <button type="submit" id="dlgSave">Save</button>
+    </div>
+  </form>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="/work/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const STATUS = {todo:'To do', in_progress:'In progress', review:'In review', delivered:'Delivered'};
+const cfg = window.WORK_CONFIG || {};
+const demo = new URLSearchParams(location.search).has('demo');
+let api = null;
+let S = {me:null, people:[], clients:[], jobs:[]};
+
+// Dates: local calendar days, never UTC
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const todayStr = () => ymd(new Date());
+const addDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return ymd(d); };
+const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const daysFrom = s => Math.round((parse(s) - parse(todayStr())) / 864e5);
+const fmtDate = s => parse(s).toLocaleDateString(undefined, {month:'short', day:'numeric'});
+const rel = n => n === 0 ? 'today' : n === 1 ? 'tomorrow' : n === -1 ? '1 day late' : n < 0 ? (-n) + ' days late' : 'in ' + n + ' days';
+const byDue = (a, b) => (a.due_date || '9999').localeCompare(b.due_date || '9999');
+
+const isAdmin = () => !!(S.me && S.me.role === 'admin');
+const person = id => S.people.find(p => p.id === id);
+const client = id => S.clients.find(c => c.id === id);
+const pname = id => { if (!id) return 'Unassigned'; const p = person(id); return p ? (p.full_name || p.email) : 'Teammate'; };
+const cname = id => { if (!id) return 'No client'; const c = client(id); return c ? c.name : 'Client'; };
+
+function toast(msg, bad) {
+  const t = $('#toast'); t.textContent = msg; t.className = bad ? 'show bad' : 'show';
+  clearTimeout(toast.t); toast.t = setTimeout(() => { t.className = ''; }, 3500);
+}
+function show(id) { for (const s of document.querySelectorAll('main>section')) s.hidden = s.id !== id; }
+function message(title, text, btnLabel, fn) {
+  $('#msgTitle').textContent = title; $('#msgText').textContent = text || '';
+  const b = $('#msgBtn'); b.hidden = !btnLabel; b.textContent = btnLabel || ''; b.onclick = fn || null;
+  show('screenMsg');
+}
+
+// ---------- Data backends ----------
+function demoApi() {
+  const me = {id:'u1', email:'owner@example.com', full_name:'Reb', title:'Founder', role:'admin', active:true};
+  const db = {
+    people: [me,
+      {id:'u2', email:'editor1@example.com', full_name:'Ana Cruz', title:'Video editor', role:'employee', active:true},
+      {id:'u3', email:'editor2@example.com', full_name:'Jomar Reyes', title:'AI artist', role:'employee', active:true}],
+    clients: [
+      {id:'c1', name:'Sample Skincare Co', lead_id:'u2', notes:'', active:true},
+      {id:'c2', name:'Sample Supplements', lead_id:'u3', notes:'', active:true},
+      {id:'c3', name:'Sample Pet Brand', lead_id:'u2', notes:'', active:true}],
+    jobs: [
+      {id:'j1', title:'Hook Test Pack: 3 hooks, 30s master', client_id:'c1', assignee_id:'u2', due_date:addDays(-2), status:'in_progress', notes:'Waiting on product shots'},
+      {id:'j2', title:'UGC ad v2 captions and sound', client_id:'c2', assignee_id:'u3', due_date:addDays(0), status:'review', notes:''},
+      {id:'j3', title:'9:16 and 4:5 cutdowns', client_id:'c1', assignee_id:'u2', due_date:addDays(3), status:'todo', notes:''},
+      {id:'j4', title:'Monthly concepts batch (8)', client_id:'c3', assignee_id:'u3', due_date:addDays(12), status:'todo', notes:''},
+      {id:'j5', title:'Brand voice test', client_id:'c3', assignee_id:null, due_date:null, status:'todo', notes:''},
+      {id:'j6', title:'Product reveal shot fixes', client_id:'c2', assignee_id:'u2', due_date:addDays(-5), status:'delivered', notes:''}]
+  };
+  let n = 100;
+  const up = (key, row) => {
+    const arr = db[key];
+    if (row.id) { const i = arr.findIndex(x => x.id === row.id); arr[i] = {...arr[i], ...row}; return {...arr[i]}; }
+    const r = {...row, id:'x' + (n++)}; arr.push(r); return {...r};
+  };
+  return {
+    load: async () => ({me:{...me}, people:db.people.map(x => ({...x})), clients:db.clients.map(x => ({...x})), jobs:db.jobs.map(x => ({...x}))}),
+    saveJob: async r => up('jobs', r),
+    delJob: async id => { db.jobs = db.jobs.filter(x => x.id !== id); },
+    saveClient: async r => up('clients', r),
+    delClient: async id => { db.clients = db.clients.filter(x => x.id !== id); db.jobs.forEach(j => { if (j.client_id === id) j.client_id = null; }); },
+    saveProfile: async r => up('people', r),
+    signOut: async () => toast('Demo: sign-out does nothing here')
+  };
+}
+
+function sbApi(sb) {
+  const chk = ({data, error}) => { if (error) throw error; return data; };
+  const save = async (table, r) => {
+    const {id, ...rest} = r;
+    return chk(id ? await sb.from(table).update(rest).eq('id', id).select().single()
+                  : await sb.from(table).insert(rest).select().single());
+  };
+  return {
+    sb,
+    async load() {
+      const {data:{user}} = await sb.auth.getUser();
+      if (!user) return null;
+      const [me, people, clients, jobs] = await Promise.all([
+        sb.from('profiles').select('*').eq('id', user.id).maybeSingle(),
+        sb.from('profiles').select('*').order('full_name'),
+        sb.from('clients').select('*').order('name'),
+        sb.from('jobs').select('*').order('due_date', {ascending:true, nullsFirst:false})
+      ]);
+      return {me:chk(me), people:chk(people), clients:chk(clients), jobs:chk(jobs)};
+    },
+    saveJob: r => save('jobs', r),
+    delJob: async id => chk(await sb.from('jobs').delete().eq('id', id)),
+    saveClient: r => save('clients', r),
+    delClient: async id => chk(await sb.from('clients').delete().eq('id', id)),
+    saveProfile: r => save('profiles', r),
+    signOut: () => sb.auth.signOut()
+  };
+}
+
+// ---------- Boot and sign-in ----------
+function boot() {
+  if (demo) { api = demoApi(); $('#demoBar').hidden = false; enter(); return; }
+  if (!cfg.supabaseUrl || !cfg.supabaseAnonKey) { message('Setup needed', 'This page is not connected to its database yet. Follow WORK-SETUP.md in the site repo.'); return; }
+  if (!window.supabase) { message('Could not load', 'The sign-in library did not load. Check your connection and refresh.'); return; }
+  const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
+  api = sbApi(sb);
+  let inside = false;
+  sb.auth.onAuthStateChange((event, session) => {
+    if (session && !inside) { inside = true; setTimeout(enter, 0); }
+    else if (!session) { inside = false; S = {me:null, people:[], clients:[], jobs:[]}; showLogin(); }
+  });
+}
+function showLogin() {
+  $('#tabs').hidden = true; $('#who').hidden = true; document.body.classList.remove('admin');
+  $('#loginNote').textContent = ''; show('screenLogin');
+}
+$('#loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const email = $('#loginEmail').value.trim(), btn = $('#loginBtn'), note = $('#loginNote');
+  btn.disabled = true; note.textContent = 'Sending...';
+  try {
+    const {error} = await api.sb.auth.signInWithOtp({email, options:{shouldCreateUser:false, emailRedirectTo:location.origin + '/work'}});
+    if (error) throw error;
+    note.textContent = 'Check your inbox for the sign-in link.';
+  } catch (err) {
+    note.textContent = /signup|not allowed|not found/i.test(err.message || '') ? 'That email is not on the team list. Ask Reb to invite you.' : 'Could not send the link: ' + (err.message || err);
+  } finally { btn.disabled = false; }
+});
+$('#signOut').addEventListener('click', () => api && api.signOut());
+
+async function enter() {
+  message('Loading', '');
+  let d;
+  try { d = await api.load(); } catch (err) { message('Could not load', String(err.message || err), 'Try again', enter); return; }
+  if (!d) { showLogin(); return; }
+  S = d;
+  if (!S.me || !S.me.active) { message('No access', 'Your account is not active on the team list. Ask Reb.', 'Sign out', () => api.signOut()); return; }
+  document.body.classList.toggle('admin', isAdmin());
+  $('#tabs').hidden = false; $('#who').hidden = false;
+  $('#whoName').textContent = S.me.full_name || S.me.email;
+  $('#dlTitle').textContent = isAdmin() ? 'Deadlines' : 'My deadlines';
+  fillFilters(); route();
+}
+
+// ---------- Routing and rendering ----------
+const VIEWS = ['deadlines', 'team', 'clients'];
+function route() {
+  if (!S.me) return;
+  let v = location.hash.slice(1) || 'deadlines';
+  if (!VIEWS.includes(v) || (v === 'team' && !isAdmin())) v = 'deadlines';
+  show('view' + v[0].toUpperCase() + v.slice(1));
+  for (const a of document.querySelectorAll('#tabs a')) a.setAttribute('aria-current', a.dataset.tab === v ? 'page' : 'false');
+  render();
+}
+window.addEventListener('hashchange', route);
+function render() { renderDeadlines(); if (isAdmin()) renderTeam(); renderClients(); }
+
+function fillFilters() {
+  const fp = $('#fPerson'), fc = $('#fClient'), pv = fp.value, cv = fc.value;
+  fp.innerHTML = '<option value="">Everyone</option>' + S.people.map(p => `<option value="${esc(p.id)}">${esc(p.full_name || p.email)}</option>`).join('');
+  fc.innerHTML = '<option value="">All clients</option>' + S.clients.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+  fp.value = S.people.some(p => p.id === pv) ? pv : '';
+  fc.value = S.clients.some(c => c.id === cv) ? cv : '';
+}
+for (const id of ['#fSearch', '#fPerson', '#fClient', '#fDone']) $(id).addEventListener('input', renderDeadlines);
+
+const statusSelect = (j, can) => `<select data-status="${esc(j.id)}" aria-label="Status of ${esc(j.title)}"${can ? '' : ' disabled'}>` +
+  Object.entries(STATUS).map(([k, v]) => `<option value="${k}"${k === j.status ? ' selected' : ''}>${v}</option>`).join('') + '</select>';
+
+function jobRow(j) {
+  const n = j.due_date ? daysFrom(j.due_date) : null;
+  const done = j.status === 'delivered';
+  const cls = done ? 'done' : n !== null && n < 0 ? 'late' : n !== null && n <= 2 ? 'soon' : '';
+  const can = isAdmin() || j.assignee_id === S.me.id;
+  return `<li class="job ${cls}">
+    <div class="when">${j.due_date ? `<b>${esc(fmtDate(j.due_date))}</b><span>${done ? 'delivered' : esc(rel(n))}</span>` : '<b>No date</b>'}</div>
+    <div class="what"><h3>${esc(j.title)}</h3><p>${esc(cname(j.client_id))} · ${esc(pname(j.assignee_id))}</p>${j.notes ? `<p class="notes">${esc(j.notes)}</p>` : ''}</div>
+    <div class="acts">${statusSelect(j, can)}${can ? `<button type="button" class="ghost" data-edit="${esc(j.id)}">${isAdmin() ? 'Edit' : 'Notes'}</button>` : ''}</div>
+  </li>`;
+}
+
+function renderDeadlines() {
+  const t = todayStr(), q = $('#fSearch').value.trim().toLowerCase();
+  const fp = $('#fPerson').value, fc = $('#fClient').value, withDone = $('#fDone').checked;
+  const js = S.jobs.filter(j => (!fp || j.assignee_id === fp) && (!fc || j.client_id === fc) &&
+    (!q || (j.title + ' ' + cname(j.client_id) + ' ' + pname(j.assignee_id) + ' ' + (j.notes || '')).toLowerCase().includes(q)));
+  const open = js.filter(j => j.status !== 'delivered').sort(byDue);
+  const late = open.filter(j => j.due_date && j.due_date < t);
+  const week = open.filter(j => j.due_date && j.due_date >= t && daysFrom(j.due_date) <= 7);
+  const groups = [
+    ['Overdue', late, 'late'], ['Next 7 days', week, ''],
+    ['Later', open.filter(j => j.due_date && daysFrom(j.due_date) > 7), ''],
+    ['No due date', open.filter(j => !j.due_date), '']];
+  if (withDone) groups.push(['Delivered', js.filter(j => j.status === 'delivered').sort((a, b) => byDue(b, a)), 'done']);
+  $('#stats').innerHTML = `<div class="stat late"><b>${late.length}</b><span>Overdue</span></div>
+    <div class="stat"><b>${week.length}</b><span>Due in 7 days</span></div>
+    <div class="stat"><b>${open.length}</b><span>Open jobs</span></div>`;
+  const filtered = q || fp || fc;
+  const html = groups.filter(g => g[1].length).map(([label, list, cls]) =>
+    `<section class="group ${cls}"><h2>${label} <small>${list.length}</small></h2><ul class="jobs">${list.map(jobRow).join('')}</ul></section>`).join('');
+  $('#jobList').innerHTML = html || `<p class="empty">${filtered ? 'No jobs match these filters.' : isAdmin() ? 'No open jobs. Add the first one with Add job.' : 'Nothing assigned to you right now.'}</p>`;
+}
+
+function renderTeam() {
+  const t = todayStr();
+  $('#teamCards').innerHTML = S.people.map(p => {
+    const mine = S.jobs.filter(j => j.assignee_id === p.id && j.status !== 'delivered');
+    const late = mine.filter(j => j.due_date && j.due_date < t).length;
+    const next = mine.filter(j => j.due_date).sort(byDue)[0];
+    const ids = new Set([...S.clients.filter(c => c.lead_id === p.id).map(c => c.id), ...mine.map(j => j.client_id).filter(Boolean)]);
+    const tags = [...ids].map(id => `<span class="tag">${esc(cname(id))}</span>`).join('');
+    return `<article class="card${p.active ? '' : ' off'}">
+      <header><h3>${esc(p.full_name || p.email)}</h3><button type="button" class="ghost" data-person="${esc(p.id)}">Edit</button></header>
+      <p class="sub">${esc(p.title || 'No role title')} · ${p.role === 'admin' ? 'Admin' : 'Employee'}${p.active ? '' : ' · access off'}</p>
+      <dl><div><dt>Open</dt><dd>${mine.length}</dd></div><div><dt>Overdue</dt><dd class="${late ? 'late' : ''}">${late}</dd></div><div><dt>Next due</dt><dd>${next ? esc(fmtDate(next.due_date)) : '-'}</dd></div></dl>
+      <p class="tags">${tags || '<span class="muted">No clients</span>'}</p>
+      <a href="#deadlines" data-see="${esc(p.id)}">See their jobs</a>
+    </article>`;
+  }).join('') || '<p class="empty">No one on the team yet.</p>';
+}
+
+function renderClients() {
+  const t = todayStr();
+  if (!S.clients.length) { $('#clientTable').innerHTML = `<p class="empty">${isAdmin() ? 'No clients yet. Add one with Add client.' : 'No clients linked to your jobs yet.'}</p>`; return; }
+  const rows = S.clients.map(c => {
+    const open = S.jobs.filter(j => j.client_id === c.id && j.status !== 'delivered');
+    const late = open.filter(j => j.due_date && j.due_date < t).length;
+    const next = open.filter(j => j.due_date).sort(byDue)[0];
+    const lead = c.lead_id ? pname(c.lead_id) : 'None';
+    return `<tr><td><strong>${esc(c.name)}</strong></td><td>${esc(lead)}</td>
+      <td class="n">${open.length}${late ? ` <span style="color:var(--orange)">(${late} late)</span>` : ''}</td>
+      <td>${next ? esc(fmtDate(next.due_date)) + ' · ' + esc(rel(daysFrom(next.due_date))) : '-'}</td>
+      <td data-admin>${isAdmin() ? `<button type="button" class="ghost" data-client="${esc(c.id)}">Edit</button>` : ''}</td></tr>`;
+  }).join('');
+  $('#clientTable').innerHTML = `<table class="stack"><thead><tr><th>Client</th><th>Lead</th><th class="n">Open jobs</th><th>Next deadline</th><th data-admin></th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+// ---------- Dialog ----------
+let onSave = null, onDel = null;
+const fld = (label, html) => `<label class="fld"><span>${label}</span>${html}</label>`;
+const opts = (list, sel, blank) => `<option value="">${blank}</option>` + list.map(x => `<option value="${esc(x.id)}"${x.id === sel ? ' selected' : ''}>${esc(x.label)}</option>`).join('');
+const peopleOpts = sel => opts(S.people.filter(p => p.active || p.id === sel).map(p => ({id:p.id, label:p.full_name || p.email})), sel, 'Unassigned');
+const clientOpts = sel => opts(S.clients.map(c => ({id:c.id, label:c.name})), sel, 'No client');
+
+function openDlg(title, body, save, del) {
+  $('#dlgTitle').textContent = title; $('#dlgBody').innerHTML = body; $('#dlgErr').textContent = '';
+  onSave = save; onDel = del;
+  const d = $('#dlgDelete'); d.hidden = !del; d.textContent = 'Delete'; d.dataset.arm = '';
+  $('#dlg').showModal();
+  const f = $('#dlgBody').querySelector('input,textarea,select'); if (f) f.focus();
+}
+$('#dlgCancel').addEventListener('click', () => $('#dlg').close());
+$('#dlgForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = Object.fromEntries(new FormData($('#dlgForm')));
+  const b = $('#dlgSave'); b.disabled = true;
+  try { await onSave(f); $('#dlg').close(); fillFilters(); render(); toast('Saved'); }
+  catch (err) { $('#dlgErr').textContent = 'Not saved: ' + (err.message || err); }
+  finally { b.disabled = false; }
+});
+$('#dlgDelete').addEventListener('click', async () => {
+  const d = $('#dlgDelete');
+  if (!d.dataset.arm) { d.dataset.arm = '1'; d.textContent = 'Click again to delete'; return; }
+  try { await onDel(); $('#dlg').close(); fillFilters(); render(); toast('Deleted'); }
+  catch (err) { $('#dlgErr').textContent = 'Not deleted: ' + (err.message || err); }
+});
+
+function jobDialog(j) {
+  if (!isAdmin()) {
+    openDlg(j.title, fld('Notes', `<textarea name="notes" rows="5" maxlength="4000">${esc(j.notes)}</textarea>`),
+      async f => { Object.assign(j, await api.saveJob({id:j.id, notes:f.notes || ''})); });
+    return;
+  }
+  const x = j || {status:'todo'};
+  openDlg(j ? 'Edit job' : 'Add job',
+    fld('Job', `<input name="title" required maxlength="300" value="${esc(x.title)}" placeholder="e.g. Hook Test Pack, 3 hooks">`) +
+    `<div class="two">${fld('Client', `<select name="client_id">${clientOpts(x.client_id)}</select>`)}${fld('Assigned to', `<select name="assignee_id">${peopleOpts(x.assignee_id)}</select>`)}</div>` +
+    `<div class="two">${fld('Due date', `<input type="date" name="due_date" value="${esc(x.due_date)}">`)}${fld('Status', `<select name="status">${Object.entries(STATUS).map(([k, v]) => `<option value="${k}"${k === x.status ? ' selected' : ''}>${v}</option>`).join('')}</select>`)}</div>` +
+    fld('Notes', `<textarea name="notes" rows="3" maxlength="4000">${esc(x.notes)}</textarea>`),
+    async f => {
+      const row = {title:f.title.trim(), client_id:f.client_id || null, assignee_id:f.assignee_id || null, due_date:f.due_date || null, status:f.status, notes:f.notes || ''};
+      if (!row.title) throw new Error('Job name is required');
+      if (j) { row.id = j.id; Object.assign(j, await api.saveJob(row)); } else S.jobs.push(await api.saveJob(row));
+    },
+    j ? async () => { await api.delJob(j.id); S.jobs = S.jobs.filter(y => y.id !== j.id); } : null);
+}
+
+function clientDialog(c) {
+  const x = c || {};
+  openDlg(c ? 'Edit client' : 'Add client',
+    fld('Client name', `<input name="name" required maxlength="200" value="${esc(x.name)}">`) +
+    fld('Lead on our side', `<select name="lead_id">${peopleOpts(x.lead_id)}</select>`) +
+    fld('Notes', `<textarea name="notes" rows="3" maxlength="4000" placeholder="Contact, links, usage terms">${esc(x.notes)}</textarea>`),
+    async f => {
+      const row = {name:f.name.trim(), lead_id:f.lead_id || null, notes:f.notes || ''};
+      if (!row.name) throw new Error('Client name is required');
+      if (c) { row.id = c.id; Object.assign(c, await api.saveClient(row)); } else S.clients.push(await api.saveClient(row));
+      S.clients.sort((a, b) => a.name.localeCompare(b.name));
+    },
+    c ? async () => { await api.delClient(c.id); S.clients = S.clients.filter(y => y.id !== c.id); S.jobs.forEach(j => { if (j.client_id === c.id) j.client_id = null; }); } : null);
+}
+
+function personDialog(p) {
+  const self = p.id === S.me.id;
+  openDlg('Edit ' + (p.full_name || p.email),
+    `<p class="muted">${esc(p.email)}</p>` +
+    fld('Name', `<input name="full_name" maxlength="120" value="${esc(p.full_name)}">`) +
+    fld('Role title', `<input name="title" maxlength="120" value="${esc(p.title)}" placeholder="e.g. Video editor">`) +
+    (self ? '<p class="muted">You can\'t remove your own admin access here.</p>' :
+      fld('Access', `<select name="role"><option value="employee"${p.role === 'employee' ? ' selected' : ''}>Employee: sees own jobs</option><option value="admin"${p.role === 'admin' ? ' selected' : ''}>Admin: sees everything</option></select>`) +
+      `<label class="fld inline"><input type="checkbox" name="active"${p.active ? ' checked' : ''}><span>Access on</span></label>`),
+    async f => {
+      const row = {id:p.id, full_name:(f.full_name || '').trim(), title:(f.title || '').trim()};
+      if (!self) { row.role = f.role; row.active = f.active === 'on'; }
+      Object.assign(p, await api.saveProfile(row));
+    });
+}
+
+// ---------- Events ----------
+$('#addJob').addEventListener('click', () => jobDialog(null));
+$('#addClient').addEventListener('click', () => clientDialog(null));
+$('#jobList').addEventListener('change', async e => {
+  const sel = e.target.closest('select[data-status]'); if (!sel) return;
+  const j = S.jobs.find(x => x.id === sel.dataset.status); if (!j) return;
+  const prev = j.status; j.status = sel.value; sel.disabled = true;
+  try { Object.assign(j, await api.saveJob({id:j.id, status:sel.value})); toast('Marked ' + STATUS[j.status].toLowerCase()); }
+  catch (err) { j.status = prev; toast('Not saved: ' + (err.message || err), true); }
+  render();
+});
+$('#jobList').addEventListener('click', e => {
+  const b = e.target.closest('[data-edit]'); if (!b) return;
+  const j = S.jobs.find(x => x.id === b.dataset.edit); if (j) jobDialog(j);
+});
+$('#teamCards').addEventListener('click', e => {
+  const b = e.target.closest('[data-person]');
+  if (b) { const p = person(b.dataset.person); if (p) personDialog(p); return; }
+  const a = e.target.closest('[data-see]');
+  if (a) { $('#fPerson').value = a.dataset.see; $('#fClient').value = ''; $('#fSearch').value = ''; }
+});
+$('#clientTable').addEventListener('click', e => {
+  const b = e.target.closest('[data-client]'); if (!b) return;
+  const c = client(b.dataset.client); if (c) clientDialog(c);
+});
+
+boot();
+}
+</script>
+</body>
+</html>
