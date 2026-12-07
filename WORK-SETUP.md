@@ -44,6 +44,10 @@ delete the user in Supabase > Authentication > Users.
 
 ## Notes
 
-- Supabase free email sending is rate-limited (a few emails per hour). Fine for a
-  small team; for more, connect your own SMTP in Authentication > Emails.
+- Sign-in emails go through Resend (account victorino.rhv, domain victohq.com, Tokyo),
+  sender "VICTO Work <team@victohq.com>", connected with Resend's Supabase integration
+  (API key "Supabase Integration"). DNS records in Namecheap: CNAME `send`, CNAME `rsend`,
+  TXT `resend._domainkey`, TXT `_dmarc`. Resend free tier: 3,000 emails/month.
+- Resend has read/write access to the VICTORINO Supabase org (Auth, Projects); revoke in
+  Supabase > Organization > OAuth Apps if ever needed.
 - Free Supabase projects pause after 7 days with no use. Opening /work counts as use.
