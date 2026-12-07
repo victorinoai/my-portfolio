@@ -9,7 +9,10 @@ Files:
 - `my-portfolio/work/config.js` — Supabase URL + public anon key
 - `supabase/work-tracker.sql` — tables and access rules (not served on the site)
 
-Preview with sample data (nothing saved): `/work/?demo`
+Preview with sample data (nothing saved): `/work/?demo` (as admin) or `/work/?demo=staff` (as an employee).
+
+Screens: admin opens on **Week** (Mon to Sun board, overdue pinned left), employees open on
+**Today** (overdue, due today, next up). **List** is the full searchable list with delivered jobs.
 
 ## Status (2026-12-08)
 

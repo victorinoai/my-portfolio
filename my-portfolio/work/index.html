@@ -11,13 +11,15 @@
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: internal studio tool, calm and exact.
-   IDEA: a production call sheet: dates hang on the left, the job and the owner sit beside them.
-   PICTURE: the deadline list itself, overdue rows lit in VICTO orange.
+   IDEA: a production call board: the week laid out like an edit timeline, one column per day,
+         overdue work pinned at the left edge where it can't be ignored.
+   PICTURE: the board itself; today's column and late cards lit in VICTO orange.
    COLOUR and TYPE: victohq.com's own: near-black, burgundy panels, orange accent; Bebas Neue + DM Sans.
-   LAYOUT: sticky top bar, three tabs, one column of grouped rows; stacks under 600px. */
+   LAYOUT: sticky top bar with underline tabs. Admin opens on Week, employees on Today.
+           Board scrolls sideways on tablets and stacks into day rows under 760px. */
 :root{--bg:#0A0604;--panel:#160A04;--panel2:#21110a;--line:rgba(232,69,10,.18);--orange:#E8450A;--burnt:#C23B0A;--ink:#F5F0EB;--gray:#A8978E;--good:#7FB77E;--ff-d:'Bebas Neue',Impact,sans-serif;--ff:'DM Sans',system-ui,sans-serif;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--ff);-webkit-font-smoothing:antialiased;overflow-x:clip}
+body{margin:0;background:radial-gradient(1200px 420px at 50% -220px,rgba(232,69,10,.10),transparent 70%) no-repeat,var(--bg);color:var(--ink);font:16px/1.55 var(--ff);-webkit-font-smoothing:antialiased;overflow-x:clip;min-height:100vh}
 button,input,select,textarea{font:inherit;color:inherit}
 h1,h2,h3{margin:0;font-weight:400}
 h1{font:clamp(34px,5vw,48px)/1.05 var(--ff-d);letter-spacing:.01em}
@@ -28,8 +30,10 @@ body:not(.admin) [data-admin]{display:none!important}
 .top{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding:12px max(4vw,16px);background:rgba(10,6,4,.94);border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
 .brand{font:28px/1 var(--ff-d);text-decoration:none;letter-spacing:.02em}.brand span{color:var(--orange)}
 #tabs{display:flex;gap:4px;flex:1;overflow-x:auto}
-#tabs a{padding:10px 14px;border-radius:8px;text-decoration:none;color:var(--gray);white-space:nowrap;font-weight:500}
-#tabs a[aria-current=page]{color:var(--ink);background:var(--panel2)}
+#tabs a{padding:10px 12px;text-decoration:none;color:var(--gray);white-space:nowrap;font-weight:500;transition:color .15s}
+#tabs a:hover{color:var(--ink)}
+#tabs a[aria-current=page]{color:var(--ink);box-shadow:inset 0 -2px var(--orange)}
+body.admin [data-staff]{display:none!important}
 .who{display:flex;align-items:center;gap:10px;color:var(--gray);font-size:14px}
 button{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--orange);background:var(--orange);color:#fff;font-weight:600;cursor:pointer}
 button:hover{background:var(--burnt)}button:disabled{opacity:.5;cursor:default}
@@ -103,7 +107,56 @@ dialog h2{font:30px/1.1 var(--ff-d);margin-bottom:14px}
 .err{color:#ff8a70;min-height:1.2em;margin:10px 0 0;font-size:14px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-weight:600;transition:.2s;pointer-events:none;max-width:90vw}
 #toast.show{opacity:1;transform:translate(-50%,0)}#toast.bad{background:#ff8a70}
-@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+/* Week board */
+main.wide{max-width:1480px}
+.kicker{margin:0 0 6px;color:var(--gray);font-size:14px}
+.wknav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.wknav .ghost{padding:0 14px}
+.wkbar{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.wksum{display:flex;gap:20px;color:var(--gray);font-size:14px;align-items:baseline}
+.wksum b{font:28px/1 var(--ff-d);color:var(--ink);margin-right:5px;letter-spacing:.02em}
+.wksum .hot b{color:var(--orange)}
+.wkf{display:flex;gap:8px}.wkf select{width:auto;min-width:170px}
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(150px,1fr);gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:32px;scrollbar-color:rgba(232,69,10,.45) transparent}
+.col{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px;min-height:300px;display:flex;flex-direction:column;gap:8px}
+.col>header{display:flex;align-items:baseline;gap:6px;padding:2px 4px 8px;border-bottom:1px solid var(--line)}
+.col>header b{font:22px/1 var(--ff-d);letter-spacing:.05em;color:var(--gray);font-weight:400}
+.col .dn{font:22px/1 var(--ff-d);color:var(--ink)}
+.col>header em{font-style:normal;font-size:11px;font-weight:700;color:var(--orange);text-transform:uppercase;letter-spacing:.1em}
+.col>header small{margin-left:auto;font-size:13px;color:var(--gray)}
+.col.past{background:rgba(22,10,4,.45)}
+.col.past .dn{color:var(--gray)}
+.col.today{border-color:var(--orange);background:linear-gradient(180deg,rgba(232,69,10,.12),var(--panel) 140px)}
+.col.today>header b{color:var(--orange)}
+.col.over{border-color:rgba(232,69,10,.55);background:linear-gradient(180deg,rgba(232,69,10,.2),rgba(232,69,10,.04))}
+.col.over>header b{color:var(--orange)}
+.col ul,.trayl{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.none{margin:0;padding:4px;color:var(--gray);opacity:.5;font-size:14px}
+.jc{display:flex;flex-direction:column;align-items:stretch;gap:3px;width:100%;min-height:0;padding:10px 12px;text-align:left;background:var(--panel2);border:1px solid transparent;border-radius:10px;color:var(--ink);font-weight:400;cursor:pointer;transition:border-color .15s,transform .15s}
+.jc:hover{background:var(--panel2);border-color:rgba(232,69,10,.55);transform:translateY(-1px)}
+div.jc{cursor:default}div.jc:hover{transform:none;border-color:transparent}
+.jc.late{border-color:rgba(232,69,10,.45)}
+.jc.done{opacity:.5}.jc.done .jc-t{text-decoration:line-through;text-decoration-color:rgba(245,240,235,.4)}
+.jc-l{font-size:11px;font-weight:700;color:#ff8a5c;text-transform:uppercase;letter-spacing:.08em}
+.jc-t{font-weight:600;font-size:14px;line-height:1.3;overflow-wrap:anywhere}
+.jc-c{font-size:13px;color:var(--gray);line-height:1.3}
+.jc-f{display:flex;align-items:center;gap:6px;margin-top:5px;font-size:12px;color:var(--gray);flex-wrap:wrap}
+.av{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#3a1e12;color:var(--ink);font-size:10px;font-weight:700;letter-spacing:.02em}
+.pill{margin-left:auto;display:inline-flex;align-items:center;gap:5px;font-size:12px;white-space:nowrap}
+.pill::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}
+.s-todo{color:var(--gray)}.s-in_progress{color:var(--orange)}.s-review{color:#F2B544}.s-delivered{color:var(--good)}
+.trayl{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+#tray .jc{background:var(--panel);border-color:var(--line)}#tray .jc:hover{border-color:rgba(232,69,10,.55)}
+@media (prefers-reduced-motion:reduce){#toast,.jc{transition:none}.jc:hover{transform:none}}
+@media (max-width:760px){
+  .board{grid-auto-flow:row;grid-auto-columns:auto;overflow:visible}
+  .col{min-height:0}
+  .col.empty{flex-direction:row;align-items:center;padding:8px 12px}
+  .col.empty>header{border:0;padding:0}
+  .col.empty .none{margin-left:auto;padding:0}
+  .wkf{width:100%}.wkf select{flex:1;min-width:0}
+  .wknav{width:100%}.wknav #addJobW{margin-left:auto}
+}
 @media (max-width:600px){
   .top{gap:6px 12px}
   #tabs{order:3;flex-basis:100%}
@@ -127,7 +180,9 @@ dialog h2{font:30px/1.1 var(--ff-d);margin-bottom:14px}
 <header class="top">
   <a class="brand" href="/">VICTO <span>Work</span></a>
   <nav id="tabs" aria-label="Sections" hidden>
-    <a href="#deadlines" data-tab="deadlines">Deadlines</a>
+    <a href="#today" data-tab="today" data-staff>Today</a>
+    <a href="#week" data-tab="week">Week</a>
+    <a href="#list" data-tab="list">List</a>
     <a href="#team" data-tab="team" data-admin>Team <span id="pendingCount"></span></a>
     <a href="#clients" data-tab="clients">Clients</a>
   </nav>
@@ -152,7 +207,33 @@ dialog h2{font:30px/1.1 var(--ff-d);margin-bottom:14px}
     <p id="loginNote" class="note" role="status"></p>
   </section>
 
-  <section id="viewDeadlines" hidden>
+  <section id="viewToday" hidden>
+    <div class="head"><div><p class="kicker" id="tdHello"></p><h1 id="tdTitle">Today</h1></div></div>
+    <div id="todayList"></div>
+  </section>
+
+  <section id="viewWeek" hidden>
+    <div class="head">
+      <div><p class="kicker" id="wkRange"></p><h1 id="wkTitle">This week</h1></div>
+      <div class="wknav">
+        <button type="button" class="ghost" id="wkPrev" aria-label="Previous week">&#8249;</button>
+        <button type="button" class="ghost" id="wkNow">This week</button>
+        <button type="button" class="ghost" id="wkNext" aria-label="Next week">&#8250;</button>
+        <button type="button" id="addJobW" data-admin>Add job</button>
+      </div>
+    </div>
+    <div class="wkbar">
+      <div class="wksum" id="wkSum"></div>
+      <div class="wkf">
+        <select id="wPerson" aria-label="Filter week by employee" data-admin></select>
+        <select id="wClient" aria-label="Filter week by client"></select>
+      </div>
+    </div>
+    <div id="board" class="board"></div>
+    <div id="tray"></div>
+  </section>
+
+  <section id="viewList" hidden>
     <div class="head"><h1 id="dlTitle">Deadlines</h1><button id="addJob" type="button" data-admin>Add job</button></div>
     <div class="stats" id="stats"></div>
     <div class="filters">
@@ -256,8 +337,10 @@ function demoApi() {
     if (row.id) { const i = arr.findIndex(x => x.id === row.id); arr[i] = {...arr[i], ...row}; return {...arr[i]}; }
     const r = {...row, id:'x' + (n++)}; arr.push(r); return {...r};
   };
+  // ?demo=staff previews the page as the sample employee (Ana)
+  const as = new URLSearchParams(location.search).get('demo') === 'staff' ? db.people[1] : me;
   return {
-    load: async () => ({me:{...me}, people:db.people.map(x => ({...x})), clients:db.clients.map(x => ({...x})), jobs:db.jobs.map(x => ({...x}))}),
+    load: async () => ({me:{...as}, people:db.people.map(x => ({...x})), clients:db.clients.map(x => ({...x})), jobs:db.jobs.filter(x => as === me || x.assignee_id === as.id).map(x => ({...x}))}),
     saveJob: async r => up('jobs', r),
     delJob: async id => { db.jobs = db.jobs.filter(x => x.id !== id); },
     saveClient: async r => up('clients', r),
@@ -340,31 +423,104 @@ async function enter() {
   document.body.classList.toggle('admin', isAdmin());
   $('#tabs').hidden = false; $('#who').hidden = false;
   $('#whoName').textContent = S.me.full_name || S.me.email;
-  $('#dlTitle').textContent = isAdmin() ? 'Deadlines' : 'My deadlines';
+  $('#dlTitle').textContent = isAdmin() ? 'All jobs' : 'My jobs';
   fillFilters(); route();
 }
 
 // ---------- Routing and rendering ----------
-const VIEWS = ['deadlines', 'team', 'clients'];
+const VIEWS = ['today', 'week', 'list', 'team', 'clients'];
 function route() {
   if (!S.me) return;
-  let v = location.hash.slice(1) || 'deadlines';
-  if (!VIEWS.includes(v) || (v === 'team' && !isAdmin())) v = 'deadlines';
+  let v = location.hash.slice(1);
+  if (v === 'deadlines') v = 'list'; // old links
+  const home = isAdmin() ? 'week' : 'today';
+  if (!VIEWS.includes(v) || (v === 'team' && !isAdmin()) || (v === 'today' && isAdmin())) v = home;
   show('view' + v[0].toUpperCase() + v.slice(1));
+  $('main').classList.toggle('wide', v === 'week');
   for (const a of document.querySelectorAll('#tabs a')) a.setAttribute('aria-current', a.dataset.tab === v ? 'page' : 'false');
   render();
 }
 window.addEventListener('hashchange', route);
-function render() { renderDeadlines(); if (isAdmin()) renderTeam(); renderClients(); }
+function render() { renderToday(); renderWeek(); renderDeadlines(); if (isAdmin()) renderTeam(); renderClients(); }
 
 function fillFilters() {
-  const fp = $('#fPerson'), fc = $('#fClient'), pv = fp.value, cv = fc.value;
-  fp.innerHTML = '<option value="">Everyone</option>' + S.people.filter(p => p.active).map(p => `<option value="${esc(p.id)}">${esc(p.full_name || p.email)}</option>`).join('');
-  fc.innerHTML = '<option value="">All clients</option>' + S.clients.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
-  fp.value = S.people.some(p => p.id === pv) ? pv : '';
-  fc.value = S.clients.some(c => c.id === cv) ? cv : '';
+  const people = '<option value="">Everyone</option>' + S.people.filter(p => p.active).map(p => `<option value="${esc(p.id)}">${esc(p.full_name || p.email)}</option>`).join('');
+  const clients = '<option value="">All clients</option>' + S.clients.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+  for (const [p, c] of [['#fPerson', '#fClient'], ['#wPerson', '#wClient']]) {
+    const fp = $(p), fc = $(c), pv = fp.value, cv = fc.value;
+    fp.innerHTML = people; fc.innerHTML = clients;
+    fp.value = S.people.some(x => x.id === pv) ? pv : '';
+    fc.value = S.clients.some(x => x.id === cv) ? cv : '';
+  }
 }
 for (const id of ['#fSearch', '#fPerson', '#fClient', '#fDone']) $(id).addEventListener('input', renderDeadlines);
+for (const id of ['#wPerson', '#wClient']) $(id).addEventListener('input', renderWeek);
+
+// ---------- Week board ----------
+const DAYN = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+let wkOff = 0;
+function weekDays(off) {
+  const d = new Date(); d.setDate(d.getDate() - ((d.getDay() + 6) % 7) + 7 * off);
+  return DAYN.map((_, i) => { const x = new Date(d); x.setDate(d.getDate() + i); return ymd(x); });
+}
+const initials = id => id ? pname(id).split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase() : '?';
+const firstName = id => id ? pname(id).split(/\s+/)[0] : 'Unassigned';
+
+function card(j) {
+  const done = j.status === 'delivered', late = !done && j.due_date && j.due_date < todayStr();
+  const can = isAdmin() || j.assignee_id === S.me.id;
+  const inner = (late ? `<span class="jc-l">${esc(rel(daysFrom(j.due_date)))}</span>` : '') +
+    `<span class="jc-t">${esc(j.title)}</span><span class="jc-c">${esc(cname(j.client_id))}</span>` +
+    `<span class="jc-f">${isAdmin() ? `<span class="av" aria-hidden="true">${esc(initials(j.assignee_id))}</span><span>${esc(firstName(j.assignee_id))}</span>` : ''}` +
+    `<span class="pill s-${esc(j.status)}">${esc(STATUS[j.status] || j.status)}</span></span>`;
+  const cls = 'jc' + (late ? ' late' : '') + (done ? ' done' : '');
+  return `<li>${can ? `<button type="button" class="${cls}" data-edit="${esc(j.id)}">${inner}</button>` : `<div class="${cls}">${inner}</div>`}</li>`;
+}
+
+function renderWeek() {
+  const t = todayStr(), days = weekDays(wkOff), fp = $('#wPerson').value, fc = $('#wClient').value;
+  const js = S.jobs.filter(j => (!fp || j.assignee_id === fp) && (!fc || j.client_id === fc));
+  const isLate = j => j.status !== 'delivered' && j.due_date && j.due_date < t;
+  const late = js.filter(isLate).sort(byDue);
+  const nodate = js.filter(j => j.status !== 'delivered' && !j.due_date);
+  const col = (cls, head, list) => `<section class="col ${cls}"><header>${head}</header>` +
+    (list.length ? `<ul>${list.map(card).join('')}</ul>` : '<p class="none">Nothing due</p>') + '</section>';
+  let html = late.length ? col('over', `<b>Overdue</b><small>${late.length}</small>`, late) : '';
+  days.forEach((d, i) => {
+    const list = js.filter(j => j.due_date === d && !isLate(j)).sort((a, b) => (a.status === 'delivered') - (b.status === 'delivered'));
+    const cls = [d === t ? 'today' : '', d < t ? 'past' : '', list.length ? '' : 'empty'].join(' ');
+    html += col(cls, `<b>${DAYN[i]}</b><span class="dn">${parse(d).getDate()}</span>${d === t ? '<em>Today</em>' : ''}${list.length ? `<small>${list.length}</small>` : ''}`, list);
+  });
+  $('#board').innerHTML = html;
+  $('#wkRange').textContent = fmtDate(days[0]) + ' to ' + fmtDate(days[6]);
+  $('#wkTitle').textContent = wkOff === 0 ? 'This week' : wkOff === 1 ? 'Next week' : wkOff === -1 ? 'Last week' : 'Week of ' + fmtDate(days[0]);
+  $('#wkNow').disabled = wkOff === 0;
+  const due = js.filter(j => j.status !== 'delivered' && j.due_date && j.due_date >= t && j.due_date >= days[0] && j.due_date <= days[6]).length;
+  $('#wkSum').innerHTML = `<span><b>${due}</b>still due this week</span><span class="${late.length ? 'hot' : ''}"><b>${late.length}</b>overdue</span><span><b>${nodate.length}</b>no date</span>`;
+  $('#tray').innerHTML = nodate.length ? `<h2 class="sect">No due date <small>${nodate.length}</small></h2><ul class="trayl">${nodate.map(card).join('')}</ul>` : '';
+}
+$('#wkPrev').addEventListener('click', () => { wkOff--; renderWeek(); });
+$('#wkNext').addEventListener('click', () => { wkOff++; renderWeek(); });
+$('#wkNow').addEventListener('click', () => { wkOff = 0; renderWeek(); });
+
+// ---------- Today (employees) ----------
+function renderToday() {
+  if (isAdmin()) return;
+  const t = todayStr(), mine = S.jobs.filter(j => j.assignee_id === S.me.id && j.status !== 'delivered');
+  const late = mine.filter(j => j.due_date && j.due_date < t).sort(byDue);
+  const now = mine.filter(j => j.due_date === t);
+  const next = mine.filter(j => j.due_date && j.due_date > t).sort(byDue).slice(0, 5);
+  const nodate = mine.filter(j => !j.due_date);
+  const h = new Date().getHours(), name = (S.me.full_name || '').split(/\s+/)[0];
+  $('#tdHello').textContent = (h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening') + (name ? ', ' + name : '') +
+    ' · ' + new Date().toLocaleDateString(undefined, {weekday:'long', month:'short', day:'numeric'});
+  const n = late.length + now.length;
+  $('#tdTitle').textContent = n ? n + (n === 1 ? ' job to finish' : ' jobs to finish') : 'Clear for today';
+  const groups = [['Overdue', late, 'late'], ['Due today', now, ''], ['Next up', next, ''], ['No due date', nodate, '']];
+  const html = groups.filter(g => g[1].length).map(([label, list, cls]) =>
+    `<section class="group ${cls}"><h2>${label} <small>${list.length}</small></h2><ul class="jobs">${list.map(jobRow).join('')}</ul></section>`).join('');
+  $('#todayList').innerHTML = html || '<p class="empty">Nothing assigned to you right now.</p>';
+}
 
 const statusSelect = (j, can) => `<select data-status="${esc(j.id)}" aria-label="Status of ${esc(j.title)}"${can ? '' : ' disabled'}>` +
   Object.entries(STATUS).map(([k, v]) => `<option value="${k}"${k === j.status ? ' selected' : ''}>${v}</option>`).join('') + '</select>';
@@ -376,7 +532,7 @@ function jobRow(j) {
   const can = isAdmin() || j.assignee_id === S.me.id;
   return `<li class="job ${cls}">
     <div class="when">${j.due_date ? `<b>${esc(fmtDate(j.due_date))}</b><span>${done ? 'delivered' : esc(rel(n))}</span>` : '<b>No date</b>'}</div>
-    <div class="what"><h3>${esc(j.title)}</h3><p>${esc(cname(j.client_id))} · ${esc(pname(j.assignee_id))}</p>${j.notes ? `<p class="notes">${esc(j.notes)}</p>` : ''}</div>
+    <div class="what"><h3>${esc(j.title)}</h3><p>${esc(cname(j.client_id))}${isAdmin() ? ' · ' + esc(pname(j.assignee_id)) : ''}</p>${j.notes ? `<p class="notes">${esc(j.notes)}</p>` : ''}</div>
     <div class="acts">${statusSelect(j, can)}${can ? `<button type="button" class="ghost" data-edit="${esc(j.id)}">${isAdmin() ? 'Edit' : 'Notes'}</button>` : ''}</div>
   </li>`;
 }
@@ -424,7 +580,7 @@ function renderTeam() {
       <p class="sub">${esc(p.title || 'No role title')} · ${p.role === 'admin' ? 'Admin' : 'Employee'}${p.active ? '' : ' · access off'}</p>
       <dl><div><dt>Open</dt><dd>${mine.length}</dd></div><div><dt>Overdue</dt><dd class="${late ? 'late' : ''}">${late}</dd></div><div><dt>Next due</dt><dd>${next ? esc(fmtDate(next.due_date)) : '-'}</dd></div></dl>
       <p class="tags">${tags || '<span class="muted">No clients</span>'}</p>
-      <a href="#deadlines" data-see="${esc(p.id)}">See their jobs</a>
+      <a href="#list" data-see="${esc(p.id)}">See their jobs</a>
     </article>`;
   };
   const off = S.people.filter(p => !p.active);
@@ -482,8 +638,11 @@ $('#dlgDelete').addEventListener('click', async () => {
 
 function jobDialog(j) {
   if (!isAdmin()) {
-    openDlg(j.title, fld('Notes', `<textarea name="notes" rows="5" maxlength="4000">${esc(j.notes)}</textarea>`),
-      async f => { Object.assign(j, await api.saveJob({id:j.id, notes:f.notes || ''})); });
+    openDlg(j.title,
+      `<p class="muted">${esc(cname(j.client_id))} · ${j.due_date ? 'due ' + esc(fmtDate(j.due_date)) + ' (' + esc(rel(daysFrom(j.due_date))) + ')' : 'no due date'}</p>` +
+      fld('Status', `<select name="status">${Object.entries(STATUS).map(([k, v]) => `<option value="${k}"${k === j.status ? ' selected' : ''}>${v}</option>`).join('')}</select>`) +
+      fld('Notes', `<textarea name="notes" rows="5" maxlength="4000">${esc(j.notes)}</textarea>`),
+      async f => { Object.assign(j, await api.saveJob({id:j.id, status:f.status, notes:f.notes || ''})); });
     return;
   }
   const x = j || {status:'todo'};
@@ -533,8 +692,9 @@ function personDialog(p) {
 
 // ---------- Events ----------
 $('#addJob').addEventListener('click', () => jobDialog(null));
+$('#addJobW').addEventListener('click', () => jobDialog(null));
 $('#addClient').addEventListener('click', () => clientDialog(null));
-$('#jobList').addEventListener('change', async e => {
+$('main').addEventListener('change', async e => {
   const sel = e.target.closest('select[data-status]'); if (!sel) return;
   const j = S.jobs.find(x => x.id === sel.dataset.status); if (!j) return;
   const prev = j.status; j.status = sel.value; sel.disabled = true;
@@ -542,7 +702,7 @@ $('#jobList').addEventListener('change', async e => {
   catch (err) { j.status = prev; toast('Not saved: ' + (err.message || err), true); }
   render();
 });
-$('#jobList').addEventListener('click', e => {
+$('main').addEventListener('click', e => {
   const b = e.target.closest('[data-edit]'); if (!b) return;
   const j = S.jobs.find(x => x.id === b.dataset.edit); if (j) jobDialog(j);
 });
