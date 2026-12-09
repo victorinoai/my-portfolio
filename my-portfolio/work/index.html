@@ -17,7 +17,7 @@
    COLOUR and TYPE: victohq.com's own: near-black, burgundy panels, orange accent; Bebas Neue + DM Sans.
    LAYOUT: sticky top bar with underline tabs. Admin opens on Week, employees on Today.
            Board scrolls sideways on tablets and stacks into day rows under 760px. */
-:root{--bg:#0A0604;--panel:#160A04;--panel2:#21110a;--line:rgba(232,69,10,.18);--orange:#E8450A;--burnt:#C23B0A;--ink:#F5F0EB;--gray:#A8978E;--good:#7FB77E;--ff-d:'Bebas Neue',Impact,sans-serif;--ff:'DM Sans',system-ui,sans-serif;color-scheme:dark}
+:root{--bg:#0A0604;--panel:#160A04;--panel2:#21110a;--line:rgba(232,69,10,.18);--orange:#E8450A;--burnt:#C23B0A;--ink:#F5F0EB;--gray:#A8978E;--good:#7FB77E;--ff-d:'Bebas Neue',Impact,sans-serif;--ff:'DM Sans',system-ui,sans-serif;--wrap:1280px;--gut:24px;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:radial-gradient(1200px 420px at 50% -220px,rgba(232,69,10,.10),transparent 70%) no-repeat,var(--bg);color:var(--ink);font:16px/1.55 var(--ff);-webkit-font-smoothing:antialiased;overflow-x:clip;min-height:100vh}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -27,7 +27,7 @@ a{color:inherit}
 :focus-visible{outline:2px solid var(--orange);outline-offset:2px}
 [hidden]{display:none!important}
 body:not(.admin) [data-admin]{display:none!important}
-.top{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding:12px max(4vw,16px);background:rgba(10,6,4,.94);border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+.top{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding:12px max(var(--gut),calc((100% - var(--wrap))/2));background:rgba(10,6,4,.94);border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
 .brand{display:inline-flex;align-items:baseline;gap:.28em;text-decoration:none;line-height:1;font-family:var(--ff-d);font-size:30px}
 /* Wordmark: same chrome and orange accent as victo-academy.com (.chrome-type / .hero-line-accent) */
 .chrome,.accent{display:inline-block;font-family:var(--ff-d);font-weight:400;text-transform:uppercase;letter-spacing:.015em}
@@ -35,6 +35,7 @@ body:not(.admin) [data-admin]{display:none!important}
   background-size:100% 180%;background-position:50% 26%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
   filter:drop-shadow(0 1px 0 rgba(255,255,255,.25)) drop-shadow(0 12px 24px rgba(0,0,0,.6))}
 .accent{color:var(--orange);text-shadow:0 0 50px rgba(232,69,10,.12)}
+.brand .chrome{filter:brightness(1.3) drop-shadow(0 1px 0 rgba(255,255,255,.25)) drop-shadow(0 4px 10px rgba(0,0,0,.6))}
 #tabs{display:flex;gap:4px;flex:1;overflow-x:auto}
 #tabs a{padding:10px 12px;text-decoration:none;color:var(--gray);white-space:nowrap;font-weight:500;transition:color .15s}
 #tabs a:hover{color:var(--ink)}
@@ -49,7 +50,9 @@ input,select,textarea{min-height:44px;padding:9px 12px;border-radius:10px;border
 select:disabled{opacity:.6}
 textarea{resize:vertical}
 .demo{background:var(--orange);color:#fff;text-align:center;padding:6px;font-size:14px;font-weight:600}
-main{max-width:1100px;margin:0 auto;padding:clamp(24px,4vw,48px) max(4vw,16px) 80px}
+main{max-width:calc(var(--wrap) + 2*var(--gut));margin:0 auto;padding:clamp(24px,4vw,44px) var(--gut) 80px}
+body.out .top{display:none}
+body.out main{min-height:calc(100vh - 40px);display:grid;align-content:center}
 .center{max-width:440px;margin:8vh auto;text-align:center}
 .center p{color:var(--gray)}
 /* Sign-in */
@@ -82,12 +85,9 @@ main{max-width:1100px;margin:0 auto;padding:clamp(24px,4vw,48px) max(4vw,16px) 8
 }
 label span,.fld>span{display:block;font-size:14px;color:var(--gray);margin-bottom:4px}
 .note{min-height:1.5em;margin:14px 0 0;font-size:14px}
-.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;margin-bottom:20px}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:20px}
-.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
-.stat b{display:block;font:clamp(36px,6vw,56px)/1 var(--ff-d)}
-.stat span{color:var(--gray);font-size:14px}
-.stat.late b{color:var(--orange)}
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;margin-bottom:18px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;margin-bottom:18px}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.tools select{width:auto;min-width:160px}
 .filters{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:10px;align-items:center;margin-bottom:28px}
 body:not(.admin) .filters{grid-template-columns:2fr 1fr auto}
 .chk{display:flex;align-items:center;gap:8px;white-space:nowrap;color:var(--gray);min-height:44px}
@@ -141,17 +141,14 @@ dialog h2{font:30px/1.1 var(--ff-d);margin-bottom:14px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-weight:600;transition:.2s;pointer-events:none;max-width:90vw}
 #toast.show{opacity:1;transform:translate(-50%,0)}#toast.bad{background:#ff8a70}
 /* Week board */
-main.wide{max-width:1480px}
 .kicker{margin:0 0 6px;color:var(--gray);font-size:14px}
-.wknav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.wknav{display:flex;gap:6px;align-items:center}
 .wknav .ghost{padding:0 14px}
-.wkbar{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;margin-bottom:16px}
-.wksum{display:flex;gap:20px;color:var(--gray);font-size:14px;align-items:baseline}
-.wksum b{font:28px/1 var(--ff-d);color:var(--ink);margin-right:5px;letter-spacing:.02em}
-.wksum .hot b{color:var(--orange)}
-.wkf{display:flex;gap:8px}.wkf select{width:auto;min-width:170px}
+.sum{display:flex;gap:20px;color:var(--gray);font-size:14px;align-items:baseline}
+.sum b{font:28px/1 var(--ff-d);color:var(--ink);margin-right:5px;letter-spacing:.02em}
+.sum .hot b{color:var(--orange)}
 .board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(150px,1fr);gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:32px;scrollbar-color:rgba(232,69,10,.45) transparent}
-.col{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px;min-height:300px;display:flex;flex-direction:column;gap:8px}
+.col{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px;min-height:240px;display:flex;flex-direction:column;gap:8px}
 .col>header{display:flex;align-items:baseline;gap:6px;padding:2px 4px 8px;border-bottom:1px solid var(--line)}
 .col>header b{font:22px/1 var(--ff-d);letter-spacing:.05em;color:var(--gray);font-weight:400}
 .col .dn{font:22px/1 var(--ff-d);color:var(--ink)}
@@ -164,7 +161,7 @@ main.wide{max-width:1480px}
 .col.over{border-color:rgba(232,69,10,.55);background:linear-gradient(180deg,rgba(232,69,10,.2),rgba(232,69,10,.04))}
 .col.over>header b{color:var(--orange)}
 .col ul,.trayl{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.none{margin:0;padding:4px;color:var(--gray);opacity:.5;font-size:14px}
+.none{margin:0;padding:6px 4px;color:var(--gray);opacity:.35;font-size:14px;text-align:center}
 .jc{display:flex;flex-direction:column;align-items:stretch;gap:3px;width:100%;min-height:0;padding:10px 12px;text-align:left;background:var(--panel2);border:1px solid transparent;border-radius:10px;color:var(--ink);font-weight:400;cursor:pointer;transition:border-color .15s,transform .15s}
 .jc:hover{background:var(--panel2);border-color:rgba(232,69,10,.55);transform:translateY(-1px)}
 div.jc{cursor:default}div.jc:hover{transform:none;border-color:transparent}
@@ -187,8 +184,8 @@ div.jc{cursor:default}div.jc:hover{transform:none;border-color:transparent}
   .col.empty{flex-direction:row;align-items:center;padding:8px 12px}
   .col.empty>header{border:0;padding:0}
   .col.empty .none{margin-left:auto;padding:0}
-  .wkf{width:100%}.wkf select{flex:1;min-width:0}
-  .wknav{width:100%}.wknav #addJobW{margin-left:auto}
+  :root{--gut:16px}
+  .tools{width:100%}.tools select{flex:1;min-width:0}.wknav{width:100%}.wknav #wkNow{flex:1}
 }
 @media (max-width:600px){
   .top{gap:6px 12px}
@@ -199,7 +196,6 @@ div.jc{cursor:default}div.jc:hover{transform:none;border-color:transparent}
   .job{grid-template-columns:76px minmax(0,1fr);gap:10px 12px}
   .when b{font-size:22px}
   .acts{grid-column:1/-1}.acts select{flex:1;width:auto}
-  .stat{padding:10px 12px}
   .two{grid-template-columns:1fr}
   table{font-size:14px}
   .stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}
@@ -262,18 +258,18 @@ div.jc{cursor:default}div.jc:hover{transform:none;border-color:transparent}
   <section id="viewWeek" hidden>
     <div class="head">
       <div><p class="kicker" id="wkRange"></p><h1 id="wkTitle">This week</h1></div>
-      <div class="wknav">
-        <button type="button" class="ghost" id="wkPrev" aria-label="Previous week">&#8249;</button>
-        <button type="button" class="ghost" id="wkNow">This week</button>
-        <button type="button" class="ghost" id="wkNext" aria-label="Next week">&#8250;</button>
-        <button type="button" id="addJobW" data-admin>Add job</button>
-      </div>
+      <button type="button" id="addJobW" data-admin>Add job</button>
     </div>
-    <div class="wkbar">
-      <div class="wksum" id="wkSum"></div>
-      <div class="wkf">
+    <div class="bar">
+      <div class="sum" id="wkSum"></div>
+      <div class="tools">
         <select id="wPerson" aria-label="Filter week by employee" data-admin></select>
         <select id="wClient" aria-label="Filter week by client"></select>
+        <div class="wknav">
+          <button type="button" class="ghost" id="wkPrev" aria-label="Previous week">&#8249;</button>
+          <button type="button" class="ghost" id="wkNow">This week</button>
+          <button type="button" class="ghost" id="wkNext" aria-label="Next week">&#8250;</button>
+        </div>
       </div>
     </div>
     <div id="board" class="board"></div>
@@ -281,8 +277,8 @@ div.jc{cursor:default}div.jc:hover{transform:none;border-color:transparent}
   </section>
 
   <section id="viewList" hidden>
-    <div class="head"><h1 id="dlTitle">Deadlines</h1><button id="addJob" type="button" data-admin>Add job</button></div>
-    <div class="stats" id="stats"></div>
+    <div class="head"><div><p class="kicker">Sorted by due date</p><h1 id="dlTitle">All jobs</h1></div><button id="addJob" type="button" data-admin>Add job</button></div>
+    <div class="bar"><div class="sum" id="stats"></div></div>
     <div class="filters">
       <input id="fSearch" type="search" placeholder="Search jobs, clients, people" aria-label="Search">
       <select id="fPerson" aria-label="Filter by employee" data-admin></select>
@@ -293,13 +289,12 @@ div.jc{cursor:default}div.jc:hover{transform:none;border-color:transparent}
   </section>
 
   <section id="viewTeam" hidden>
-    <div class="head"><h1>Team</h1></div>
-    <p class="hint">To add someone, send them victohq.com/work. After they sign in they appear here under Waiting for approval.</p>
+    <div class="head"><div><p class="kicker">To add someone, send them victohq.com/work. They show up here for approval.</p><h1>Team</h1></div></div>
     <div id="teamCards"></div>
   </section>
 
   <section id="viewClients" hidden>
-    <div class="head"><h1>Clients</h1><button id="addClient" type="button" data-admin>Add client</button></div>
+    <div class="head"><div><p class="kicker" id="clKick"></p><h1>Clients</h1></div><button id="addClient" type="button" data-admin>Add client</button></div>
     <div id="clientTable"></div>
   </section>
 </main>
@@ -355,7 +350,7 @@ function show(id) { for (const s of document.querySelectorAll('main>section')) s
 function message(title, text, btnLabel, fn) {
   $('#msgTitle').textContent = title; $('#msgText').textContent = text || '';
   const b = $('#msgBtn'); b.hidden = !btnLabel; b.textContent = btnLabel || ''; b.onclick = fn || null;
-  show('screenMsg');
+  document.body.classList.remove('out'); show('screenMsg');
 }
 
 // ---------- Data backends ----------
@@ -466,6 +461,7 @@ function setMode(m) {
 }
 function note(text, bad) { const n = $('#loginNote'); n.textContent = text; n.className = 'note' + (bad ? ' bad' : ''); }
 function showLogin(m) {
+  document.body.classList.add('out');
   $('#tabs').hidden = true; $('#who').hidden = true; document.body.classList.remove('admin');
   setMode(m || 'signin'); show('screenLogin');
 }
@@ -536,7 +532,7 @@ async function enter() {
     message('Waiting for approval', 'You are signed in as ' + ((S.me && S.me.email) || 'this email') + '. Reb approves new team members; refresh this page once you have been approved.', 'Sign out', () => api.signOut());
     return;
   }
-  document.body.classList.toggle('admin', isAdmin());
+  document.body.classList.remove('out'); document.body.classList.toggle('admin', isAdmin());
   $('#tabs').hidden = false; $('#who').hidden = false;
   $('#whoName').textContent = S.me.full_name || S.me.email;
   $('#dlTitle').textContent = isAdmin() ? 'All jobs' : 'My jobs';
@@ -552,7 +548,6 @@ function route() {
   const home = isAdmin() ? 'week' : 'today';
   if (!VIEWS.includes(v) || (v === 'team' && !isAdmin()) || (v === 'today' && isAdmin())) v = home;
   show('view' + v[0].toUpperCase() + v.slice(1));
-  $('main').classList.toggle('wide', v === 'week');
   for (const a of document.querySelectorAll('#tabs a')) a.setAttribute('aria-current', a.dataset.tab === v ? 'page' : 'false');
   render();
 }
@@ -600,7 +595,7 @@ function renderWeek() {
   const late = js.filter(isLate).sort(byDue);
   const nodate = js.filter(j => j.status !== 'delivered' && !j.due_date);
   const col = (cls, head, list) => `<section class="col ${cls}"><header>${head}</header>` +
-    (list.length ? `<ul>${list.map(card).join('')}</ul>` : '<p class="none">Nothing due</p>') + '</section>';
+    (list.length ? `<ul>${list.map(card).join('')}</ul>` : '<p class="none" title="Nothing due">&mdash;</p>') + '</section>';
   let html = late.length ? col('over', `<b>Overdue</b><small>${late.length}</small>`, late) : '';
   days.forEach((d, i) => {
     const list = js.filter(j => j.due_date === d && !isLate(j)).sort((a, b) => (a.status === 'delivered') - (b.status === 'delivered'));
@@ -666,9 +661,7 @@ function renderDeadlines() {
     ['Later', open.filter(j => j.due_date && daysFrom(j.due_date) > 7), ''],
     ['No due date', open.filter(j => !j.due_date), '']];
   if (withDone) groups.push(['Delivered', js.filter(j => j.status === 'delivered').sort((a, b) => byDue(b, a)), 'done']);
-  $('#stats').innerHTML = `<div class="stat late"><b>${late.length}</b><span>Overdue</span></div>
-    <div class="stat"><b>${week.length}</b><span>Due in 7 days</span></div>
-    <div class="stat"><b>${open.length}</b><span>Open jobs</span></div>`;
+  $('#stats').innerHTML = `<span class="${late.length ? 'hot' : ''}"><b>${late.length}</b>overdue</span><span><b>${week.length}</b>due in 7 days</span><span><b>${open.length}</b>open</span>`;
   const filtered = q || fp || fc;
   const html = groups.filter(g => g[1].length).map(([label, list, cls]) =>
     `<section class="group ${cls}"><h2>${label} <small>${list.length}</small></h2><ul class="jobs">${list.map(jobRow).join('')}</ul></section>`).join('');
@@ -708,6 +701,8 @@ function renderTeam() {
 
 function renderClients() {
   const t = todayStr();
+  const openAll = S.jobs.filter(j => j.status !== 'delivered').length;
+  $('#clKick').textContent = S.clients.length + (S.clients.length === 1 ? ' client' : ' clients') + ' · ' + openAll + ' open ' + (openAll === 1 ? 'job' : 'jobs');
   if (!S.clients.length) { $('#clientTable').innerHTML = `<p class="empty">${isAdmin() ? 'No clients yet. Add one with Add client.' : 'No clients linked to your jobs yet.'}</p>`; return; }
   const rows = S.clients.map(c => {
     const open = S.jobs.filter(j => j.client_id === c.id && j.status !== 'delivered');
