@@ -8,7 +8,7 @@
 <title>VICTO Work</title>
 <link rel="icon" type="image/svg+xml" href="/favicon-v.svg?rev=4">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cormorant+Garamond:ital,wght@1,600;1,700&family=Unbounded:wght@800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: internal studio tool, calm and exact.
    IDEA: a production call board: the week laid out like an edit timeline, one column per day,
@@ -28,7 +28,17 @@ a{color:inherit}
 [hidden]{display:none!important}
 body:not(.admin) [data-admin]{display:none!important}
 .top{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding:12px max(4vw,16px);background:rgba(10,6,4,.94);border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
-.brand{font:28px/1 var(--ff-d);text-decoration:none;letter-spacing:.02em}.brand span{color:var(--orange)}
+.brand{display:inline-flex;align-items:baseline;gap:.4em;text-decoration:none;line-height:1}
+.brand .chrome{font-size:19px}.brand .gold{font-size:27px}
+/* Wordmark: chrome VICTO, glowing gold Work */
+.chrome{display:inline-block;font-family:'Unbounded',var(--ff-d);font-weight:800;letter-spacing:.03em;color:#e9edf1;
+  background:linear-gradient(180deg,#fff 0%,#eef1f4 20%,#9aa2ab 44%,#fbfcfd 50%,#5b626a 68%,#c4cad1 86%,#fff 100%);
+  background-size:100% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 1px 0 rgba(255,255,255,.18)) drop-shadow(0 6px 14px rgba(0,0,0,.65))}
+.gold{display:inline-block;padding:0 .12em 0 .02em;font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:700;letter-spacing:.01em;color:#f3c85a;
+  background:linear-gradient(180deg,#fff7da 0%,#ffdc7a 28%,#e0aa2a 52%,#8f5d08 72%,#f6cf63 92%,#fff1bf 100%);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 0 8px rgba(255,196,70,.5)) drop-shadow(0 0 26px rgba(255,166,30,.28))}
 #tabs{display:flex;gap:4px;flex:1;overflow-x:auto}
 #tabs a{padding:10px 12px;text-decoration:none;color:var(--gray);white-space:nowrap;font-weight:500;transition:color .15s}
 #tabs a:hover{color:var(--ink)}
@@ -49,8 +59,11 @@ main{max-width:1100px;margin:0 auto;padding:clamp(24px,4vw,48px) max(4vw,16px) 8
 /* Sign-in */
 .auth{display:grid;grid-template-columns:1.1fr 1fr;max-width:980px;margin:5vh auto 0;border:1px solid var(--line);border-radius:22px;overflow:hidden;background:var(--panel)}
 .auth-art{display:flex;flex-direction:column;justify-content:space-between;gap:40px;padding:44px 40px;background:radial-gradient(520px 360px at 0% 0%,rgba(232,69,10,.34),transparent 70%),linear-gradient(160deg,#1d0c05,#0d0705);border-right:1px solid var(--line)}
-.auth-mark{margin:0;font:clamp(72px,9vw,116px)/.86 var(--ff-d);letter-spacing:.01em}
-.auth-mark span{color:var(--orange)}
+.auth-mark{margin:0;line-height:.95}
+.auth-mark .chrome{font-size:clamp(46px,5.6vw,74px);background-size:100% 220%;animation:shine 7s ease-in-out infinite}
+.auth-mark .gold{font-size:clamp(78px,9.5vw,124px);line-height:.9;margin-top:-.04em}
+@keyframes shine{0%,100%{background-position:0 0}50%{background-position:0 100%}}
+@media (prefers-reduced-motion:reduce){.auth-mark .chrome{animation:none}}
 .auth-days{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .auth-days li{font:18px/1 var(--ff-d);letter-spacing:.06em;color:var(--gray);padding:10px 8px 14px;border:1px solid var(--line);border-radius:10px;background:rgba(10,6,4,.5)}
 .auth-days li::after{content:'';display:block;height:6px;width:70%;margin-top:22px;border-radius:3px;background:rgba(245,240,235,.14)}
@@ -68,7 +81,7 @@ main{max-width:1100px;margin:0 auto;padding:clamp(24px,4vw,48px) max(4vw,16px) 8
 @media (max-width:760px){
   .auth{grid-template-columns:1fr;margin-top:0}
   .auth-art{gap:14px;padding:26px 24px;border-right:0;border-bottom:1px solid var(--line)}
-  .auth-mark{font-size:60px}
+  .auth-mark .chrome{font-size:40px}.auth-mark .gold{font-size:68px}
   .auth-days{display:none}
   .auth-card{padding:26px 24px}
 }
@@ -203,7 +216,7 @@ div.jc{cursor:default}div.jc:hover{transform:none;border-color:transparent}
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="/">VICTO <span>Work</span></a>
+  <a class="brand" href="/" aria-label="VICTO Work"><span class="chrome">VICTO</span><span class="gold">Work</span></a>
   <nav id="tabs" aria-label="Sections" hidden>
     <a href="#today" data-tab="today" data-staff>Today</a>
     <a href="#week" data-tab="week">Week</a>
@@ -223,7 +236,7 @@ div.jc{cursor:default}div.jc:hover{transform:none;border-color:transparent}
 
   <section id="screenLogin" class="auth" hidden>
     <div class="auth-art" aria-hidden="true">
-      <p class="auth-mark">VICTO<br><span>Work</span></p>
+      <p class="auth-mark"><span class="chrome">VICTO</span><br><span class="gold">Work</span></p>
       <ul class="auth-days"><li>Mon</li><li>Tue</li><li class="on">Wed</li><li>Thu</li><li>Fri</li></ul>
       <p class="auth-tag">Clients, deadlines and who's on what. For the VICTO team.</p>
     </div>
