@@ -46,9 +46,34 @@ textarea{resize:vertical}
 main{max-width:1100px;margin:0 auto;padding:clamp(24px,4vw,48px) max(4vw,16px) 80px}
 .center{max-width:440px;margin:8vh auto;text-align:center}
 .center p{color:var(--gray)}
-#loginForm{display:grid;gap:10px;text-align:left;margin-top:24px}
+/* Sign-in */
+.auth{display:grid;grid-template-columns:1.1fr 1fr;max-width:980px;margin:5vh auto 0;border:1px solid var(--line);border-radius:22px;overflow:hidden;background:var(--panel)}
+.auth-art{display:flex;flex-direction:column;justify-content:space-between;gap:40px;padding:44px 40px;background:radial-gradient(520px 360px at 0% 0%,rgba(232,69,10,.34),transparent 70%),linear-gradient(160deg,#1d0c05,#0d0705);border-right:1px solid var(--line)}
+.auth-mark{margin:0;font:clamp(72px,9vw,116px)/.86 var(--ff-d);letter-spacing:.01em}
+.auth-mark span{color:var(--orange)}
+.auth-days{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.auth-days li{font:18px/1 var(--ff-d);letter-spacing:.06em;color:var(--gray);padding:10px 8px 14px;border:1px solid var(--line);border-radius:10px;background:rgba(10,6,4,.5)}
+.auth-days li::after{content:'';display:block;height:6px;width:70%;margin-top:22px;border-radius:3px;background:rgba(245,240,235,.14)}
+.auth-days li.on{color:var(--orange);border-color:var(--orange)}.auth-days li.on::after{background:var(--orange)}
+.auth-tag{margin:0;color:var(--gray);max-width:30ch}
+.auth-card{display:flex;flex-direction:column;justify-content:center;padding:44px 40px}
+.auth-card h1{margin-bottom:6px}
+.auth-lead{margin:0 0 22px;color:var(--gray)}
+#loginForm{display:grid;gap:14px}
+.fld>.pw{display:flex;gap:8px;margin:0;color:inherit}.pw input{flex:1}.pw button{flex:none;padding:0 14px}
+#loginBtn{width:100%;margin-top:4px}
+.auth-links{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;margin:8px 0 0;font-size:14px}
+.auth-links a{color:var(--gray);text-decoration:none;padding:6px 0}.auth-links a:hover{color:var(--orange)}
+.note.bad{color:#ff8a70}.note button{min-height:0;padding:0;border:0;background:none;color:var(--orange);font-weight:600;text-decoration:underline}
+@media (max-width:760px){
+  .auth{grid-template-columns:1fr;margin-top:0}
+  .auth-art{gap:14px;padding:26px 24px;border-right:0;border-bottom:1px solid var(--line)}
+  .auth-mark{font-size:60px}
+  .auth-days{display:none}
+  .auth-card{padding:26px 24px}
+}
 label span,.fld>span{display:block;font-size:14px;color:var(--gray);margin-bottom:4px}
-.note{min-height:1.5em;margin-top:14px}
+.note{min-height:1.5em;margin:14px 0 0;font-size:14px}
 .head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;margin-bottom:20px}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:20px}
 .stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
@@ -196,15 +221,29 @@ div.jc{cursor:default}div.jc:hover{transform:none;border-color:transparent}
     <button id="msgBtn" type="button" hidden></button>
   </section>
 
-  <section id="screenLogin" class="center" hidden>
-    <h1>Team sign-in</h1>
-    <p>Enter your work email. We'll send you a sign-in link. First time here? Same box: Reb approves new people.</p>
-    <form id="loginForm">
-      <label for="loginEmail"><span>Email</span></label>
-      <input id="loginEmail" type="email" required autocomplete="email">
-      <button type="submit" id="loginBtn">Send link</button>
-    </form>
-    <p id="loginNote" class="note" role="status"></p>
+  <section id="screenLogin" class="auth" hidden>
+    <div class="auth-art" aria-hidden="true">
+      <p class="auth-mark">VICTO<br><span>Work</span></p>
+      <ul class="auth-days"><li>Mon</li><li>Tue</li><li class="on">Wed</li><li>Thu</li><li>Fri</li></ul>
+      <p class="auth-tag">Clients, deadlines and who's on what. For the VICTO team.</p>
+    </div>
+    <div class="auth-card">
+      <h1 id="authTitle">Sign in</h1>
+      <p id="authLead" class="auth-lead"></p>
+      <form id="loginForm">
+        <label class="fld" data-m="signup"><span>Full name</span><input id="aName" autocomplete="name" maxlength="120"></label>
+        <label class="fld" data-m="signin signup forgot"><span>Email</span><input id="aEmail" type="email" autocomplete="email"></label>
+        <label class="fld" data-m="signin signup reset"><span id="pwLabel">Password</span><span class="pw"><input id="aPass" type="password" autocomplete="current-password"><button type="button" class="ghost" id="pwShow" aria-pressed="false">Show</button></span></label>
+        <label class="fld" data-m="reset"><span>Type it again</span><input id="aPass2" type="password" autocomplete="new-password"></label>
+        <button type="submit" id="loginBtn">Sign in</button>
+      </form>
+      <p id="loginNote" class="note" role="status"></p>
+      <p class="auth-links">
+        <a href="#" data-go="forgot" data-m="signin">Forgot password?</a>
+        <a href="#" data-go="signup" data-m="signin">New to the team? Create an account</a>
+        <a href="#" data-go="signin" data-m="signup forgot">Back to sign in</a>
+      </p>
+    </div>
   </section>
 
   <section id="viewToday" hidden>
@@ -380,33 +419,102 @@ function sbApi(sb) {
 }
 
 // ---------- Boot and sign-in ----------
+// A password-reset link lands here with #...type=recovery; read it before Supabase clears the hash.
+let recovering = /type=recovery/.test(location.hash);
+let inside = false;
 function boot() {
+  if (new URLSearchParams(location.search).get('demo') === 'login') { api = {}; $('#demoBar').hidden = false; showLogin(); return; }
   if (demo) { api = demoApi(); $('#demoBar').hidden = false; enter(); return; }
   if (!cfg.supabaseUrl || !cfg.supabaseAnonKey) { message('Setup needed', 'This page is not connected to its database yet. Follow WORK-SETUP.md in the site repo.'); return; }
   if (!window.supabase) { message('Could not load', 'The sign-in library did not load. Check your connection and refresh.'); return; }
   const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
   api = sbApi(sb);
-  let inside = false;
   sb.auth.onAuthStateChange((event, session) => {
+    if (session && (recovering || event === 'PASSWORD_RECOVERY')) { recovering = true; showLogin('reset'); return; }
     if (session && !inside) { inside = true; setTimeout(enter, 0); }
     else if (!session) { inside = false; S = {me:null, people:[], clients:[], jobs:[]}; showLogin(); }
   });
 }
-function showLogin() {
-  $('#tabs').hidden = true; $('#who').hidden = true; document.body.classList.remove('admin');
-  $('#loginNote').textContent = ''; show('screenLogin');
+
+// Sign-in screen modes: signin, signup, forgot, reset (new password after a reset link)
+const AUTH = {
+  signin: ['Sign in', 'Use your work email and password.', 'Sign in', 'Password'],
+  signup: ['Create account', 'After you confirm your email, Reb approves your access.', 'Create account', 'Password (8 or more characters)'],
+  forgot: ['Reset password', "Enter your email and we'll send a link to set a new password.", 'Send reset link', ''],
+  reset:  ['Set a new password', 'Pick a password with 8 or more characters.', 'Save password', 'New password']
+};
+let mode = 'signin';
+function setMode(m) {
+  mode = m;
+  const [title, lead, btn, pw] = AUTH[m];
+  $('#authTitle').textContent = title; $('#authLead').textContent = lead; $('#loginBtn').textContent = btn; $('#pwLabel').textContent = pw;
+  for (const el of document.querySelectorAll('#screenLogin [data-m]')) {
+    el.hidden = !el.dataset.m.split(' ').includes(m);
+    const inp = el.querySelector('input'); if (inp) inp.required = !el.hidden && inp.id !== 'aName';
+  }
+  $('#aPass').autocomplete = m === 'signin' ? 'current-password' : 'new-password';
+  $('#aPass').value = ''; $('#aPass2').value = '';
+  note('');
 }
+function note(text, bad) { const n = $('#loginNote'); n.textContent = text; n.className = 'note' + (bad ? ' bad' : ''); }
+function showLogin(m) {
+  $('#tabs').hidden = true; $('#who').hidden = true; document.body.classList.remove('admin');
+  setMode(m || 'signin'); show('screenLogin');
+}
+$('#screenLogin').addEventListener('click', e => {
+  const go = e.target.closest('[data-go]');
+  if (go) { e.preventDefault(); setMode(go.dataset.go); const l = [...document.querySelectorAll('#loginForm .fld')].find(x => !x.hidden); if (l) l.querySelector('input').focus(); }
+});
+$('#pwShow').addEventListener('click', () => {
+  const on = $('#aPass').type === 'password';
+  for (const id of ['#aPass', '#aPass2']) $(id).type = on ? 'text' : 'password';
+  $('#pwShow').textContent = on ? 'Hide' : 'Show'; $('#pwShow').setAttribute('aria-pressed', String(on));
+});
+const friendly = err => {
+  const m = String(err.message || err);
+  if (/invalid login credentials/i.test(m)) return 'Wrong email or password.';
+  if (/rate limit|too many/i.test(m)) return 'Too many tries just now. Wait a few minutes and try again.';
+  if (/same.*password|different from the old/i.test(m)) return 'Use a password you haven\'t used here before.';
+  return m;
+};
 $('#loginForm').addEventListener('submit', async e => {
   e.preventDefault();
-  const email = $('#loginEmail').value.trim(), btn = $('#loginBtn'), note = $('#loginNote');
-  btn.disabled = true; note.textContent = 'Sending...';
+  const email = $('#aEmail').value.trim(), pw = $('#aPass').value, btn = $('#loginBtn');
+  if ((mode === 'signup' || mode === 'reset') && pw.length < 8) { note('Use 8 or more characters for the password.', true); return; }
+  if (mode === 'reset' && pw !== $('#aPass2').value) { note('The two passwords are different.', true); return; }
+  if (!api.sb) { note('Demo: nothing is sent.'); return; }
+  const auth = api.sb.auth, back = location.origin + '/work';
+  btn.disabled = true; note('One moment...');
   try {
-    const {error} = await api.sb.auth.signInWithOtp({email, options:{shouldCreateUser:true, emailRedirectTo:location.origin + '/work'}});
-    if (error) throw error;
-    note.textContent = 'Check your inbox for the sign-in link.';
-  } catch (err) {
-    note.textContent = /rate limit|too many/i.test(err.message || '') ? 'Too many sign-in emails just now. Wait a few minutes and try again.' : 'Could not send the link: ' + (err.message || err);
-  } finally { btn.disabled = false; }
+    if (mode === 'signin') {
+      const {error} = await auth.signInWithPassword({email, password:pw});
+      if (error) {
+        if (/not confirmed/i.test(error.message)) {
+          note('Confirm your email first: open the link we sent you. ', true);
+          const r = document.createElement('button'); r.type = 'button'; r.textContent = 'Send it again';
+          r.onclick = async () => { const {error:x} = await auth.resend({type:'signup', email, options:{emailRedirectTo:back}}); note(x ? friendly(x) : 'Sent. Check your inbox.', !!x); };
+          $('#loginNote').append(r); return;
+        }
+        throw error;
+      }
+      note(''); // onAuthStateChange takes over
+    } else if (mode === 'signup') {
+      const {data, error} = await auth.signUp({email, password:pw, options:{emailRedirectTo:back, data:{full_name:$('#aName').value.trim()}}});
+      if (error) throw error;
+      if (data.user && data.user.identities && data.user.identities.length === 0) { note('That email already has an account. Sign in, or use Forgot password.', true); return; }
+      if (!data.session) note('Almost done. Open the link we sent to ' + email + ' to confirm it. Reb then approves your access.');
+    } else if (mode === 'forgot') {
+      const {error} = await auth.resetPasswordForEmail(email, {redirectTo:back});
+      if (error) throw error;
+      note('If ' + email + ' has an account, a reset link is on its way.');
+    } else if (mode === 'reset') {
+      inside = true;
+      const {error} = await auth.updateUser({password:pw});
+      if (error) { inside = false; throw error; }
+      recovering = false; history.replaceState(null, '', location.pathname); toast('Password saved'); enter();
+    }
+  } catch (err) { note(friendly(err), true); }
+  finally { btn.disabled = false; }
 });
 $('#signOut').addEventListener('click', () => api && api.signOut());
 

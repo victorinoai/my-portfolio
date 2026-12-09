@@ -24,8 +24,13 @@ The database password was auto-generated and not saved; reset it in Project Sett
 ## Adding people
 
 1. Send them `https://victohq.com/work`.
-2. They enter their email and click the sign-in link they get. They see "Waiting for approval".
+2. They click "Create account", enter name, email and a password (8+ characters), then open the
+   confirmation email. They see "Waiting for approval".
 3. You open the Team tab: they are under "Waiting for approval". Click Approve.
+
+Sign-in is email + password. Forgot password on the sign-in screen emails a reset link that
+opens /work to set a new one. Accounts made before passwords (by email link) set theirs
+the same way. Preview the sign-in screen: `/work/?demo=login`.
 
 Anyone who finds the link can request access, but sees nothing until you approve them.
 
