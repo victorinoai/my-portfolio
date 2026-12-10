@@ -49,6 +49,12 @@ normally and the card says check-in is not switched on.
   they can't be back-dated. Employees can change only their planned end time.
 - Employees see only their own check-ins; the admin sees everyone's ("Team today" on the Dashboard).
 
+## Daily target (one time)
+
+Run `supabase/work-tracker-target.sql` once in the SQL Editor. It adds a "Daily target" field
+to each person (Team tab > Edit, or the Target button in Team today on the Dashboard). Each
+employee sees their own target and their clients on their Dashboard. Only admins can change targets.
+
 ## Who sees what
 
 | | Admin (Reb) | Employee |

@@ -180,11 +180,23 @@ body:not(.admin) .filters{grid-template-columns:2fr 1fr auto}
 .shrow label{display:flex;flex-direction:column}.shrow input[type=time]{width:150px}
 .shrow .grow{flex:1}
 .shnote{margin:0;font-size:14px;color:var(--gray)}
-.tt{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
-.tt li{display:flex;gap:10px;align-items:center;padding:10px 12px;background:var(--panel2);border-radius:10px}
-.tt li>i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--gray);opacity:.45}
+.tt{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:8px}
+.tt li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;background:var(--panel2);border-radius:10px}
+.tt li>i{flex:none;margin-top:6px;width:9px;height:9px;border-radius:50%;background:var(--gray);opacity:.45}
 .tt li.in>i{background:var(--good);opacity:1;box-shadow:0 0 8px var(--good)}
 .tt b{display:block;font-weight:600;font-size:14px}.tt span{font-size:13px;color:var(--gray)}
+.drow{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
+.target{background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 18%,transparent),var(--panel) 55%);border-color:color-mix(in srgb,var(--acc) 40%,transparent)}
+.target .goal{margin:0 0 14px;font:600 clamp(18px,2vw,22px)/1.4 var(--ff);white-space:pre-line}
+.target .goal.none{font:400 15px/1.5 var(--ff);color:var(--gray)}
+.target .sum{flex-wrap:wrap;gap:8px 22px}
+.cl{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.cl li{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 12px;background:var(--panel2);border-radius:10px}
+.cl b{display:block;font-weight:600;font-size:15px}.cl span{font-size:13px;color:var(--gray)}
+.cl .lead{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-left:6px}
+.cl .n{text-align:right;white-space:nowrap}.cl .n b{font:24px/1 var(--ff-d)}
+.tt .tg{display:block;margin-top:3px;font-size:13px;color:var(--ink);opacity:.85}
+.tt li>div{flex:1;min-width:0}.tt .set{min-height:0;padding:4px 10px;font-size:12px;align-self:flex-start}
 .dgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}
 .dgroup{margin-bottom:18px}.dgroup:last-child{margin-bottom:0}
 .dgroup h3{display:flex;gap:8px;align-items:baseline;margin:0 0 8px;font:18px/1 var(--ff-d);letter-spacing:.05em;color:var(--gray)}
@@ -198,7 +210,7 @@ button.dl{cursor:pointer}button.dl:hover{background:var(--panel2);border-color:c
 .dl .c{display:block;font-size:13px;color:var(--gray);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dl .pill{margin:0}
 .muted{color:var(--gray);margin:0}
-@media (max-width:1100px){.dtop,.dgrid{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(4,1fr)}}
+@media (max-width:1100px){.dtop,.dgrid,.drow{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(4,1fr)}}
 @media (max-width:760px){.tiles{grid-template-columns:repeat(2,1fr)}.times dd{font-size:28px}.panel{padding:16px}.dl{grid-template-columns:64px minmax(0,1fr)}.dl .pill{grid-column:2}.shrow input[type=time]{width:150px}}
 .group{margin-bottom:30px}
 .group h2{font:24px/1.1 var(--ff-d);letter-spacing:.03em;color:var(--gray);margin-bottom:10px;display:flex;gap:10px;align-items:baseline}
@@ -379,6 +391,10 @@ div.jc{cursor:default}div.jc:hover{transform:none;border-color:transparent}
         <div class="tiles" id="hmTiles"></div>
       </div>
       <section class="panel" id="teamToday" data-admin></section>
+      <div class="drow" data-staff>
+        <section class="panel target" id="hmTarget"></section>
+        <section class="panel" id="hmClients"></section>
+      </div>
       <div class="dgrid">
         <section class="panel"><h2 class="sect" id="hmTodayT">Today's tasks</h2><div id="hmToday"></div></section>
         <section class="panel"><h2 class="sect">Deadlines</h2><div id="hmDead"></div></section>
@@ -489,8 +505,8 @@ function demoApi() {
   const me = {id:'u1', email:'owner@example.com', full_name:'Reb', title:'Founder', role:'admin', active:true};
   const db = {
     people: [me,
-      {id:'u2', email:'editor1@example.com', full_name:'Ana Cruz', title:'Video editor', role:'employee', active:true},
-      {id:'u3', email:'editor2@example.com', full_name:'Jomar Reyes', title:'AI artist', role:'employee', active:true},
+      {id:'u2', email:'editor1@example.com', full_name:'Ana Cruz', title:'Video editor', role:'employee', active:true, daily_target:'Edit 3 UGC ads (30s, 9:16) and send them for review.\nCaptions and sound on every cut.'},
+      {id:'u3', email:'editor2@example.com', full_name:'Jomar Reyes', title:'AI artist', role:'employee', active:true, daily_target:'12 product shots in Nano Banana Pro, 4 Kling clips.'},
       {id:'u4', email:'new.hire@example.com', full_name:'new.hire', title:'', role:'employee', active:false, created_at:new Date().toISOString()}],
     clients: [
       {id:'c1', name:'Sample Skincare Co', lead_id:'u2', notes:'', active:true},
@@ -505,7 +521,8 @@ function demoApi() {
       {id:'j6', title:'Product reveal shot fixes', client_id:'c2', assignee_id:'u2', due_date:addDays(-5), status:'delivered', notes:''},
       {id:'j7', title:'Founder VSL rough cut', client_id:'c3', assignee_id:'u2', due_date:addDays(0), status:'in_progress', notes:''},
       {id:'j8', title:'Static ad set for retargeting', client_id:'c2', assignee_id:'u2', due_date:addDays(9), status:'todo', notes:''},
-      {id:'j9', title:'Hook swipe file update', client_id:'c1', assignee_id:'u2', due_date:null, status:'todo', notes:''}]
+      {id:'j9', title:'Hook swipe file update', client_id:'c1', assignee_id:'u2', due_date:null, status:'todo', notes:''},
+      {id:'j10', title:'Hook B re-cut with new VO', client_id:'c1', assignee_id:'u2', due_date:addDays(0), status:'delivered', notes:'', updated_at:new Date().toISOString()}]
   };
   // Sample check-ins, relative to now so the demo always looks like a working day
   const ago = m => new Date(Date.now() - m * 6e4).toISOString();
@@ -882,16 +899,14 @@ function renderShift() {
 function renderTeamToday() {
   if (!isAdmin()) return;
   const el = $('#teamToday');
-  if (!S.shifts) { el.hidden = true; return; }
-  el.hidden = false;
   const t = todayStr(), ppl = S.people.filter(p => p.active);
   const rows = ppl.map(p => {
-    const s = S.shifts.find(x => x.user_id === p.id && x.work_date === t);
+    const s = (S.shifts || []).find(x => x.user_id === p.id && x.work_date === t);
     const st = !s ? ['', 'Not checked in'] : s.end_at ? ['', `Out at ${fmtT(s.end_at)} · ${dur(new Date(s.end_at) - new Date(s.start_at))}`]
       : ['in', `In since ${fmtT(s.start_at)}${s.planned_end ? ' · ends ' + fmtT(s.planned_end) : ''}`];
-    return `<li class="${st[0]}"><i></i><div><b>${esc(p.full_name || p.email)}</b><span>${esc(st[1])}</span></div></li>`;
+    return `<li class="${st[0]}"><i></i><div><b>${esc(p.full_name || p.email)}</b><span>${esc(st[1])}</span>${p.role !== 'admin' ? `<span class="tg">${p.daily_target ? 'Target: ' + esc(p.daily_target.split('\n')[0]) : 'No target set'}</span>` : ''}</div>${p.role !== 'admin' ? `<button type="button" class="ghost set" data-person="${esc(p.id)}">Target</button>` : ''}</li>`;
   }).join('');
-  const inNow = S.shifts.filter(x => x.work_date === t && !x.end_at).length;
+  const inNow = (S.shifts || []).filter(x => x.work_date === t && !x.end_at).length;
   el.innerHTML = `<h2 class="sect">Team today <small>${inNow} working now</small></h2><ul class="tt">${rows}</ul>`;
 }
 
@@ -923,7 +938,33 @@ function renderHome() {
   $('#hmDead').innerHTML = groups.length ? groups.map(([l, list, c]) =>
     `<div class="dgroup ${c}"><h3>${l} <small>${list.length}</small></h3><ul class="dlist">${list.map(dline).join('')}</ul></div>`).join('')
     : '<p class="muted">No open deadlines.</p>';
-  renderShift(); renderTeamToday();
+  renderShift(); renderTeamToday(); renderTarget(); renderMyClients();
+}
+
+const isToday = iso => !!iso && ymd(new Date(iso)) === todayStr();
+function renderTarget() {
+  if (isAdmin()) return;
+  const t = todayStr(), mine = S.jobs.filter(j => j.assignee_id === S.me.id);
+  const dueT = mine.filter(j => j.due_date === t), doneT = dueT.filter(j => j.status === 'delivered').length;
+  const delivered = mine.filter(j => j.status === 'delivered' && isToday(j.updated_at)).length;
+  const review = mine.filter(j => j.status === 'review').length;
+  const goal = (S.me.daily_target || '').trim();
+  $('#hmTarget').innerHTML = `<h2 class="sect">Today's target</h2>
+    ${goal ? `<p class="goal">${esc(goal)}</p>` : '<p class="goal none">No target set yet. Reb sets it on the Team tab.</p>'}
+    <div class="sum"><span><b>${delivered}</b>delivered today</span><span><b>${doneT}/${dueT.length}</b>due today done</span><span><b>${review}</b>in review</span></div>`;
+}
+function renderMyClients() {
+  if (isAdmin()) return;
+  const t = todayStr(), mine = S.jobs.filter(j => j.assignee_id === S.me.id && j.status !== 'delivered');
+  const ids = new Set([...S.clients.filter(c => c.lead_id === S.me.id).map(c => c.id), ...mine.map(j => j.client_id).filter(Boolean)]);
+  const rows = [...ids].map(id => {
+    const c = client(id), js = mine.filter(j => j.client_id === id), next = js.filter(j => j.due_date).sort(byDue)[0];
+    const late = js.some(j => j.due_date && j.due_date < t);
+    return {name:cname(id), lead:c && c.lead_id === S.me.id, n:js.length, next, late};
+  }).sort((a, b) => b.late - a.late || byDue(a.next || {}, b.next || {}));
+  $('#hmClients').innerHTML = `<h2 class="sect">My clients <small>${rows.length}</small></h2>` + (rows.length
+    ? `<ul class="cl">${rows.map(r => `<li><div><b>${esc(r.name)}${r.lead ? '<span class="lead">Lead</span>' : ''}</b><span>${r.next ? (r.late ? 'Overdue since ' : 'Next due ') + esc(fmtDate(r.next.due_date)) : 'No dates set'}</span></div><div class="n"><b>${r.n}</b><span> open</span></div></li>`).join('')}</ul>`
+    : '<p class="muted">No clients assigned to you yet.</p>');
 }
 setInterval(() => { if (S.me && !$('#viewHome').hidden) { renderShift(); renderTeamToday(); } }, 30000);
 
@@ -1107,11 +1148,12 @@ function personDialog(p) {
     `<p class="muted">${esc(p.email)}</p>` +
     fld('Name', `<input name="full_name" maxlength="120" value="${esc(p.full_name)}">`) +
     fld('Role title', `<input name="title" maxlength="120" value="${esc(p.title)}" placeholder="e.g. Video editor">`) +
+    fld('Daily target', `<textarea name="daily_target" maxlength="500" rows="3" placeholder="e.g. Edit 3 UGC ads (30s) and send them for review">${esc(p.daily_target || '')}</textarea>`) +
     (self ? '<p class="muted">You can\'t remove your own admin access here.</p>' :
       fld('Access', `<select name="role"><option value="employee"${p.role === 'employee' ? ' selected' : ''}>Employee: sees own jobs</option><option value="admin"${p.role === 'admin' ? ' selected' : ''}>Admin: sees everything</option></select>`) +
       `<label class="fld inline"><input type="checkbox" name="active"${p.active ? ' checked' : ''}><span>Access on</span></label>`),
     async f => {
-      const row = {id:p.id, full_name:(f.full_name || '').trim(), title:(f.title || '').trim()};
+      const row = {id:p.id, full_name:(f.full_name || '').trim(), title:(f.title || '').trim(), daily_target:(f.daily_target || '').trim()};
       if (!self) { row.role = f.role; row.active = f.active === 'on'; }
       Object.assign(p, await api.saveProfile(row));
     });
@@ -1121,6 +1163,7 @@ function personDialog(p) {
 $('#addJob').addEventListener('click', () => jobDialog(null));
 $('#addJobW').addEventListener('click', () => jobDialog(null));
 $('#addJobH').addEventListener('click', () => jobDialog(null));
+$('#teamToday').addEventListener('click', e => { const b = e.target.closest('[data-person]'); if (b) { const p = person(b.dataset.person); if (p) personDialog(p); } });
 $('#addClient').addEventListener('click', () => clientDialog(null));
 $('main').addEventListener('change', async e => {
   const sel = e.target.closest('select[data-status]'); if (!sel) return;
