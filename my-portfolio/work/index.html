@@ -186,6 +186,10 @@ body:not(.admin) .filters{grid-template-columns:2fr 1fr auto}
 .tt li.in>i{background:var(--good);opacity:1;box-shadow:0 0 8px var(--good)}
 .tt b{display:block;font-weight:600;font-size:14px}.tt span{font-size:13px;color:var(--gray)}
 .drow{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
+body.admin .drow{grid-template-columns:1fr}
+body.admin #hmClients .cl{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.phead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}.phead .sect{margin:0}
+.phead button{min-height:36px;padding:0 14px;font-size:14px}
 .target{background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 18%,transparent),var(--panel) 55%);border-color:color-mix(in srgb,var(--acc) 40%,transparent)}
 .target .goal{margin:0 0 14px;font:600 clamp(18px,2vw,22px)/1.4 var(--ff);white-space:pre-line}
 .target .goal.none{font:400 15px/1.5 var(--ff);color:var(--gray)}
@@ -193,6 +197,7 @@ body:not(.admin) .filters{grid-template-columns:2fr 1fr auto}
 .cl{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .cl li{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 12px;background:var(--panel2);border-radius:10px}
 .cl b{display:block;font-weight:600;font-size:15px}.cl span{font-size:13px;color:var(--gray)}
+.cl span.hot{color:var(--acc-l)}
 .cl .lead{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-left:6px}
 .cl .n{text-align:right;white-space:nowrap}.cl .n b{font:24px/1 var(--ff-d)}
 .tt .tg{display:block;margin-top:3px;font-size:13px;color:var(--ink);opacity:.85}
@@ -391,8 +396,8 @@ div.jc{cursor:default}div.jc:hover{transform:none;border-color:transparent}
         <div class="tiles" id="hmTiles"></div>
       </div>
       <section class="panel" id="teamToday" data-admin></section>
-      <div class="drow" data-staff>
-        <section class="panel target" id="hmTarget"></section>
+      <div class="drow">
+        <section class="panel target" id="hmTarget" data-staff></section>
         <section class="panel" id="hmClients"></section>
       </div>
       <div class="dgrid">
@@ -954,17 +959,21 @@ function renderTarget() {
     <div class="sum"><span><b>${delivered}</b>delivered today</span><span><b>${doneT}/${dueT.length}</b>due today done</span><span><b>${review}</b>in review</span></div>`;
 }
 function renderMyClients() {
-  if (isAdmin()) return;
-  const t = todayStr(), mine = S.jobs.filter(j => j.assignee_id === S.me.id && j.status !== 'delivered');
-  const ids = new Set([...S.clients.filter(c => c.lead_id === S.me.id).map(c => c.id), ...mine.map(j => j.client_id).filter(Boolean)]);
-  const rows = [...ids].map(id => {
-    const c = client(id), js = mine.filter(j => j.client_id === id), next = js.filter(j => j.due_date).sort(byDue)[0];
-    const late = js.some(j => j.due_date && j.due_date < t);
-    return {name:cname(id), lead:c && c.lead_id === S.me.id, n:js.length, next, late};
-  }).sort((a, b) => b.late - a.late || byDue(a.next || {}, b.next || {}));
-  $('#hmClients').innerHTML = `<h2 class="sect">My clients <small>${rows.length}</small></h2>` + (rows.length
-    ? `<ul class="cl">${rows.map(r => `<li><div><b>${esc(r.name)}${r.lead ? '<span class="lead">Lead</span>' : ''}</b><span>${r.next ? (r.late ? 'Overdue since ' : 'Next due ') + esc(fmtDate(r.next.due_date)) : 'No dates set'}</span></div><div class="n"><b>${r.n}</b><span> open</span></div></li>`).join('')}</ul>`
-    : '<p class="muted">No clients assigned to you yet.</p>');
+  const t = todayStr(), admin = isAdmin();
+  const open = S.jobs.filter(j => j.status !== 'delivered' && (admin || j.assignee_id === S.me.id));
+  const ids = admin ? S.clients.filter(c => c.active !== false).map(c => c.id)
+    : [...new Set([...S.clients.filter(c => c.lead_id === S.me.id).map(c => c.id), ...open.map(j => j.client_id).filter(Boolean)])];
+  const rows = ids.map(id => {
+    const c = client(id), js = open.filter(j => j.client_id === id), next = js.filter(j => j.due_date).sort(byDue)[0];
+    const late = js.filter(j => j.due_date && j.due_date < t).length;
+    return {id, name:cname(id), lead:c && c.lead_id, n:js.length, next, late};
+  }).sort((a, b) => (b.late > 0) - (a.late > 0) || byDue(a.next || {}, b.next || {}) || a.name.localeCompare(b.name));
+  const sub = r => (r.late ? r.late + ' overdue · ' : '') + (r.next ? (r.next.due_date < t ? 'oldest due ' : 'next due ') + fmtDate(r.next.due_date) : r.n ? 'no dates set' : 'no open jobs') +
+    (admin ? ' · lead: ' + (r.lead ? firstName(r.lead) : 'none') : '');
+  const head = `<div class="phead"><h2 class="sect">${admin ? 'Clients' : 'My clients'} <small>${rows.length}</small></h2>${admin ? '<button type="button" class="ghost" data-addclient>Add client</button>' : ''}</div>`;
+  $('#hmClients').innerHTML = head + (rows.length
+    ? `<ul class="cl">${rows.map(r => `<li><div><b>${esc(r.name)}${!admin && r.lead === S.me.id ? '<span class="lead">Lead</span>' : ''}</b><span class="${r.late ? 'hot' : ''}">${esc(sub(r))}</span></div><div class="n"><b>${r.n}</b><span> open</span></div></li>`).join('')}</ul>`
+    : `<p class="muted">${admin ? 'No clients yet. Add your first one to start tracking their jobs.' : 'No clients assigned to you yet.'}</p>`);
 }
 setInterval(() => { if (S.me && !$('#viewHome').hidden) { renderShift(); renderTeamToday(); } }, 30000);
 
@@ -1163,6 +1172,7 @@ function personDialog(p) {
 $('#addJob').addEventListener('click', () => jobDialog(null));
 $('#addJobW').addEventListener('click', () => jobDialog(null));
 $('#addJobH').addEventListener('click', () => jobDialog(null));
+$('#hmClients').addEventListener('click', e => { if (e.target.closest('[data-addclient]')) clientDialog(null); });
 $('#teamToday').addEventListener('click', e => { const b = e.target.closest('[data-person]'); if (b) { const p = person(b.dataset.person); if (p) personDialog(p); } });
 $('#addClient').addEventListener('click', () => clientDialog(null));
 $('main').addEventListener('change', async e => {
