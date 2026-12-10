@@ -55,6 +55,13 @@ Run `supabase/work-tracker-target.sql` once in the SQL Editor. It adds a "Daily 
 to each person (Team tab > Edit, or the Target button in Team today on the Dashboard). Each
 employee sees their own target and their clients on their Dashboard. Only admins can change targets.
 
+## Calendar (one time)
+
+Run `supabase/work-tracker-calendar.sql` once in the SQL Editor. It adds each person's workdays
+(Team tab > Edit > Workdays, default Mon-Fri) and a days-off list. Only the admin adds holidays
+(whole team) and leave, sick days or days off (Calendar > Add day off). Employees see their own
+calendar and team holidays.
+
 ## Who sees what
 
 | | Admin (Reb) | Employee |

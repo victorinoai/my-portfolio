@@ -155,6 +155,41 @@ label span,.fld>span{display:block;font-size:14px;color:var(--gray);margin-botto
 body:not(.admin) .filters{grid-template-columns:2fr 1fr auto}
 .chk{display:flex;align-items:center;gap:8px;white-space:nowrap;color:var(--gray);min-height:44px}
 .chk input{width:20px;min-height:20px;accent-color:var(--acc)}
+/* Calendar: workdays and days off */
+.legend{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--gray)}
+.legend li{display:flex;align-items:center;gap:6px}.legend i{width:12px;height:12px;border-radius:4px}
+.k-work{background:var(--panel2);box-shadow:inset 0 0 0 1px var(--line)}
+.k-rest{background:repeating-linear-gradient(135deg,rgba(255,255,255,.08) 0 3px,transparent 3px 7px),var(--bg);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.k-holiday{background:var(--acc)}.k-leave{background:#38A3F5}.k-sick{background:#F2B544}.k-off{background:#9B5CFF}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:16px}
+.cal .dh{padding:0 6px 2px;font:16px/1 var(--ff-d);letter-spacing:.08em;color:var(--gray)}
+.cd{position:relative;display:flex;flex-direction:column;gap:4px;min-width:0;min-height:96px;padding:8px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--ink);font-weight:400;cursor:pointer;transition:border-color .15s}
+.cd:hover{background:var(--panel);border-color:color-mix(in srgb,var(--acc) 50%,transparent)}
+.cd.out{opacity:.35}
+.cd .n{font:20px/1 var(--ff-d);letter-spacing:.03em}
+.cd.today .n{align-self:flex-start;padding:3px 7px;border-radius:6px;background:var(--acc);color:var(--on-acc)}
+.cd.sel{box-shadow:inset 0 0 0 2px var(--acc)}
+.cd .l{display:block;font-size:12px;line-height:1.3;color:var(--gray);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cd .ctag{align-self:flex-start;max-width:100%;padding:2px 7px;border-radius:6px;font-size:11px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cd.k-rest{background:repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 3px,transparent 3px 8px),var(--bg)}
+.cd.k-rest .n{color:var(--gray)}
+.cd.k-holiday{border-color:color-mix(in srgb,var(--acc) 60%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 22%,transparent),var(--panel))}
+.cd.k-leave{border-color:#38A3F580;background:linear-gradient(180deg,#38A3F530,var(--panel))}
+.cd.k-sick{border-color:#F2B54480;background:linear-gradient(180deg,#F2B54430,var(--panel))}
+.cd.k-off{border-color:#9B5CFF80;background:linear-gradient(180deg,#9B5CFF30,var(--panel))}
+.ctag.k-holiday{color:var(--on-acc)}.ctag.k-leave,.ctag.k-off{color:#fff}.ctag.k-sick{color:#1a1004}
+.cd .dots{display:none}
+#calDay h2{margin-bottom:8px}
+.offl{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}
+.offl li{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--panel2);border-radius:10px;font-size:14px}
+.offl li i{flex:none;width:10px;height:10px;border-radius:3px}.offl li span{flex:1;min-width:0}
+.offl button{min-height:32px;padding:0 12px;font-size:13px}
+@media (max-width:760px){
+  .cal{gap:3px}.cal .dh{font-size:13px;padding:0 0 2px;text-align:center}
+  .cd{min-height:52px;padding:5px;align-items:center;border-radius:8px}
+  .cd .n{font-size:16px}.cd .l,.cd .ctag{display:none}
+  .cd .dots{display:flex;gap:3px;margin-top:auto}.cd .dots i{width:6px;height:6px;border-radius:50%}
+}
 /* Dashboard */
 .dash{display:grid;gap:16px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px;min-width:0}
@@ -185,6 +220,8 @@ body:not(.admin) .filters{grid-template-columns:2fr 1fr auto}
 .tt li>i{flex:none;margin-top:6px;width:9px;height:9px;border-radius:50%;background:var(--gray);opacity:.45}
 .tt li.in>i{background:var(--good);opacity:1;box-shadow:0 0 8px var(--good)}
 .tt b{display:block;font-weight:600;font-size:14px}.tt span{font-size:13px;color:var(--gray)}
+.wdays{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px}.wdays legend{padding:0;margin-bottom:6px;font-size:14px;color:var(--gray)}
+.wdays label{display:flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;font-size:14px;cursor:pointer}.wdays input{width:16px;min-height:16px;accent-color:var(--acc)}.wdays span{margin:0;color:var(--ink)}
 .drow{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
 body.admin .drow{grid-template-columns:1fr}
 body.admin #hmClients .cl{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
@@ -335,7 +372,7 @@ div.jc{cursor:default}div.jc:hover{transform:none;border-color:transparent}
   <a class="brand" href="/" aria-label="VICTO Work"><span class="chrome">VICTO</span><span class="accent">Work</span></a>
   <nav id="tabs" aria-label="Sections" hidden>
     <a href="#home" data-tab="home">Dashboard</a>
-    <a href="#week" data-tab="week">Week</a>
+    <a href="#calendar" data-tab="calendar">Calendar</a>
     <a href="#list" data-tab="list">List</a>
     <a href="#team" data-tab="team" data-admin>Team <span id="pendingCount"></span></a>
     <a href="#clients" data-tab="clients">Clients</a>
@@ -407,6 +444,27 @@ div.jc{cursor:default}div.jc:hover{transform:none;border-color:transparent}
     </div>
   </section>
 
+  <section id="viewCalendar" hidden>
+    <div class="head">
+      <div><p class="kicker" id="calKick">Workdays and days off</p><h1 id="calTitle">Calendar</h1></div>
+      <button type="button" id="calAdd" data-admin>Add day off</button>
+    </div>
+    <div class="bar">
+      <div class="sum" id="calSum"></div>
+      <div class="tools">
+        <select id="calWho" aria-label="Whose calendar" data-admin></select>
+        <div class="wknav">
+          <button type="button" class="ghost" id="calPrev" aria-label="Previous month">&#8249;</button>
+          <button type="button" class="ghost" id="calNow">This month</button>
+          <button type="button" class="ghost" id="calNext" aria-label="Next month">&#8250;</button>
+        </div>
+      </div>
+    </div>
+    <ul class="legend" aria-label="Legend"><li><i class="k-work"></i>Workday</li><li><i class="k-rest"></i>Regular day off</li><li><i class="k-holiday"></i>Holiday</li><li><i class="k-leave"></i>Leave</li><li><i class="k-sick"></i>Sick</li><li><i class="k-off"></i>Day off</li></ul>
+    <div class="cal" id="cal"></div>
+    <section class="panel" id="calDay" aria-live="polite"></section>
+  </section>
+
   <section id="viewWeek" hidden>
     <div class="head">
       <div><p class="kicker" id="wkRange"></p><h1 id="wkTitle">This week</h1></div>
@@ -475,7 +533,7 @@ const STATUS = {todo:'To do', in_progress:'In progress', review:'In review', del
 const cfg = window.WORK_CONFIG || {};
 const demo = new URLSearchParams(location.search).has('demo');
 let api = null;
-let S = {me:null, people:[], clients:[], jobs:[], shifts:null};
+let S = {me:null, people:[], clients:[], jobs:[], shifts:null, daysOff:null};
 
 // Dates: local calendar days, never UTC
 const pad = n => String(n).padStart(2, '0');
@@ -507,11 +565,11 @@ function message(title, text, btnLabel, fn) {
 
 // ---------- Data backends ----------
 function demoApi() {
-  const me = {id:'u1', email:'owner@example.com', full_name:'Reb', title:'Founder', role:'admin', active:true};
+  const me = {id:'u1', email:'owner@example.com', full_name:'Reb', title:'Founder', role:'admin', active:true, work_days:'123456'};
   const db = {
     people: [me,
-      {id:'u2', email:'editor1@example.com', full_name:'Ana Cruz', title:'Video editor', role:'employee', active:true, daily_target:'Edit 3 UGC ads (30s, 9:16) and send them for review.\nCaptions and sound on every cut.'},
-      {id:'u3', email:'editor2@example.com', full_name:'Jomar Reyes', title:'AI artist', role:'employee', active:true, daily_target:'12 product shots in Nano Banana Pro, 4 Kling clips.'},
+      {id:'u2', email:'editor1@example.com', full_name:'Ana Cruz', title:'Video editor', role:'employee', active:true, work_days:'12345', daily_target:'Edit 3 UGC ads (30s, 9:16) and send them for review.\nCaptions and sound on every cut.'},
+      {id:'u3', email:'editor2@example.com', full_name:'Jomar Reyes', title:'AI artist', role:'employee', active:true, work_days:'23456', daily_target:'12 product shots in Nano Banana Pro, 4 Kling clips.'},
       {id:'u4', email:'new.hire@example.com', full_name:'new.hire', title:'', role:'employee', active:false, created_at:new Date().toISOString()}],
     clients: [
       {id:'c1', name:'Sample Skincare Co', lead_id:'u2', notes:'', active:true},
@@ -529,6 +587,14 @@ function demoApi() {
       {id:'j9', title:'Hook swipe file update', client_id:'c1', assignee_id:'u2', due_date:null, status:'todo', notes:''},
       {id:'j10', title:'Hook B re-cut with new VO', client_id:'c1', assignee_id:'u2', due_date:addDays(0), status:'delivered', notes:'', updated_at:new Date().toISOString()}]
   };
+  // Sample days off (relative to today) and two December holidays
+  const y = new Date().getFullYear();
+  db.daysOff = [
+    {id:'d1', user_id:null, day:y + '-12-25', kind:'holiday', note:'Christmas Day'},
+    {id:'d2', user_id:null, day:y + '-12-30', kind:'holiday', note:'Rizal Day'},
+    {id:'d3', user_id:'u2', day:addDays(5), kind:'leave', note:'Family trip'},
+    {id:'d4', user_id:'u2', day:addDays(6), kind:'leave', note:'Family trip'},
+    {id:'d5', user_id:'u3', day:addDays(-1), kind:'sick', note:''}];
   // Sample check-ins, relative to now so the demo always looks like a working day
   const ago = m => new Date(Date.now() - m * 6e4).toISOString();
   db.shifts = [
@@ -547,7 +613,9 @@ function demoApi() {
   // ?demo=staff previews the page as the sample employee (Ana)
   const as = new URLSearchParams(location.search).get('demo') === 'staff' ? db.people[1] : me;
   return {
-    load: async () => ({me:{...as}, people:db.people.map(x => ({...x})), clients:db.clients.map(x => ({...x})), jobs:db.jobs.filter(x => as === me || x.assignee_id === as.id).map(x => ({...x})), shifts:db.shifts.filter(x => as === me || x.user_id === as.id).map(x => ({...x}))}),
+    load: async () => ({me:{...as}, people:db.people.map(x => ({...x})), clients:db.clients.map(x => ({...x})), jobs:db.jobs.filter(x => as === me || x.assignee_id === as.id).map(x => ({...x})), shifts:db.shifts.filter(x => as === me || x.user_id === as.id).map(x => ({...x})), daysOff:db.daysOff.filter(x => as === me || !x.user_id || x.user_id === as.id).map(x => ({...x}))}),
+    addDayOff: async r => up('daysOff', r),
+    delDayOff: async id => { db.daysOff = db.daysOff.filter(x => x.id !== id); },
     checkIn: async planned_end => up('shifts', {user_id:as.id, work_date:todayStr(), start_at:new Date().toISOString(), planned_end, end_at:null}),
     setPlannedEnd: async (id, planned_end) => up('shifts', {id, planned_end}),
     checkOut: async id => up('shifts', {id, end_at:new Date().toISOString()}),
@@ -580,13 +648,17 @@ function sbApi(sb) {
       ]);
       // Check-ins need supabase/work-tracker-checkin.sql; without that table the dashboard still loads.
       const sh = await sb.from('shifts').select('*').gte('work_date', weekDays(0)[0]).order('start_at');
-      return {me:chk(me), people:chk(people), clients:chk(clients), jobs:chk(jobs), shifts:sh.error ? null : sh.data};
+      // Calendar needs supabase/work-tracker-calendar.sql; without it the Calendar tab says so.
+      const off = await sb.from('days_off').select('*').order('day');
+      return {me:chk(me), people:chk(people), clients:chk(clients), jobs:chk(jobs), shifts:sh.error ? null : sh.data, daysOff:off.error ? null : off.data};
     },
     saveJob: r => save('jobs', r),
     delJob: async id => chk(await sb.from('jobs').delete().eq('id', id)),
     saveClient: r => save('clients', r),
     delClient: async id => chk(await sb.from('clients').delete().eq('id', id)),
     saveProfile: r => save('profiles', r),
+    addDayOff: async r => chk(await sb.from('days_off').insert(r).select().single()),
+    delDayOff: async id => chk(await sb.from('days_off').delete().eq('id', id)),
     checkIn: async planned_end => chk(await sb.from('shifts').insert({work_date:todayStr(), planned_end}).select().single()),
     setPlannedEnd: async (id, planned_end) => chk(await sb.from('shifts').update({planned_end}).eq('id', id).select().single()),
     checkOut: async id => chk(await sb.from('shifts').update({end_at:new Date().toISOString()}).eq('id', id).select().single()),
@@ -776,19 +848,20 @@ async function enter() {
 }
 
 // ---------- Routing and rendering ----------
-const VIEWS = ['home', 'week', 'list', 'team', 'clients'];
+const VIEWS = ['home', 'calendar', 'list', 'team', 'clients'];
 function route() {
   if (!S.me) return;
   let v = location.hash.slice(1);
   if (v === 'deadlines') v = 'list'; // old links
   if (v === 'today') v = 'home';
+  if (v === 'week') v = 'calendar';
   if (!VIEWS.includes(v) || (v === 'team' && !isAdmin())) v = 'home';
   show('view' + v[0].toUpperCase() + v.slice(1));
   for (const a of document.querySelectorAll('#tabs a')) a.setAttribute('aria-current', a.dataset.tab === v ? 'page' : 'false');
   render();
 }
 window.addEventListener('hashchange', route);
-function render() { renderHome(); renderWeek(); renderDeadlines(); if (isAdmin()) renderTeam(); renderClients(); }
+function render() { renderHome(); renderCal(); renderWeek(); renderDeadlines(); if (isAdmin()) renderTeam(); renderClients(); }
 
 function fillFilters() {
   const people = '<option value="">Everyone</option>' + S.people.filter(p => p.active).map(p => `<option value="${esc(p.id)}">${esc(p.full_name || p.email)}</option>`).join('');
@@ -849,6 +922,119 @@ function renderWeek() {
 $('#wkPrev').addEventListener('click', () => { wkOff--; renderWeek(); });
 $('#wkNext').addEventListener('click', () => { wkOff++; renderWeek(); });
 $('#wkNow').addEventListener('click', () => { wkOff = 0; renderWeek(); });
+
+// ---------- Calendar: workdays and days off ----------
+const KIND = {holiday:'Holiday', leave:'Leave', sick:'Sick', off:'Day off', rest:'Regular day off', work:'Workday'};
+let calOff = 0, calSel = null;
+const isoDow = d => String((parse(d).getDay() + 6) % 7 + 1);
+const worksOn = (p, d) => (p.work_days ?? '12345').includes(isoDow(d));
+// What a day is for one person: a holiday or their own day off wins over their weekly pattern
+function dayFor(p, d) {
+  const e = (S.daysOff || []).filter(x => x.day === d && (!x.user_id || x.user_id === p.id));
+  const own = e.find(x => x.user_id), hol = e.find(x => !x.user_id);
+  if (own) return {kind:own.kind, note:own.note, entry:own};
+  if (hol) return {kind:'holiday', note:hol.note, entry:hol};
+  return {kind:worksOn(p, d) ? 'work' : 'rest'};
+}
+function fillCalWho() {
+  if (!isAdmin()) return;
+  const el = $('#calWho'), v = el.value;
+  el.innerHTML = '<option value="">Everyone</option>' + S.people.filter(p => p.active).map(p => `<option value="${esc(p.id)}">${esc(p.full_name || p.email)}</option>`).join('');
+  el.value = S.people.some(p => p.id === v) ? v : '';
+}
+function calMonth() { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + calOff); return d; }
+
+function renderCal() {
+  if (!S.me) return;
+  fillCalWho();
+  const el = $('#cal'), t = todayStr(), first = calMonth(), y = first.getFullYear(), m = first.getMonth();
+  $('#calTitle').textContent = first.toLocaleDateString(undefined, {month:'long', year:'numeric'});
+  $('#calNow').disabled = calOff === 0;
+  if (!S.daysOff) {
+    el.innerHTML = ''; $('#calSum').innerHTML = '';
+    $('#calDay').innerHTML = `<p class="muted">${isAdmin() ? 'The calendar turns on after one database update: run supabase/work-tracker-calendar.sql in the Supabase SQL editor.' : 'The calendar is not switched on yet.'}</p>`;
+    return;
+  }
+  const who = isAdmin() ? $('#calWho').value : S.me.id, p = who ? person(who) || S.me : null;
+  const team = S.people.filter(x => x.active);
+  const start = new Date(y, m, 1 - (first.getDay() + 6) % 7), last = new Date(y, m + 1, 0).getDate();
+  const weeks = Math.ceil(((first.getDay() + 6) % 7 + last) / 7);
+  let html = DAYN.map(n => `<div class="dh">${n}</div>`).join(''), work = 0, offs = 0, hols = 0;
+  for (let i = 0; i < weeks * 7; i++) {
+    const dt = new Date(start); dt.setDate(start.getDate() + i);
+    const d = ymd(dt), inMonth = dt.getMonth() === m;
+    let kind, tag = '', label = '', dots = '';
+    if (p) {
+      const x = dayFor(p, d); kind = x.kind;
+      if (kind === 'work') label = ''; else tag = x.note ? KIND[kind] + ': ' + x.note : KIND[kind];
+      if (kind === 'rest') { tag = ''; label = 'Off'; }
+      if (inMonth) { if (kind === 'work') work++; else if (kind === 'holiday') hols++; else offs++; }
+      dots = kind === 'work' ? '' : `<i class="k-${kind}"></i>`;
+    } else {
+      const hol = (S.daysOff || []).find(x => x.day === d && !x.user_id);
+      const out = team.map(q => [q, dayFor(q, d)]).filter(([, x]) => x.kind !== 'work');
+      kind = hol ? 'holiday' : 'work';
+      if (hol) { tag = hol.note || 'Holiday'; if (inMonth) hols++; }
+      const away = out.filter(([, x]) => x.kind !== 'holiday');
+      const rest = away.filter(([, x]) => x.kind === 'rest');
+      if (rest.length && !hol) label = 'Off: ' + rest.map(([q]) => (q.full_name || q.email).split(/\s+/)[0]).join(', ');
+      const special = away.filter(([, x]) => x.kind !== 'rest');
+      if (special.length && !hol) { kind = special[0][1].kind; tag = special.map(([q, x]) => (q.full_name || q.email).split(/\s+/)[0] + ' · ' + KIND[x.kind]).join(', '); }
+      dots = (hol ? '<i class="k-holiday"></i>' : '') + special.map(([, x]) => `<i class="k-${x.kind}"></i>`).join('');
+      if (inMonth && special.length && !hol) offs += special.length;
+    }
+    const cls = ['cd', 'k-' + kind, inMonth ? '' : 'out', d === t ? 'today' : '', d === calSel ? 'sel' : ''].join(' ');
+    html += `<button type="button" class="${cls}" data-cday="${d}" aria-label="${esc(parse(d).toLocaleDateString(undefined, {weekday:'long', month:'long', day:'numeric'}))}: ${esc(tag || label || KIND[kind])}">
+      <span class="n">${dt.getDate()}</span>${tag ? `<span class="ctag k-${kind}">${esc(tag)}</span>` : ''}${label ? `<span class="l">${esc(label)}</span>` : ''}<span class="dots">${dots}</span></button>`;
+  }
+  el.innerHTML = html;
+  $('#calKick').textContent = p ? (p.id === S.me.id ? 'Your workdays and days off' : (p.full_name || p.email) + ': workdays and days off') : 'Whole team: holidays and who is off';
+  $('#calSum').innerHTML = p ? `<span><b>${work}</b>workdays</span><span><b>${offs}</b>days off</span><span><b>${hols}</b>holidays</span>`
+    : `<span><b>${hols}</b>holidays</span><span><b>${offs}</b>leave and days off</span>`;
+  renderCalDay();
+}
+
+function renderCalDay() {
+  const box = $('#calDay'), d = calSel;
+  if (!d) { box.innerHTML = `<p class="muted">Tap a day to see who is working.${isAdmin() ? ' You can add a holiday or day off there.' : ''}</p>`; return; }
+  const who = isAdmin() ? $('#calWho').value : S.me.id;
+  const ppl = who ? [person(who) || S.me] : S.people.filter(x => x.active);
+  const rows = ppl.map(q => { const x = dayFor(q, d); return `<li><i class="k-${x.kind}"></i><span><b>${esc(q.full_name || q.email)}</b> · ${esc(KIND[x.kind])}${x.note ? ': ' + esc(x.note) : ''}</span>${isAdmin() && x.entry ? `<button type="button" class="ghost" data-deloff="${esc(x.entry.id)}">Remove</button>` : ''}</li>`; });
+  const hol = (S.daysOff || []).find(x => x.day === d && !x.user_id);
+  box.innerHTML = `<h2 class="sect">${esc(parse(d).toLocaleDateString(undefined, {weekday:'long', month:'long', day:'numeric'}))}</h2>
+    ${hol ? `<p class="muted" style="margin-bottom:10px">Team holiday: <b>${esc(hol.note || 'Holiday')}</b>${isAdmin() ? ` <button type="button" class="ghost" data-deloff="${esc(hol.id)}" style="min-height:30px;padding:0 10px;margin-left:6px">Remove</button>` : ''}</p>` : ''}
+    <ul class="offl">${rows.join('')}</ul>${isAdmin() ? `<button type="button" data-addoff="${d}">Add day off on this date</button>` : ''}`;
+}
+
+function dayOffDialog(d) {
+  const ppl = S.people.filter(x => x.active);
+  openDlg('Add day off',
+    fld('Date', `<input type="date" name="day" required value="${esc(d || todayStr())}">`) +
+    fld('Who', `<select name="user_id"><option value="">Whole team (holiday)</option>${ppl.map(q => `<option value="${esc(q.id)}"${q.id === $('#calWho').value ? ' selected' : ''}>${esc(q.full_name || q.email)}</option>`).join('')}</select>`) +
+    fld('Type', `<select name="kind"><option value="leave">Leave</option><option value="sick">Sick</option><option value="off">Day off</option></select>`) +
+    fld('Note (optional)', `<input name="note" maxlength="200" placeholder="e.g. Christmas Day, family trip">`) +
+    '<p class="muted">Whole team = a holiday for everyone; the type is ignored.</p>',
+    async f => {
+      if (!f.day) throw new Error('Pick a date');
+      const row = {day:f.day, user_id:f.user_id || null, kind:f.user_id ? f.kind : 'holiday', note:(f.note || '').trim()};
+      S.daysOff.push(await api.addDayOff(row)); calSel = f.day;
+    });
+}
+
+$('#cal').addEventListener('click', e => { const b = e.target.closest('[data-cday]'); if (!b) return; calSel = calSel === b.dataset.cday ? null : b.dataset.cday; renderCal(); });
+$('#calDay').addEventListener('click', async e => {
+  const a = e.target.closest('[data-addoff]'); if (a) { dayOffDialog(a.dataset.addoff); return; }
+  const r = e.target.closest('[data-deloff]'); if (!r) return;
+  r.disabled = true;
+  try { await api.delDayOff(r.dataset.deloff); S.daysOff = S.daysOff.filter(x => x.id !== r.dataset.deloff); toast('Removed'); }
+  catch (err) { toast('Not removed: ' + (err.message || err), true); }
+  renderCal();
+});
+$('#calAdd').addEventListener('click', () => dayOffDialog(calSel));
+$('#calWho').addEventListener('input', renderCal);
+$('#calPrev').addEventListener('click', () => { calOff--; renderCal(); });
+$('#calNext').addEventListener('click', () => { calOff++; renderCal(); });
+$('#calNow').addEventListener('click', () => { calOff = 0; renderCal(); });
 
 // ---------- Dashboard (home for everyone) ----------
 const fmtT = iso => new Date(iso).toLocaleTimeString([], {hour:'numeric', minute:'2-digit'});
@@ -926,7 +1112,8 @@ function dline(j) {
 
 function renderHome() {
   const t = todayStr(), now = new Date(), name = (S.me.full_name || S.me.email || '').split(/[\s@]+/)[0];
-  $('#hmDate').textContent = now.toLocaleDateString(undefined, {weekday:'long', month:'long', day:'numeric'});
+  const todayOff = S.daysOff ? dayFor(S.me, t) : {kind:'work'};
+  $('#hmDate').textContent = now.toLocaleDateString(undefined, {weekday:'long', month:'long', day:'numeric'}) + (todayOff.kind === 'work' ? '' : ' · ' + (todayOff.kind === 'rest' ? 'Your day off' : KIND[todayOff.kind] + (todayOff.note ? ': ' + todayOff.note : '')));
   $('#hmTitle').textContent = 'Welcome, ' + name;
   const open = S.jobs.filter(j => j.status !== 'delivered').sort(byDue);
   const late = open.filter(j => j.due_date && j.due_date < t);
@@ -1157,12 +1344,14 @@ function personDialog(p) {
     `<p class="muted">${esc(p.email)}</p>` +
     fld('Name', `<input name="full_name" maxlength="120" value="${esc(p.full_name)}">`) +
     fld('Role title', `<input name="title" maxlength="120" value="${esc(p.title)}" placeholder="e.g. Video editor">`) +
+    `<fieldset class="fld wdays"><legend>Workdays</legend>${DAYN.map((n, i) => `<label><input type="checkbox" name="wd${i + 1}"${(p.work_days ?? '12345').includes(String(i + 1)) ? ' checked' : ''}><span>${n}</span></label>`).join('')}</fieldset>` +
     fld('Daily target', `<textarea name="daily_target" maxlength="500" rows="3" placeholder="e.g. Edit 3 UGC ads (30s) and send them for review">${esc(p.daily_target || '')}</textarea>`) +
     (self ? '<p class="muted">You can\'t remove your own admin access here.</p>' :
       fld('Access', `<select name="role"><option value="employee"${p.role === 'employee' ? ' selected' : ''}>Employee: sees own jobs</option><option value="admin"${p.role === 'admin' ? ' selected' : ''}>Admin: sees everything</option></select>`) +
       `<label class="fld inline"><input type="checkbox" name="active"${p.active ? ' checked' : ''}><span>Access on</span></label>`),
     async f => {
       const row = {id:p.id, full_name:(f.full_name || '').trim(), title:(f.title || '').trim(), daily_target:(f.daily_target || '').trim()};
+      if ('work_days' in p) row.work_days = [1, 2, 3, 4, 5, 6, 7].filter(i => f['wd' + i] === 'on').join('');
       if (!self) { row.role = f.role; row.active = f.active === 'on'; }
       Object.assign(p, await api.saveProfile(row));
     });
