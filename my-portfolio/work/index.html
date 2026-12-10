@@ -9,7 +9,17 @@
 <link rel="icon" type="image/svg+xml" href="/favicon-v.svg?rev=4">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
-<script>try{document.documentElement.dataset.theme=new URLSearchParams(location.search).get('theme')||localStorage.getItem('vw-theme')||'victo'}catch(e){}</script>
+<script>
+// Theme: a preset id (victo, pink...) or "h" + hue (0-359) from the colour wheel. Runs before paint.
+function vwHex(h,s,l){var f=function(n){var k=(n+h/30)%12,a=s*Math.min(l,1-l),c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return('0'+Math.round(c*255).toString(16)).slice(-2)};return'#'+f(0)+f(8)+f(4)}
+function vwLum(x){return[1,3,5].map(function(i){var c=parseInt(x.substr(i,2),16)/255;return c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4)}).reduce(function(a,c,i){return a+c*[.2126,.7152,.0722][i]},0)}
+function vwApply(t){window.vwT=t;var d=document.documentElement,K=['--h','--s','--acc','--acc-d','--acc-l','--on-acc'],m=/^h(\d{1,3})$/.exec(t||'');
+  K.forEach(function(k){d.style.removeProperty(k)});
+  if(m){var h=+m[1]%360,a=vwHex(h,.85,.58),v=[h,'45%',a,vwHex(h,.8,.47),vwHex(h,1,.76),vwLum(a)>.3?'#0a0a0a':'#fff'];
+    d.dataset.theme='custom';K.forEach(function(k,i){d.style.setProperty(k,v[i])});}
+  else d.dataset.theme=t||'victo';}
+try{vwApply(new URLSearchParams(location.search).get('theme')||localStorage.getItem('vw-theme')||'victo')}catch(e){}
+</script>
 <style>
 /* VOICE: internal studio tool, calm and exact.
    IDEA: a production call board: the week laid out like an edit timeline, one column per day,
@@ -73,13 +83,21 @@ body.out main{min-height:calc(100vh - 40px);display:grid;align-content:center}
 [data-theme=indigo]{--acc:#6366F1;--acc-d:#4F46E5;--acc-l:#A5A8FF;--on-acc:#fff;--h:239;--s:45%}
 [data-theme=magenta]{--acc:#D946EF;--acc-d:#B92FD0;--acc-l:#EC9BF7;--on-acc:#fff;--h:292;--s:45%}
 [data-theme=white] .accent{text-shadow:0 0 40px rgba(255,255,255,.18)}
-.themes{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;border:0}
-.themes legend{width:100%;padding:0;margin:0 0 8px;font-size:14px;color:var(--gray)}
-.sw{width:30px;height:30px;min-height:0;padding:0;border-radius:50%;border:2px solid transparent;background:radial-gradient(circle at 50% 50%,var(--c) 0 55%,#000 56%);box-shadow:0 0 0 1px rgba(255,255,255,.14);cursor:pointer;transition:transform .15s}
-.sw:hover{background:radial-gradient(circle at 50% 50%,var(--c) 0 55%,#000 56%);transform:scale(1.1)}
-.sw[aria-pressed=true]{border-color:var(--c);transform:scale(1.12)}
+.themes{margin:0;padding:0;border:0;min-width:0}
+.themes legend{padding:0;margin:0 0 10px;font-size:14px;color:var(--gray)}.themes legend b{color:var(--ink);font-weight:500}
+.picker{display:flex;align-items:center;gap:18px}
+.wheel{--kh:16deg;position:relative;flex:none;width:var(--ws,132px);aspect-ratio:1;border-radius:50%;cursor:pointer;touch-action:none;outline-offset:4px}
+.wheel::before{content:'';position:absolute;inset:0;border-radius:50%;background:conic-gradient(hsl(0 85% 58%),hsl(30 85% 58%),hsl(60 85% 58%),hsl(90 85% 58%),hsl(120 85% 58%),hsl(150 85% 58%),hsl(180 85% 58%),hsl(210 85% 58%),hsl(240 85% 58%),hsl(270 85% 58%),hsl(300 85% 58%),hsl(330 85% 58%),hsl(360 85% 58%));-webkit-mask:radial-gradient(closest-side,transparent 60%,#000 61.5%);mask:radial-gradient(closest-side,transparent 60%,#000 61.5%)}
+.wheel .arm{position:absolute;inset:0;transform:rotate(var(--kh));pointer-events:none}
+.wheel .knob{position:absolute;left:50%;top:10%;width:22%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:var(--acc);border:3px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.6)}
+.wheel.off .knob{display:none}
+.wheel .hub{position:absolute;inset:27%;border-radius:50%;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--acc-l) 80%,#fff),var(--acc) 55%,var(--acc-d));box-shadow:0 0 34px color-mix(in srgb,var(--acc) 45%,transparent),inset 0 -6px 14px rgba(0,0,0,.35);pointer-events:none}
+.sws{display:grid;grid-template-columns:repeat(5,auto);gap:8px;justify-content:start}
+.sw{width:24px;height:24px;min-height:0;padding:0;border-radius:50%;border:2px solid transparent;background:radial-gradient(circle at 50% 50%,var(--c) 0 55%,#000 56%);box-shadow:0 0 0 1px rgba(255,255,255,.14);cursor:pointer;transition:transform .15s}
+.sw:hover{background:radial-gradient(circle at 50% 50%,var(--c) 0 55%,#000 56%);transform:scale(1.12)}
+.sw[aria-pressed=true]{border-color:var(--c);transform:scale(1.15)}
 .auth-hello{margin:0 0 4px;font:22px/1 var(--ff-d);letter-spacing:.06em;color:var(--acc)}
-#themeDlg .themes{gap:10px}#themeDlg .sw{width:38px;height:38px}
+#themeDlg .picker{flex-wrap:wrap;justify-content:center;gap:22px}#themeDlg .wheel{--ws:200px}#themeDlg .sw{width:32px;height:32px}#themeDlg .sws{gap:10px}
 /* Sign-in */
 .auth{display:grid;grid-template-columns:1.1fr 1fr;max-width:980px;margin:5vh auto 0;border:1px solid transparent;border-radius:22px;overflow:hidden;background:linear-gradient(var(--panel),var(--panel)) padding-box,linear-gradient(120deg,#252525,#f5f5f3 12%,#4a4a4a 24%,#f7f7f4 36%,#222 50%,#b5b5b3 64%,#fff 78%,#333 91%) border-box;box-shadow:0 45px 110px rgba(0,0,0,.48)}
 .auth-art{display:flex;flex-direction:column;justify-content:space-between;gap:40px;padding:44px 40px;background:radial-gradient(520px 360px at 0% 0%,color-mix(in srgb,var(--acc) 34%,transparent),transparent 70%),linear-gradient(160deg,var(--art1),var(--art2));border-right:1px solid var(--line)}
@@ -244,7 +262,7 @@ div.jc{cursor:default}div.jc:hover{transform:none;border-color:transparent}
 </header>
 <dialog id="themeDlg" aria-labelledby="themeDlgT">
   <h2 id="themeDlgT" style="font:28px/1 var(--ff-d);margin-bottom:14px">Colors</h2>
-  <fieldset class="themes" data-themes><legend>Saved on this device.</legend></fieldset>
+  <fieldset class="themes" data-themes><legend>Drag the wheel or tap a color: <b></b></legend></fieldset>
   <p style="text-align:right;margin:18px 0 0"><button type="button" class="ghost" id="themeClose">Done</button></p>
 </dialog>
 <div id="demoBar" class="demo" hidden>Demo with sample data. Nothing is saved.</div>
@@ -259,7 +277,7 @@ div.jc{cursor:default}div.jc:hover{transform:none;border-color:transparent}
     <div class="auth-art">
       <p class="auth-mark" aria-hidden="true"><span class="chrome">VICTO</span><span class="accent">Work</span></p>
       <ul class="auth-days" aria-hidden="true"><li>Mon</li><li>Tue</li><li class="on">Wed</li><li>Thu</li><li>Fri</li></ul>
-      <fieldset class="themes" data-themes><legend>Pick your colors</legend></fieldset>
+      <fieldset class="themes" data-themes><legend>Pick your colors: <b></b></legend></fieldset>
       <p class="auth-tag">Clients, deadlines and who's on what. For the VICTO team.</p>
     </div>
     <div class="auth-card">
@@ -472,17 +490,44 @@ function boot() {
 }
 
 // Colour themes (saved per device)
-const THEMES = [['victo','VICTO orange','#E8450A'],['pink','Pink','#FF4FA3'],['royal','Royal blue','#4169E1'],['purple','Purple','#9B5CFF'],['red','Red','#E5172F'],['white','White','#F2F2F2'],['gold','Gold','#F5A623'],['yellow','Yellow','#F5D90A'],['lime','Lime','#9BE22B'],['green','Green','#22C55E'],['teal','Teal','#14B8A6'],['cyan','Cyan','#22D3EE'],['sky','Sky blue','#38A3F5'],['indigo','Indigo','#6366F1'],['magenta','Magenta','#D946EF']];
-function setTheme(t) {
-  document.documentElement.dataset.theme = t;
-  try { localStorage.setItem('vw-theme', t); } catch (e) {}
+const THEMES = [['victo','VICTO orange','#E8450A',16],['pink','Pink','#FF4FA3',330],['royal','Royal blue','#4169E1',225],['purple','Purple','#9B5CFF',268],['red','Red','#E5172F',354],['white','White','#F2F2F2',null],['gold','Gold','#F5A623',38],['yellow','Yellow','#F5D90A',52],['lime','Lime','#9BE22B',88],['green','Green','#22C55E',142],['teal','Teal','#14B8A6',173],['cyan','Cyan','#22D3EE',189],['sky','Sky blue','#38A3F5',206],['indigo','Indigo','#6366F1',239],['magenta','Magenta','#D946EF',292]];
+let theme = 'victo';
+function themeHue(t) { const m = /^h(\d+)$/.exec(t); if (m) return +m[1]; const p = THEMES.find(x => x[0] === t); return p ? p[3] : 16; }
+function themeName(t) { const p = THEMES.find(x => x[0] === t); return p ? p[1] : 'Custom (' + vwHex(themeHue(t), .85, .58).toUpperCase() + ')'; }
+function setTheme(t, save = true) {
+  if (!/^h\d{1,3}$/.test(t) && !THEMES.some(x => x[0] === t)) t = 'victo';
+  theme = t; vwApply(t);
+  if (save) try { localStorage.setItem('vw-theme', t); } catch (e) {}
+  const h = themeHue(t);
+  for (const w of document.querySelectorAll('.wheel')) {
+    w.classList.toggle('off', h === null);
+    if (h !== null) { w.style.setProperty('--kh', h + 'deg'); w.setAttribute('aria-valuenow', h); }
+    w.setAttribute('aria-valuetext', themeName(t));
+  }
+  for (const n of document.querySelectorAll('.themes legend b')) n.textContent = themeName(t);
   for (const b of document.querySelectorAll('.sw')) b.setAttribute('aria-pressed', b.dataset.t === t);
 }
 for (const box of document.querySelectorAll('[data-themes]')) {
-  box.insertAdjacentHTML('beforeend', THEMES.map(([t, n, c]) => `<button type="button" class="sw" data-t="${t}" style="--c:${c}" title="${n}" aria-label="${n}"></button>`).join(''));
+  box.insertAdjacentHTML('beforeend', `<div class="picker">
+    <div class="wheel" role="slider" tabindex="0" aria-label="Color wheel" aria-valuemin="0" aria-valuemax="359"><span class="arm"><span class="knob"></span></span><span class="hub"></span></div>
+    <div class="sws">${THEMES.map(([t, n, c]) => `<button type="button" class="sw" data-t="${t}" style="--c:${c}" title="${n}" aria-label="${n}"></button>`).join('')}</div>
+  </div>`);
   box.addEventListener('click', e => { const b = e.target.closest('.sw'); if (b) setTheme(b.dataset.t); });
+  const w = box.querySelector('.wheel');
+  const pick = e => {
+    const r = w.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2;
+    if (Math.hypot(x, y) < r.width * 0.22) return;
+    setTheme('h' + Math.round((Math.atan2(x, -y) * 180 / Math.PI + 360) % 360), false);
+  };
+  w.addEventListener('pointerdown', e => { w.setPointerCapture(e.pointerId); pick(e); });
+  w.addEventListener('pointermove', e => { if (w.hasPointerCapture(e.pointerId)) pick(e); });
+  w.addEventListener('pointerup', () => setTheme(theme));
+  w.addEventListener('keydown', e => {
+    const d = { ArrowRight: 5, ArrowUp: 5, ArrowLeft: -5, ArrowDown: -5 }[e.key]; if (!d) return;
+    e.preventDefault(); const h = themeHue(theme) ?? 0; setTheme('h' + ((h + d + 360) % 360));
+  });
 }
-setTheme(THEMES.some(x => x[0] === document.documentElement.dataset.theme) ? document.documentElement.dataset.theme : 'victo');
+setTheme(window.vwT || 'victo', false);
 $('#themeBtn').addEventListener('click', () => $('#themeDlg').showModal());
 $('#themeClose').addEventListener('click', () => $('#themeDlg').close());
 
