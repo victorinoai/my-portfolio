@@ -39,6 +39,16 @@ Anyone who finds the link can request access, but sees nothing until you approve
 Sign in at /work yourself, then in Supabase SQL Editor run (with your email):
 `update public.profiles set role = 'admin', active = true where email = 'you@example.com';`
 
+## Check-in (one time)
+
+The Dashboard check-in card needs its own table. In Supabase SQL Editor, paste and run
+`supabase/work-tracker-checkin.sql` once (safe to run twice). Until then the dashboard loads
+normally and the card says check-in is not switched on.
+
+- One check-in per person per day. The database stamps the check-in and check-out times, so
+  they can't be back-dated. Employees can change only their planned end time.
+- Employees see only their own check-ins; the admin sees everyone's ("Team today" on the Dashboard).
+
 ## Who sees what
 
 | | Admin (Reb) | Employee |

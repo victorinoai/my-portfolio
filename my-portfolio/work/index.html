@@ -155,6 +155,51 @@ label span,.fld>span{display:block;font-size:14px;color:var(--gray);margin-botto
 body:not(.admin) .filters{grid-template-columns:2fr 1fr auto}
 .chk{display:flex;align-items:center;gap:8px;white-space:nowrap;color:var(--gray);min-height:44px}
 .chk input{width:20px;min-height:20px;accent-color:var(--acc)}
+/* Dashboard */
+.dash{display:grid;gap:16px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px;min-width:0}
+.panel .job{background:var(--panel2);border-color:transparent}
+.dtop{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.tile{display:flex;flex-direction:column;justify-content:space-between;gap:8px;padding:16px 18px;background:var(--panel);border:1px solid var(--line);border-radius:16px}
+.tile b{font:44px/1 var(--ff-d);letter-spacing:.02em}.tile span{font-size:13px;color:var(--gray)}
+.tile.hot{border-color:color-mix(in srgb,var(--acc) 60%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 16%,transparent),var(--panel) 70%)}.tile.hot b{color:var(--acc)}
+.shift{display:flex;flex-direction:column;gap:14px;background:radial-gradient(420px 220px at 0% 0%,color-mix(in srgb,var(--acc) 14%,transparent),transparent 70%),var(--panel)}
+.shift header{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.shift header .sect{margin:0}
+.state{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--gray)}
+.state i{width:9px;height:9px;border-radius:50%;background:var(--gray);opacity:.6}
+.state.in i{background:var(--good);opacity:1;box-shadow:0 0 10px var(--good);animation:pulse 2s infinite}
+@keyframes pulse{50%{opacity:.45}}
+.times{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0}
+.times dt{font-size:13px;color:var(--gray)}.times dd{margin:4px 0 0;font:36px/1 var(--ff-d);letter-spacing:.02em;white-space:nowrap}
+.times dd small{font:500 13px var(--ff);color:var(--gray);margin-left:4px}
+.prog{height:8px;border-radius:99px;background:var(--panel2);overflow:hidden}
+.prog i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--acc-d),var(--acc));box-shadow:0 0 12px color-mix(in srgb,var(--acc) 60%,transparent)}
+.shrow{display:flex;flex-wrap:wrap;align-items:end;gap:10px}
+.shrow label{display:flex;flex-direction:column}.shrow input[type=time]{width:150px}
+.shrow .grow{flex:1}
+.shnote{margin:0;font-size:14px;color:var(--gray)}
+.tt{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.tt li{display:flex;gap:10px;align-items:center;padding:10px 12px;background:var(--panel2);border-radius:10px}
+.tt li>i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--gray);opacity:.45}
+.tt li.in>i{background:var(--good);opacity:1;box-shadow:0 0 8px var(--good)}
+.tt b{display:block;font-weight:600;font-size:14px}.tt span{font-size:13px;color:var(--gray)}
+.dgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}
+.dgroup{margin-bottom:18px}.dgroup:last-child{margin-bottom:0}
+.dgroup h3{display:flex;gap:8px;align-items:baseline;margin:0 0 8px;font:18px/1 var(--ff-d);letter-spacing:.05em;color:var(--gray)}
+.dgroup h3 small{font:500 13px var(--ff)}.dgroup.late h3{color:var(--acc)}
+.dlist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.dl{display:grid;grid-template-columns:78px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:0;padding:10px 12px;text-align:left;background:var(--panel2);border:1px solid transparent;border-radius:10px;color:var(--ink);font-weight:400}
+button.dl{cursor:pointer}button.dl:hover{background:var(--panel2);border-color:color-mix(in srgb,var(--acc) 55%,transparent)}
+.dl .d{font-size:12px;color:var(--gray);line-height:1.2}.dl .d b{display:block;font:20px/1 var(--ff-d);letter-spacing:.03em;color:var(--ink)}
+.dl.late .d b,.dl.late .d{color:var(--acc-l)}
+.dl .t{display:block;font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dl .c{display:block;font-size:13px;color:var(--gray);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dl .pill{margin:0}
+.muted{color:var(--gray);margin:0}
+@media (max-width:1100px){.dtop,.dgrid{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(4,1fr)}}
+@media (max-width:760px){.tiles{grid-template-columns:repeat(2,1fr)}.times dd{font-size:28px}.panel{padding:16px}.dl{grid-template-columns:64px minmax(0,1fr)}.dl .pill{grid-column:2}.shrow input[type=time]{width:150px}}
 .group{margin-bottom:30px}
 .group h2{font:24px/1.1 var(--ff-d);letter-spacing:.03em;color:var(--gray);margin-bottom:10px;display:flex;gap:10px;align-items:baseline}
 .group.late h2{color:var(--acc)}
@@ -272,7 +317,7 @@ div.jc{cursor:default}div.jc:hover{transform:none;border-color:transparent}
 <header class="top">
   <a class="brand" href="/" aria-label="VICTO Work"><span class="chrome">VICTO</span><span class="accent">Work</span></a>
   <nav id="tabs" aria-label="Sections" hidden>
-    <a href="#today" data-tab="today" data-staff>Today</a>
+    <a href="#home" data-tab="home">Dashboard</a>
     <a href="#week" data-tab="week">Week</a>
     <a href="#list" data-tab="list">List</a>
     <a href="#team" data-tab="team" data-admin>Team <span id="pendingCount"></span></a>
@@ -323,9 +368,22 @@ div.jc{cursor:default}div.jc:hover{transform:none;border-color:transparent}
     </div>
   </section>
 
-  <section id="viewToday" hidden>
-    <div class="head"><div><p class="kicker" id="tdHello"></p><h1 id="tdTitle">Today</h1></div></div>
-    <div id="todayList"></div>
+  <section id="viewHome" hidden>
+    <div class="head">
+      <div><p class="kicker" id="hmDate"></p><h1 id="hmTitle">Welcome</h1></div>
+      <button type="button" id="addJobH" data-admin>Add job</button>
+    </div>
+    <div class="dash">
+      <div class="dtop">
+        <section class="panel shift" id="shiftCard" aria-live="polite"></section>
+        <div class="tiles" id="hmTiles"></div>
+      </div>
+      <section class="panel" id="teamToday" data-admin></section>
+      <div class="dgrid">
+        <section class="panel"><h2 class="sect" id="hmTodayT">Today's tasks</h2><div id="hmToday"></div></section>
+        <section class="panel"><h2 class="sect">Deadlines</h2><div id="hmDead"></div></section>
+      </div>
+    </div>
   </section>
 
   <section id="viewWeek" hidden>
@@ -396,7 +454,7 @@ const STATUS = {todo:'To do', in_progress:'In progress', review:'In review', del
 const cfg = window.WORK_CONFIG || {};
 const demo = new URLSearchParams(location.search).has('demo');
 let api = null;
-let S = {me:null, people:[], clients:[], jobs:[]};
+let S = {me:null, people:[], clients:[], jobs:[], shifts:null};
 
 // Dates: local calendar days, never UTC
 const pad = n => String(n).padStart(2, '0');
@@ -444,8 +502,20 @@ function demoApi() {
       {id:'j3', title:'9:16 and 4:5 cutdowns', client_id:'c1', assignee_id:'u2', due_date:addDays(3), status:'todo', notes:''},
       {id:'j4', title:'Monthly concepts batch (8)', client_id:'c3', assignee_id:'u3', due_date:addDays(12), status:'todo', notes:''},
       {id:'j5', title:'Brand voice test', client_id:'c3', assignee_id:null, due_date:null, status:'todo', notes:''},
-      {id:'j6', title:'Product reveal shot fixes', client_id:'c2', assignee_id:'u2', due_date:addDays(-5), status:'delivered', notes:''}]
+      {id:'j6', title:'Product reveal shot fixes', client_id:'c2', assignee_id:'u2', due_date:addDays(-5), status:'delivered', notes:''},
+      {id:'j7', title:'Founder VSL rough cut', client_id:'c3', assignee_id:'u2', due_date:addDays(0), status:'in_progress', notes:''},
+      {id:'j8', title:'Static ad set for retargeting', client_id:'c2', assignee_id:'u2', due_date:addDays(9), status:'todo', notes:''},
+      {id:'j9', title:'Hook swipe file update', client_id:'c1', assignee_id:'u2', due_date:null, status:'todo', notes:''}]
   };
+  // Sample check-ins, relative to now so the demo always looks like a working day
+  const ago = m => new Date(Date.now() - m * 6e4).toISOString();
+  db.shifts = [
+    {id:'s1', user_id:'u2', work_date:todayStr(), start_at:ago(194), planned_end:ago(194 - 540), end_at:null},
+    {id:'s2', user_id:'u3', work_date:todayStr(), start_at:ago(300), planned_end:ago(300 - 480), end_at:ago(20)}];
+  for (let k = 1; k <= 3; k++) {
+    const d = new Date(); d.setDate(d.getDate() - k); d.setHours(9, 0, 0, 0);
+    if (ymd(d) >= weekDays(0)[0]) db.shifts.push({id:'p' + k, user_id:'u2', work_date:ymd(d), start_at:d.toISOString(), planned_end:new Date(+d + 9 * 36e5).toISOString(), end_at:new Date(+d + 8.5 * 36e5).toISOString()});
+  }
   let n = 100;
   const up = (key, row) => {
     const arr = db[key];
@@ -455,7 +525,10 @@ function demoApi() {
   // ?demo=staff previews the page as the sample employee (Ana)
   const as = new URLSearchParams(location.search).get('demo') === 'staff' ? db.people[1] : me;
   return {
-    load: async () => ({me:{...as}, people:db.people.map(x => ({...x})), clients:db.clients.map(x => ({...x})), jobs:db.jobs.filter(x => as === me || x.assignee_id === as.id).map(x => ({...x}))}),
+    load: async () => ({me:{...as}, people:db.people.map(x => ({...x})), clients:db.clients.map(x => ({...x})), jobs:db.jobs.filter(x => as === me || x.assignee_id === as.id).map(x => ({...x})), shifts:db.shifts.filter(x => as === me || x.user_id === as.id).map(x => ({...x}))}),
+    checkIn: async planned_end => up('shifts', {user_id:as.id, work_date:todayStr(), start_at:new Date().toISOString(), planned_end, end_at:null}),
+    setPlannedEnd: async (id, planned_end) => up('shifts', {id, planned_end}),
+    checkOut: async id => up('shifts', {id, end_at:new Date().toISOString()}),
     saveJob: async r => up('jobs', r),
     delJob: async id => { db.jobs = db.jobs.filter(x => x.id !== id); },
     saveClient: async r => up('clients', r),
@@ -483,13 +556,18 @@ function sbApi(sb) {
         sb.from('clients').select('*').order('name'),
         sb.from('jobs').select('*').order('due_date', {ascending:true, nullsFirst:false})
       ]);
-      return {me:chk(me), people:chk(people), clients:chk(clients), jobs:chk(jobs)};
+      // Check-ins need supabase/work-tracker-checkin.sql; without that table the dashboard still loads.
+      const sh = await sb.from('shifts').select('*').gte('work_date', weekDays(0)[0]).order('start_at');
+      return {me:chk(me), people:chk(people), clients:chk(clients), jobs:chk(jobs), shifts:sh.error ? null : sh.data};
     },
     saveJob: r => save('jobs', r),
     delJob: async id => chk(await sb.from('jobs').delete().eq('id', id)),
     saveClient: r => save('clients', r),
     delClient: async id => chk(await sb.from('clients').delete().eq('id', id)),
     saveProfile: r => save('profiles', r),
+    checkIn: async planned_end => chk(await sb.from('shifts').insert({work_date:todayStr(), planned_end}).select().single()),
+    setPlannedEnd: async (id, planned_end) => chk(await sb.from('shifts').update({planned_end}).eq('id', id).select().single()),
+    checkOut: async id => chk(await sb.from('shifts').update({end_at:new Date().toISOString()}).eq('id', id).select().single()),
     signOut: () => sb.auth.signOut()
   };
 }
@@ -676,19 +754,19 @@ async function enter() {
 }
 
 // ---------- Routing and rendering ----------
-const VIEWS = ['today', 'week', 'list', 'team', 'clients'];
+const VIEWS = ['home', 'week', 'list', 'team', 'clients'];
 function route() {
   if (!S.me) return;
   let v = location.hash.slice(1);
   if (v === 'deadlines') v = 'list'; // old links
-  const home = isAdmin() ? 'week' : 'today';
-  if (!VIEWS.includes(v) || (v === 'team' && !isAdmin()) || (v === 'today' && isAdmin())) v = home;
+  if (v === 'today') v = 'home';
+  if (!VIEWS.includes(v) || (v === 'team' && !isAdmin())) v = 'home';
   show('view' + v[0].toUpperCase() + v.slice(1));
   for (const a of document.querySelectorAll('#tabs a')) a.setAttribute('aria-current', a.dataset.tab === v ? 'page' : 'false');
   render();
 }
 window.addEventListener('hashchange', route);
-function render() { renderToday(); renderWeek(); renderDeadlines(); if (isAdmin()) renderTeam(); renderClients(); }
+function render() { renderHome(); renderWeek(); renderDeadlines(); if (isAdmin()) renderTeam(); renderClients(); }
 
 function fillFilters() {
   const people = '<option value="">Everyone</option>' + S.people.filter(p => p.active).map(p => `<option value="${esc(p.id)}">${esc(p.full_name || p.email)}</option>`).join('');
@@ -750,24 +828,126 @@ $('#wkPrev').addEventListener('click', () => { wkOff--; renderWeek(); });
 $('#wkNext').addEventListener('click', () => { wkOff++; renderWeek(); });
 $('#wkNow').addEventListener('click', () => { wkOff = 0; renderWeek(); });
 
-// ---------- Today (employees) ----------
-function renderToday() {
-  if (isAdmin()) return;
-  const t = todayStr(), mine = S.jobs.filter(j => j.assignee_id === S.me.id && j.status !== 'delivered');
-  const late = mine.filter(j => j.due_date && j.due_date < t).sort(byDue);
-  const now = mine.filter(j => j.due_date === t);
-  const next = mine.filter(j => j.due_date && j.due_date > t).sort(byDue).slice(0, 5);
-  const nodate = mine.filter(j => !j.due_date);
-  const h = new Date().getHours(), name = (S.me.full_name || '').split(/\s+/)[0];
-  $('#tdHello').textContent = (h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening') + (name ? ', ' + name : '') +
-    ' · ' + new Date().toLocaleDateString(undefined, {weekday:'long', month:'short', day:'numeric'});
-  const n = late.length + now.length;
-  $('#tdTitle').textContent = n ? n + (n === 1 ? ' job to finish' : ' jobs to finish') : 'Clear for today';
-  const groups = [['Overdue', late, 'late'], ['Due today', now, ''], ['Next up', next, ''], ['No due date', nodate, '']];
-  const html = groups.filter(g => g[1].length).map(([label, list, cls]) =>
-    `<section class="group ${cls}"><h2>${label} <small>${list.length}</small></h2><ul class="jobs">${list.map(jobRow).join('')}</ul></section>`).join('');
-  $('#todayList').innerHTML = html || '<p class="empty">Nothing assigned to you right now.</p>';
+// ---------- Dashboard (home for everyone) ----------
+const fmtT = iso => new Date(iso).toLocaleTimeString([], {hour:'numeric', minute:'2-digit'});
+const dur = ms => { const m = Math.max(0, Math.round(ms / 6e4)); return Math.floor(m / 60) + 'h ' + pad(m % 60) + 'm'; };
+const hhmm = d => pad(d.getHours()) + ':' + pad(d.getMinutes());
+const myShift = () => S.shifts && S.shifts.find(x => x.user_id === S.me.id && x.work_date === todayStr());
+function endFromInput(v, from) { // "18:00" -> ISO; a time earlier than the start means after midnight
+  const [h, m] = v.split(':').map(Number), d = new Date(from); d.setHours(h, m, 0, 0);
+  if (d <= from) d.setDate(d.getDate() + 1);
+  return d.toISOString();
 }
+function weekWorked() {
+  const mon = weekDays(0)[0];
+  return (S.shifts || []).filter(x => x.user_id === S.me.id && x.work_date >= mon)
+    .reduce((t, x) => t + ((x.end_at ? new Date(x.end_at) : new Date()) - new Date(x.start_at)), 0);
+}
+
+function renderShift() {
+  const el = $('#shiftCard');
+  if (!S.shifts) {
+    el.innerHTML = `<header><h2 class="sect">Check-in</h2></header><p class="muted">${isAdmin()
+      ? 'Check-in turns on after one database update: run supabase/work-tracker-checkin.sql in the Supabase SQL editor.'
+      : 'Check-in is not switched on yet.'}</p>`;
+    return;
+  }
+  const s = myShift(), now = new Date();
+  const wk = `<span class="shnote">This week: <b>${dur(weekWorked())}</b></span>`;
+  if (!s) {
+    const def = new Date(now.getTime() + 8 * 36e5); def.setMinutes(Math.round(def.getMinutes() / 15) * 15, 0, 0);
+    el.innerHTML = `<header><h2 class="sect">Check-in</h2><span class="state"><i></i>Not checked in</span></header>
+      <p class="muted">Check in when you start. Set the time you plan to finish.</p>
+      <div class="shrow"><label><span>I'll finish at</span><input type="time" id="shEnd" value="${hhmm(def)}" step="900"></label>
+      <button type="button" data-sh="in">Check in now</button><span class="grow"></span>${wk}</div>`;
+    return;
+  }
+  const st = new Date(s.start_at), pe = s.planned_end ? new Date(s.planned_end) : null, en = s.end_at ? new Date(s.end_at) : null;
+  const worked = (en || now) - st, pct = pe ? Math.min(100, Math.max(2, worked / (pe - st) * 100)) : 0;
+  if (en) {
+    el.innerHTML = `<header><h2 class="sect">Check-in</h2><span class="state"><i></i>Checked out</span></header>
+      <dl class="times"><div><dt>Started</dt><dd>${fmtT(s.start_at)}</dd></div><div><dt>Ended</dt><dd>${fmtT(s.end_at)}</dd></div><div><dt>Worked</dt><dd>${dur(worked)}</dd></div></dl>
+      <div class="shrow"><span class="shnote">Done for today.</span><span class="grow"></span>${wk}</div>`;
+    return;
+  }
+  const left = pe ? pe - now : 0;
+  el.innerHTML = `<header><h2 class="sect">Check-in</h2><span class="state in"><i></i>Working</span></header>
+    <dl class="times"><div><dt>Started</dt><dd>${fmtT(s.start_at)}</dd></div><div><dt>Ends</dt><dd>${pe ? fmtT(s.planned_end) : '&mdash;'}</dd></div><div><dt>Worked</dt><dd>${dur(worked)}</dd></div></dl>
+    ${pe ? `<div class="prog" role="img" aria-label="${Math.round(pct)}% of planned shift"><i style="width:${pct}%"></i></div>
+    <p class="shnote">${left > 0 ? dur(left) + ' left' : 'Past your planned end by ' + dur(-left)}</p>` : ''}
+    <div class="shrow"><label><span>Change end time</span><input type="time" id="shEnd" value="${pe ? hhmm(pe) : ''}" step="900"></label>
+    <button type="button" class="ghost" data-sh="end">Update</button><button type="button" data-sh="out">Check out</button><span class="grow"></span>${wk}</div>`;
+}
+
+function renderTeamToday() {
+  if (!isAdmin()) return;
+  const el = $('#teamToday');
+  if (!S.shifts) { el.hidden = true; return; }
+  el.hidden = false;
+  const t = todayStr(), ppl = S.people.filter(p => p.active);
+  const rows = ppl.map(p => {
+    const s = S.shifts.find(x => x.user_id === p.id && x.work_date === t);
+    const st = !s ? ['', 'Not checked in'] : s.end_at ? ['', `Out at ${fmtT(s.end_at)} · ${dur(new Date(s.end_at) - new Date(s.start_at))}`]
+      : ['in', `In since ${fmtT(s.start_at)}${s.planned_end ? ' · ends ' + fmtT(s.planned_end) : ''}`];
+    return `<li class="${st[0]}"><i></i><div><b>${esc(p.full_name || p.email)}</b><span>${esc(st[1])}</span></div></li>`;
+  }).join('');
+  const inNow = S.shifts.filter(x => x.work_date === t && !x.end_at).length;
+  el.innerHTML = `<h2 class="sect">Team today <small>${inNow} working now</small></h2><ul class="tt">${rows}</ul>`;
+}
+
+function dline(j) {
+  const n = j.due_date ? daysFrom(j.due_date) : null, late = n !== null && n < 0;
+  const can = isAdmin() || j.assignee_id === S.me.id;
+  const inner = `<span class="d">${j.due_date ? `<b>${esc(fmtDate(j.due_date))}</b>${esc(rel(n))}` : '<b>No date</b>'}</span>
+    <span><span class="t">${esc(j.title)}</span><span class="c">${esc(cname(j.client_id))}${isAdmin() ? ' · ' + esc(firstName(j.assignee_id)) : ''}</span></span>
+    <span class="pill s-${esc(j.status)}">${esc(STATUS[j.status] || j.status)}</span>`;
+  return `<li>${can ? `<button type="button" class="dl${late ? ' late' : ''}" data-edit="${esc(j.id)}">${inner}</button>` : `<div class="dl${late ? ' late' : ''}">${inner}</div>`}</li>`;
+}
+
+function renderHome() {
+  const t = todayStr(), now = new Date(), name = (S.me.full_name || S.me.email || '').split(/[\s@]+/)[0];
+  $('#hmDate').textContent = now.toLocaleDateString(undefined, {weekday:'long', month:'long', day:'numeric'});
+  $('#hmTitle').textContent = 'Welcome, ' + name;
+  const open = S.jobs.filter(j => j.status !== 'delivered').sort(byDue);
+  const late = open.filter(j => j.due_date && j.due_date < t);
+  const today = open.filter(j => j.due_date === t);
+  const soon = open.filter(j => j.due_date && j.due_date > t && daysFrom(j.due_date) <= 14);
+  const pending = open.filter(j => !j.due_date || daysFrom(j.due_date) > 14);
+  $('#hmTiles').innerHTML = [['Due today', today.length, ''], ['Overdue', late.length, late.length ? 'hot' : ''],
+    ['Coming up · 14 days', soon.length, ''], ['Pending · later or no date', pending.length, '']]
+    .map(([l, n, c]) => `<div class="tile ${c}"><b>${n}</b><span>${l}</span></div>`).join('');
+  $('#hmTodayT').innerHTML = (isAdmin() ? "Team's tasks today" : "Today's tasks") + ` <small>${today.length}</small>`;
+  $('#hmToday').innerHTML = today.length ? `<ul class="jobs">${today.map(jobRow).join('')}</ul>`
+    : '<p class="muted">Nothing due today.' + (soon.length ? ' Next up is on the right.' : '') + '</p>';
+  const groups = [['Overdue', late, 'late'], ['Coming up', soon, ''], ['Pending', pending, '']].filter(g => g[1].length);
+  $('#hmDead').innerHTML = groups.length ? groups.map(([l, list, c]) =>
+    `<div class="dgroup ${c}"><h3>${l} <small>${list.length}</small></h3><ul class="dlist">${list.map(dline).join('')}</ul></div>`).join('')
+    : '<p class="muted">No open deadlines.</p>';
+  renderShift(); renderTeamToday();
+}
+setInterval(() => { if (S.me && !$('#viewHome').hidden) { renderShift(); renderTeamToday(); } }, 30000);
+
+$('#shiftCard').addEventListener('click', async e => {
+  const b = e.target.closest('[data-sh]'); if (!b) return;
+  const act = b.dataset.sh, s = myShift(), inp = $('#shEnd');
+  try {
+    b.disabled = true;
+    if (act === 'in') {
+      if (!inp.value) { toast('Set the time you plan to finish', true); return; }
+      S.shifts.push(await api.checkIn(endFromInput(inp.value, new Date())));
+      toast('Checked in at ' + fmtT(new Date().toISOString()));
+    } else if (act === 'end' && s) {
+      if (!inp.value) return;
+      Object.assign(s, await api.setPlannedEnd(s.id, endFromInput(inp.value, new Date(s.start_at))));
+      toast('End time set to ' + fmtT(s.planned_end));
+    } else if (act === 'out' && s) {
+      if (!confirm('Check out now? This ends your day and can\'t be undone.')) return;
+      Object.assign(s, await api.checkOut(s.id));
+      toast('Checked out. Worked ' + dur(new Date(s.end_at) - new Date(s.start_at)));
+    }
+  } catch (err) { toast('Not saved: ' + (err.message || err), true); }
+  finally { b.disabled = false; renderShift(); renderTeamToday(); }
+});
 
 const statusSelect = (j, can) => `<select data-status="${esc(j.id)}" aria-label="Status of ${esc(j.title)}"${can ? '' : ' disabled'}>` +
   Object.entries(STATUS).map(([k, v]) => `<option value="${k}"${k === j.status ? ' selected' : ''}>${v}</option>`).join('') + '</select>';
@@ -940,6 +1120,7 @@ function personDialog(p) {
 // ---------- Events ----------
 $('#addJob').addEventListener('click', () => jobDialog(null));
 $('#addJobW').addEventListener('click', () => jobDialog(null));
+$('#addJobH').addEventListener('click', () => jobDialog(null));
 $('#addClient').addEventListener('click', () => clientDialog(null));
 $('main').addEventListener('change', async e => {
   const sel = e.target.closest('select[data-status]'); if (!sel) return;
