@@ -15,22 +15,25 @@ float field(vec2 p){
   v += .35*sin((p.x*1.2 + p.y)*4.2 + t*.31);
   return v;
 }
+vec2 disp(vec2 p){
+  // zero right at the cursor and growing outward, so the dots spread apart without leaving a hole
+  vec2 d = p - m; float R = 170.*dpr;
+  return d*mStr*1.2*exp(-dot(d, d)/(R*R));
+}
 void main(){
   vec2 q = gl_FragCoord.xy / res.y;
   vec2 warp = .06*vec2(sin(q.y*2.4 + t*.21), cos(q.x*2.1 - t*.18));
   float S = 7.0*dpr;
-  vec2 g = gl_FragCoord.xy + warp*res.y;
-  // mouse: pull the lookup toward the cursor so the dots slide outward, out of its way
-  vec2 dm = gl_FragCoord.xy - m;
-  float R = 165.*dpr, dd = length(dm);
-  float push = mStr*58.*dpr*exp(-dd*dd/(R*R));
-  // each pixel shows the dot that sat 'push' closer to the cursor: dots slide outward without folding over
-  float dd2 = dd - push;
-  g += (dd > .001 ? dm/dd : vec2(0.))*(max(dd2, 0.) - dd);
-  float lift = mStr*smoothstep(8.*dpr, -14.*dpr, dd2);     // an open gap right under the cursor
-  float row = floor(g.y/S);
-  g.x += mod(row, 2.)*.5*S;
-  vec2 id = floor(g/S), f = fract(g/S) - .5;
+  // mouse: every dot slides outward from the cursor as a whole (keeps its size), then drifts back
+  vec2 px = gl_FragCoord.xy, src = px;
+  for (int i = 0; i < 8; i++) src = px - disp(src);        // which dot's resting spot lands on this pixel
+  vec2 sh = warp*res.y;
+  vec2 g = src + sh;
+  float row = floor(g.y/S), sx = mod(row, 2.)*.5*S;
+  g.x += sx;
+  vec2 id = floor(g/S);
+  vec2 rest = (id + .5)*S - vec2(sx, 0.) - sh;             // the dot's resting centre on screen
+  vec2 f = (px - (rest + disp(rest)))/S;                  // distance to where that dot has moved
   vec2 c0 = (id + .5)*S/res.y;
   float h = fract(sin(dot(id, vec2(12.9898, 78.233)))*43758.5453);
   vec3 col = vec3(0.);
@@ -43,8 +46,6 @@ void main(){
   }
   vec3 tint = h < .33 ? vec3(1.3, .85, .95) : h < .66 ? vec3(.85, 1.25, .9) : vec3(.95, .9, 1.35);
   col *= mix(vec3(1.), tint, .5);
-  float rim = mStr*exp(-pow(dd - R*.95, 2.)/(R*R*.09));   // dots bunch up at the edge of the gap
-  col *= (1. - .8*lift)*(1. + .5*rim);
   vec2 u = gl_FragCoord.xy/res - .5;
   col *= smoothstep(1.0, .3, length(u*vec2(1.1, 1.25)));
   gl_FragColor = vec4(col*${(opt.gain || 1).toFixed(2)} + vec3(${(opt.base || .075).toFixed(3)}), 1.);
