@@ -26,14 +26,14 @@ void main(){
   float S = 7.0*dpr;
   // mouse: every dot slides outward from the cursor as a whole (keeps its size), then drifts back
   vec2 px = gl_FragCoord.xy, src = px;
-  for (int i = 0; i < 8; i++) src = px - disp(src);        // which dot's resting spot lands on this pixel
+  if (mStr > .003) for (int i = 0; i < 8; i++) src = px - disp(src);   // which dot's resting spot lands on this pixel (skipped when the mouse is away)
   vec2 sh = warp*res.y;
   vec2 g = src + sh;
   float row = floor(g.y/S), sx = mod(row, 2.)*.5*S;
   g.x += sx;
   vec2 id = floor(g/S);
   vec2 rest = (id + .5)*S - vec2(sx, 0.) - sh;             // the dot's resting centre on screen
-  vec2 f = (px - (rest + disp(rest)))/S;                  // distance to where that dot has moved
+  vec2 f = (px - (mStr > .003 ? rest + disp(rest) : rest))/S;   // distance to where that dot has moved
   vec2 c0 = (id + .5)*S/res.y;
   float h = fract(sin(dot(id, vec2(12.9898, 78.233)))*43758.5453);
   vec3 col = vec3(0.);
@@ -60,7 +60,16 @@ void main(){
   const uRes = gl.getUniformLocation(pr, 'res'), uT = gl.getUniformLocation(pr, 't'), uD = gl.getUniformLocation(pr, 'dpr');
   const uM = gl.getUniformLocation(pr, 'm'), uMS = gl.getUniformLocation(pr, 'mStr');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let t = opt.t0 || 0, last = performance.now(), raf = 0;
+  // Lite mode for slow devices: few cores / little memory, or ?lite=1. Also switched on below if frames come in slow.
+  const q = new URLSearchParams(location.search).get('lite');
+  const touch = matchMedia('(pointer: coarse)').matches;
+  let lite = q === '1' || (q !== '0' && ((navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4));
+  const setLite = on => { lite = on; document.documentElement.classList.toggle('lite', on); if (cv.width) size(); };
+  // calmer on content pages: the dots sit behind glass panels there
+  const inView = () => document.body.classList.contains('in-view');
+  let scrolled = 0;
+  addEventListener('scroll', () => { scrolled = performance.now(); }, {passive: true});
+  let t = opt.t0 || 0, last = performance.now(), raf = 0, slow = 0;
   // mouse, eased so the dots glide rather than snap
   const ms = {x: -1e4, y: -1e4, tx: -1e4, ty: -1e4, s: 0, ts: 0, moved: 0}; let dpr = 1;
   addEventListener('pointermove', e => {
@@ -76,17 +85,24 @@ void main(){
     gl.uniform1f(uT, t); gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
   function size() {
-    const d = Math.min(devicePixelRatio || 1, 2); dpr = d;
+    // render resolution: dots are soft, so 1x (phones, lite) or up to 1.5x looks the same and costs far less
+    const d = Math.min(devicePixelRatio || 1, lite || touch ? 1 : 1.5); dpr = d;
     cv.width = Math.round(innerWidth*d); cv.height = Math.round(innerHeight*d);
     gl.viewport(0, 0, cv.width, cv.height); gl.uniform2f(uRes, cv.width, cv.height); gl.uniform1f(uD, d); draw();
   }
-  size(); addEventListener('resize', size);
+  setLite(lite); size(); addEventListener('resize', size);
   if (still) return;
   function frame(now) {
     raf = requestAnimationFrame(frame);
+    if (now - scrolled < 150) { last = now; return; }          // let scrolling have the whole frame
     const busy = now - ms.moved < 1500 || Math.abs(ms.s - ms.ts) > .01;   // full speed while the mouse is moving
-    if (now - last < (busy ? 15 : 33)) return;    // otherwise ~30 fps is plenty for slow folds
-    t += Math.min(now - last, 100)/1000; last = now; draw();
+    const behind = inView();
+    if (lite && behind && !busy) { last = now; return; }      // lite: dots hold still behind content, move only with the mouse
+    const gap = busy ? (lite ? 33 : 15) : behind ? 66 : (lite ? 50 : 33);   // ~15 fps behind content, ~30 on the start screen
+    if (now - last < gap) return;
+    const dt = now - last;
+    if (!lite && q !== '0') { slow = dt > gap + 40 ? slow + 1 : Math.max(0, slow - 1); if (slow > 25) setLite(true); }   // frames keep arriving late: go lite
+    t += Math.min(dt, 100)/1000; last = now; draw();
   }
   raf = requestAnimationFrame(frame);
   document.addEventListener('visibilitychange', () => {

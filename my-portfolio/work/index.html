@@ -668,6 +668,14 @@ button.wc-full:active{transform:none}
   .dock li{transition:none}.start-logo img,.start-date,.start-hello,body.at-start .dock li{animation:none}
 }
 #bgDots{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;display:block}
+/* Lite mode (slow devices, set by dots-bg.js): solid dark glass instead of live blur, which is the heaviest part to redraw */
+html.lite .panel,html.lite .tile,html.lite .col,html.lite .card,html.lite .job,html.lite table,html.lite .auth,html.lite dialog,
+html.lite .top,html.lite .dock ul,html.lite .winctl,html.lite .demo,html.lite #toast,html.lite input,html.lite select,html.lite textarea,
+html.lite button.ghost,html.lite .theme-btn,html.lite .dock .tip{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.lite .panel,html.lite .tile,html.lite .col,html.lite .card,html.lite .job,html.lite table,html.lite .auth,html.lite dialog{background:rgba(26,26,30,.93)!important}
+html.lite .top{background:rgba(18,18,22,.95)!important}
+html.lite .dock ul{background:rgba(40,40,44,.95)}
+html.lite body.at-start .top{background:transparent!important}
 body::before{display:none}   /* the halftone dots replace the old orange glow */
 @media (prefers-reduced-transparency:reduce){.dock ul{background:#1c1c20;-webkit-backdrop-filter:none;backdrop-filter:none}}
 </style>
@@ -864,7 +872,7 @@ body::before{display:none}   /* the halftone dots replace the old orange glow */
 </dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script src="/work/dots-bg.js"></script>
+<script src="/work/dots-bg.js?v=3"></script>
 <script src="/work/config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
