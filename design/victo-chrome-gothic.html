@@ -13,16 +13,16 @@
    lighting filter (blurred letter shape used as a height map), so it stays sharp at any size. */
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
-body{display:grid;grid-template-rows:1fr auto;background:radial-gradient(90vmax 60vmax at 50% 120%,#0c1420,#000 60%);color:#ddd;font:500 14px/1.4 system-ui,sans-serif;overflow:hidden}
+body{display:grid;grid-template-rows:1fr auto;background:radial-gradient(90vmax 60vmax at 50% 120%,#111a28,#020203 62%);color:#ddd;font:500 14px/1.4 system-ui,sans-serif;overflow:hidden}
 .stage{position:relative;display:grid;place-items:center;min-height:0}
 svg{width:min(94vw,1400px);height:auto;overflow:visible}
-text{font-size:300px;letter-spacing:-6px}
+text{font-size:330px;letter-spacing:-18px}
 .glints{position:absolute;inset:0;pointer-events:none}
 .g{position:absolute;width:var(--s);height:var(--s);transform:translate(-50%,-50%);opacity:0;animation:tw var(--d) ease-in-out var(--dl) infinite}
-.g::before,.g::after{content:"";position:absolute;left:50%;top:50%;background:radial-gradient(closest-side,#fff,rgba(255,255,255,.6) 35%,transparent);transform:translate(-50%,-50%)}
-.g::before{width:100%;height:9%}.g::after{width:9%;height:100%}
-.g i{position:absolute;inset:30%;border-radius:50%;background:radial-gradient(closest-side,#fff,rgba(255,255,255,0));filter:blur(1px)}
-@keyframes tw{0%,100%{opacity:0;transform:translate(-50%,-50%) scale(.4) rotate(0)}45%,60%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(20deg)}}
+.g::before,.g::after{content:"";position:absolute;left:50%;top:50%;background:radial-gradient(closest-side,#fff 20%,rgba(255,255,255,.7) 45%,transparent);transform:translate(-50%,-50%);filter:drop-shadow(0 0 4px #fff)}
+.g::before{width:100%;height:7%}.g::after{width:7%;height:100%}
+.g i{position:absolute;inset:34%;box-shadow:0 0 14px 6px rgba(255,255,255,.55);border-radius:50%;background:radial-gradient(closest-side,#fff,rgba(255,255,255,0));filter:blur(1px)}
+@keyframes tw{0%,100%{opacity:.15;transform:translate(-50%,-50%) scale(.45) rotate(0)}45%,60%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(15deg)}}
 nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:18px 16px 26px}
 nav button{font:inherit;color:#eee;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:9px 16px;cursor:pointer}
 nav button[aria-pressed=true]{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.4)}
@@ -34,39 +34,48 @@ nav button[aria-pressed=true]{background:rgba(255,255,255,.2);border-color:rgba(
   <svg id="svg" viewBox="0 0 1400 520" role="img" aria-label="VICTO">
     <defs>
       <filter id="chrome" x="-10%" y="-20%" width="120%" height="140%" color-interpolation-filters="sRGB">
-        <!-- 1. height map: the letter shape blurred, so the middle of each stroke is "higher" -->
-        <feGaussianBlur in="SourceAlpha" stdDeviation="5" result="h"/>
-        <feGaussianBlur in="SourceAlpha" stdDeviation="16" result="hs"/>
-        <!-- 2. chrome bands: a wide, rippled height map mapped to alternating dark/light reflections -->
-        <feTurbulence type="fractalNoise" baseFrequency="0.006 0.012" numOctaves="2" seed="7" result="noise"/>
-        <feDisplacementMap in="hs" in2="noise" scale="70" xChannelSelector="R" yChannelSelector="G" result="hw"/>
-        <feColorMatrix in="hw" type="matrix" values="0 0 0 1.25 -.1  0 0 0 1.25 -.1  0 0 0 1.25 -.1  0 0 0 0 1" result="hg"/>
+        <!-- Height maps: narrow (rims), medium (puffy tube), wide+rippled (liquid reflections) -->
+        <feGaussianBlur in="SourceAlpha" stdDeviation="2.2" result="hn"/>
+        <feGaussianBlur in="SourceAlpha" stdDeviation="6" result="h"/>
+        <feGaussianBlur in="SourceAlpha" stdDeviation="15" result="hs"/>
+        <feTurbulence type="fractalNoise" baseFrequency="0.007 0.014" numOctaves="2" seed="11" result="noise"/>
+        <feDisplacementMap in="hs" in2="noise" scale="80" xChannelSelector="R" yChannelSelector="G" result="hw"/>
+        <!-- Reflections: rippled height mapped to hard dark/bright chrome bands (slightly cool) -->
+        <feColorMatrix in="hw" type="matrix" values="0 0 0 1.3 -.12  0 0 0 1.3 -.12  0 0 0 1.3 -.12  0 0 0 0 1" result="hg"/>
         <feComponentTransfer in="hg" result="env">
-          <feFuncR type="table" tableValues="0.02 0.30 0.95 0.08 0.18 0.70 1 0.35 0.12 0.55 0.92"/>
-          <feFuncG type="table" tableValues="0.03 0.32 0.96 0.09 0.20 0.72 1 0.37 0.14 0.57 0.93"/>
-          <feFuncB type="table" tableValues="0.06 0.40 1 0.14 0.28 0.80 1 0.45 0.20 0.64 0.98"/>
+          <feFuncR type="table" tableValues="0.10 0.46 0.86 0.30 0.20 0.62 0.94 0.50 0.34 0.70 0.86"/>
+          <feFuncG type="table" tableValues="0.11 0.48 0.88 0.32 0.22 0.64 0.95 0.52 0.36 0.72 0.88"/>
+          <feFuncB type="table" tableValues="0.13 0.52 0.92 0.36 0.26 0.68 0.98 0.56 0.40 0.76 0.92"/>
         </feComponentTransfer>
-        <!-- 3. shading and a hot specular highlight from the top-left -->
-        <feDiffuseLighting in="h" surfaceScale="12" diffuseConstant="1.25" lighting-color="#fff" result="diff">
-          <feDistantLight azimuth="225" elevation="48"/>
+        <!-- Puffy shading: light from top-left, darker toward the lower-right walls -->
+        <feDiffuseLighting in="h" surfaceScale="16" diffuseConstant="1.3" lighting-color="#fff" result="diff">
+          <feDistantLight azimuth="230" elevation="40"/>
         </feDiffuseLighting>
-        <feSpecularLighting in="h" surfaceScale="14" specularConstant="1.6" specularExponent="22" lighting-color="#fff" result="spec">
-          <feDistantLight azimuth="225" elevation="52"/>
-        </feSpecularLighting>
         <feBlend in="env" in2="diff" mode="multiply" result="shaded"/>
-        <feComposite in="spec" in2="shaded" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="lit"/>
-        <!-- 4. a thin dark rim and a bright inner edge, then keep it inside the letters -->
-        <feMorphology in="SourceAlpha" operator="erode" radius="2" result="inner"/>
-        <feComposite in="SourceAlpha" in2="inner" operator="out" result="rim"/>
-        <feFlood flood-color="#1b2230" result="rimc"/>
-        <feComposite in="rimc" in2="rim" operator="in" result="rimDark"/>
+        <!-- Broad hot highlight on the tube + thin bright rims from two lights -->
+        <feSpecularLighting in="h" surfaceScale="18" specularConstant="1.3" specularExponent="26" lighting-color="#fff" result="spec1">
+          <feDistantLight azimuth="230" elevation="46"/>
+        </feSpecularLighting>
+        <feSpecularLighting in="hn" surfaceScale="6" specularConstant="1.6" specularExponent="70" lighting-color="#fff" result="spec2">
+          <feDistantLight azimuth="225" elevation="30"/>
+        </feSpecularLighting>
+        <feSpecularLighting in="hn" surfaceScale="6" specularConstant="1.0" specularExponent="70" lighting-color="#dfe8ff" result="spec3">
+          <feDistantLight azimuth="45" elevation="28"/>
+        </feSpecularLighting>
+        <feComposite in="spec1" in2="shaded" operator="arithmetic" k2="1" k3="1" result="l1"/>
+        <feComposite in="spec2" in2="l1" operator="arithmetic" k2="1" k3="1" result="l2"/>
+        <feComposite in="spec3" in2="l2" operator="arithmetic" k2="1" k3="1" result="lit"/>
+        <!-- Keep inside the letters, add a thin dark outline -->
         <feComposite in="lit" in2="SourceAlpha" operator="in" result="body"/>
-        <feMerge result="metal"><feMergeNode in="body"/><feMergeNode in="rimDark"/></feMerge>
-        <!-- 5. soft cool glow behind -->
-        <feGaussianBlur in="SourceAlpha" stdDeviation="16" result="gl"/>
-        <feFlood flood-color="#cfe0ff" flood-opacity=".16"/>
-        <feComposite in2="gl" operator="in" result="glow"/>
-        <feMerge><feMergeNode in="glow"/><feMergeNode in="metal"/></feMerge>
+        <feMorphology in="SourceAlpha" operator="dilate" radius="1.6" result="out"/>
+        <feFlood flood-color="#0b0e14"/>
+        <feComposite in2="out" operator="in" result="outline"/>
+        <!-- Small soft shadow under it, no halo -->
+        <feGaussianBlur in="SourceAlpha" stdDeviation="9" result="sh0"/>
+        <feOffset in="sh0" dx="4" dy="10" result="sh1"/>
+        <feFlood flood-color="#000" flood-opacity=".75"/>
+        <feComposite in2="sh1" operator="in" result="shadow"/>
+        <feMerge><feMergeNode in="shadow"/><feMergeNode in="outline"/><feMergeNode in="body"/></feMerge>
       </filter>
     </defs>
     <text id="word" x="700" y="300" text-anchor="middle" dominant-baseline="middle" filter="url(#chrome)" fill="#fff">VICTO</text>
@@ -89,7 +98,7 @@ function setFont(f, w) {
 function fit() {
   word.removeAttribute('textLength');
   const b = word.getBBox();
-  if (b.width > 1240) { word.setAttribute('textLength', 1240); word.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+  if (b.width > 1300) { word.setAttribute('textLength', 1300); word.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
   sparkle();
 }
 function sparkle() {
@@ -98,15 +107,17 @@ function sparkle() {
   const n = word.getNumberOfChars();
   for (let i = 0; i < n; i++) {
     const e = word.getExtentOfChar(i);
-    const pts = [[e.x + e.width * .12, e.y + e.height * .22], [e.x + e.width * .9, e.y + e.height * .3], [e.x + e.width * .5, e.y + e.height * .86]];
+    // glyph boxes include the font's empty ascent, so measure where the capitals really sit
+      const top = e.y + e.height * .31, bot = e.y + e.height * .8;
+      const pts = [[e.x + e.width * .16, top], [e.x + e.width * .86, top + e.height * .03], [e.x + e.width * .32, bot], [e.x + e.width * .78, bot - e.height * .03]];
     pts.forEach((p, j) => {
-      if ((i + j) % 3 === 2) return;
+      if ((i * 3 + j) % 4 === 3) return;
       const g = document.createElement('span'); g.className = 'g'; g.appendChild(document.createElement('i'));
       g.style.left = (r.left - sr.left + p[0] * k) + 'px';
       g.style.top = (r.top - sr.top + p[1] * k) + 'px';
-      g.style.setProperty('--s', (34 + Math.random() * 40) * Math.max(k, .5) + 'px');
+      g.style.setProperty('--s', (46 + Math.random() * 56) * Math.max(k, .5) + 'px');
       g.style.setProperty('--d', (2.4 + Math.random() * 2.4).toFixed(2) + 's');
-      g.style.setProperty('--dl', (Math.random() * 3).toFixed(2) + 's');
+      g.style.setProperty('--dl', (-Math.random() * 4).toFixed(2) + 's');
       box.appendChild(g);
     });
   }
