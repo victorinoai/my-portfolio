@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>VICTO liquid chrome (preview)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=New+Rocker&family=Metal+Mania&family=Pirata+One&family=Grenze+Gotisch:wght@700;900&display=swap" rel="stylesheet">
+<style>
+/* VICTO in a spiky gothic letter with inflated liquid chrome and star glints.
+   Free Google fonts (New Rocker, Metal Mania, Pirata One, Grenze Gotisch); the chrome is an SVG
+   lighting filter (blurred letter shape used as a height map), so it stays sharp at any size. */
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{display:grid;grid-template-rows:1fr auto;background:radial-gradient(90vmax 60vmax at 50% 120%,#0c1420,#000 60%);color:#ddd;font:500 14px/1.4 system-ui,sans-serif;overflow:hidden}
+.stage{position:relative;display:grid;place-items:center;min-height:0}
+svg{width:min(94vw,1400px);height:auto;overflow:visible}
+text{font-size:300px;letter-spacing:-6px}
+.glints{position:absolute;inset:0;pointer-events:none}
+.g{position:absolute;width:var(--s);height:var(--s);transform:translate(-50%,-50%);opacity:0;animation:tw var(--d) ease-in-out var(--dl) infinite}
+.g::before,.g::after{content:"";position:absolute;left:50%;top:50%;background:radial-gradient(closest-side,#fff,rgba(255,255,255,.6) 35%,transparent);transform:translate(-50%,-50%)}
+.g::before{width:100%;height:9%}.g::after{width:9%;height:100%}
+.g i{position:absolute;inset:30%;border-radius:50%;background:radial-gradient(closest-side,#fff,rgba(255,255,255,0));filter:blur(1px)}
+@keyframes tw{0%,100%{opacity:0;transform:translate(-50%,-50%) scale(.4) rotate(0)}45%,60%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(20deg)}}
+nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:18px 16px 26px}
+nav button{font:inherit;color:#eee;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:9px 16px;cursor:pointer}
+nav button[aria-pressed=true]{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.4)}
+@media (prefers-reduced-motion:reduce){.g{animation:none;opacity:.8;transform:translate(-50%,-50%)}}
+</style>
+</head>
+<body>
+<div class="stage">
+  <svg id="svg" viewBox="0 0 1400 520" role="img" aria-label="VICTO">
+    <defs>
+      <filter id="chrome" x="-10%" y="-20%" width="120%" height="140%" color-interpolation-filters="sRGB">
+        <!-- 1. height map: the letter shape blurred, so the middle of each stroke is "higher" -->
+        <feGaussianBlur in="SourceAlpha" stdDeviation="5" result="h"/>
+        <feGaussianBlur in="SourceAlpha" stdDeviation="16" result="hs"/>
+        <!-- 2. chrome bands: a wide, rippled height map mapped to alternating dark/light reflections -->
+        <feTurbulence type="fractalNoise" baseFrequency="0.006 0.012" numOctaves="2" seed="7" result="noise"/>
+        <feDisplacementMap in="hs" in2="noise" scale="70" xChannelSelector="R" yChannelSelector="G" result="hw"/>
+        <feColorMatrix in="hw" type="matrix" values="0 0 0 1.25 -.1  0 0 0 1.25 -.1  0 0 0 1.25 -.1  0 0 0 0 1" result="hg"/>
+        <feComponentTransfer in="hg" result="env">
+          <feFuncR type="table" tableValues="0.02 0.30 0.95 0.08 0.18 0.70 1 0.35 0.12 0.55 0.92"/>
+          <feFuncG type="table" tableValues="0.03 0.32 0.96 0.09 0.20 0.72 1 0.37 0.14 0.57 0.93"/>
+          <feFuncB type="table" tableValues="0.06 0.40 1 0.14 0.28 0.80 1 0.45 0.20 0.64 0.98"/>
+        </feComponentTransfer>
+        <!-- 3. shading and a hot specular highlight from the top-left -->
+        <feDiffuseLighting in="h" surfaceScale="12" diffuseConstant="1.25" lighting-color="#fff" result="diff">
+          <feDistantLight azimuth="225" elevation="48"/>
+        </feDiffuseLighting>
+        <feSpecularLighting in="h" surfaceScale="14" specularConstant="1.6" specularExponent="22" lighting-color="#fff" result="spec">
+          <feDistantLight azimuth="225" elevation="52"/>
+        </feSpecularLighting>
+        <feBlend in="env" in2="diff" mode="multiply" result="shaded"/>
+        <feComposite in="spec" in2="shaded" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="lit"/>
+        <!-- 4. a thin dark rim and a bright inner edge, then keep it inside the letters -->
+        <feMorphology in="SourceAlpha" operator="erode" radius="2" result="inner"/>
+        <feComposite in="SourceAlpha" in2="inner" operator="out" result="rim"/>
+        <feFlood flood-color="#1b2230" result="rimc"/>
+        <feComposite in="rimc" in2="rim" operator="in" result="rimDark"/>
+        <feComposite in="lit" in2="SourceAlpha" operator="in" result="body"/>
+        <feMerge result="metal"><feMergeNode in="body"/><feMergeNode in="rimDark"/></feMerge>
+        <!-- 5. soft cool glow behind -->
+        <feGaussianBlur in="SourceAlpha" stdDeviation="16" result="gl"/>
+        <feFlood flood-color="#cfe0ff" flood-opacity=".16"/>
+        <feComposite in2="gl" operator="in" result="glow"/>
+        <feMerge><feMergeNode in="glow"/><feMergeNode in="metal"/></feMerge>
+      </filter>
+    </defs>
+    <text id="word" x="700" y="300" text-anchor="middle" dominant-baseline="middle" filter="url(#chrome)" fill="#fff">VICTO</text>
+  </svg>
+  <div class="glints" id="glints"></div>
+</div>
+<nav aria-label="Font">
+  <button type="button" data-f="New Rocker" aria-pressed="true">New Rocker</button>
+  <button type="button" data-f="Metal Mania">Metal Mania</button>
+  <button type="button" data-f="Pirata One">Pirata One</button>
+  <button type="button" data-f="Grenze Gotisch" data-w="900">Grenze Gotisch</button>
+</nav>
+<script>
+const word = document.getElementById('word'), svg = document.getElementById('svg'), box = document.getElementById('glints');
+function setFont(f, w) {
+  word.style.fontFamily = `"${f}", serif`; word.style.fontWeight = w || 400;
+  document.fonts.load(`${w || 400} 100px "${f}"`).then(fit, fit);
+}
+// Fit the word to the frame, then drop star glints on letter corners
+function fit() {
+  word.removeAttribute('textLength');
+  const b = word.getBBox();
+  if (b.width > 1240) { word.setAttribute('textLength', 1240); word.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+  sparkle();
+}
+function sparkle() {
+  box.innerHTML = '';
+  const r = svg.getBoundingClientRect(), sr = box.getBoundingClientRect(), k = r.width / 1400;
+  const n = word.getNumberOfChars();
+  for (let i = 0; i < n; i++) {
+    const e = word.getExtentOfChar(i);
+    const pts = [[e.x + e.width * .12, e.y + e.height * .22], [e.x + e.width * .9, e.y + e.height * .3], [e.x + e.width * .5, e.y + e.height * .86]];
+    pts.forEach((p, j) => {
+      if ((i + j) % 3 === 2) return;
+      const g = document.createElement('span'); g.className = 'g'; g.appendChild(document.createElement('i'));
+      g.style.left = (r.left - sr.left + p[0] * k) + 'px';
+      g.style.top = (r.top - sr.top + p[1] * k) + 'px';
+      g.style.setProperty('--s', (34 + Math.random() * 40) * Math.max(k, .5) + 'px');
+      g.style.setProperty('--d', (2.4 + Math.random() * 2.4).toFixed(2) + 's');
+      g.style.setProperty('--dl', (Math.random() * 3).toFixed(2) + 's');
+      box.appendChild(g);
+    });
+  }
+}
+document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('nav button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  setFont(b.dataset.f, b.dataset.w);
+}));
+const start = new URLSearchParams(location.search).get('font');
+const first = [...document.querySelectorAll('nav button')].find(b => b.dataset.f === start) || document.querySelector('nav button');
+first.click();
+addEventListener('resize', () => { clearTimeout(sparkle.t); sparkle.t = setTimeout(sparkle, 150); });
+</script>
+</body>
+</html>
