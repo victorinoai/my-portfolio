@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en" class="lg-lens">
+<head>
+<meta charset="utf-8">
+<title>Liquid Glass test</title>
+<link rel="stylesheet" href="../my-portfolio/work/lg-glass.css">
+<style>
+  body{margin:0;height:100vh;background:#000;font-family:Segoe UI,sans-serif;color:#fff;overflow:hidden}
+  .bg{position:fixed;inset:0;background:
+    repeating-linear-gradient(90deg,#e8450a 0 3px,transparent 3px 24px),
+    repeating-linear-gradient(0deg,#3af 0 3px,transparent 3px 24px),#0b0b0d}
+  .bg2{position:fixed;left:0;right:0;top:300px;height:200px;background:repeating-linear-gradient(0deg,#3af 0 10px,#000 10px 26px)}
+  h1{position:fixed;left:60px;top:40px;font-size:90px;margin:0;letter-spacing:-2px}
+  .dock{position:fixed;left:50%;bottom:40px;transform:translateX(-50%);display:flex;gap:10px;padding:8px 10px 12px;border-radius:24px;margin:0;list-style:none}
+  .dock li{width:64px;height:64px;border-radius:15px;background:linear-gradient(#fff,#bbb)}
+  .btn{position:fixed;right:60px;top:60px;width:44px;height:44px;border-radius:50%}
+  .panel{position:fixed;right:60px;top:140px;width:340px;height:240px;border-radius:24px;padding:18px;box-sizing:border-box}
+  .off{position:fixed;left:60px;top:560px;width:300px;height:90px;border-radius:24px;background:rgba(255,255,255,.08);backdrop-filter:blur(16px);font-size:13px;padding:10px;box-sizing:border-box}
+</style>
+</head>
+<body>
+<div class="bg"></div><div class="bg2"></div>
+<h1>VICTO glass</h1>
+<ul class="dock" id="d"><li></li><li></li><li></li><li></li><li></li></ul>
+<div class="btn" id="b"></div>
+<div class="panel" id="p">Control Center text stays readable here.</div>
+<div class="off">old frosted blur, for comparison</div>
+<script src="../my-portfolio/work/lg-glass.js"></script>
+<script>
+lgGlass.add(document.getElementById('d'), {kind: 'clear', scale: 44, bez: 18});
+lgGlass.add(document.getElementById('b'), {kind: 'btn', scale: 22, bez: 12});
+lgGlass.add(document.getElementById('p'), {kind: 'regular', scale: 46, bez: 20});
+</script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+/* Liquid Glass for the floating control layer (dock, Control Center, window buttons, dialogs, toast). See lg-glass.js.
+   Content cards are NOT glass: Apple keeps Liquid Glass off the content layer. */
+@property --lg-glow{syntax:'<number>';inherits:false;initial-value:0}
+@property --lg-spread{syntax:'<number>';inherits:false;initial-value:0}
+:root:root .lgx{
+  --lg-tint:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.02));
+  isolation:isolate;border-color:transparent;
+  /* press glow (starts under the pointer, spreads), over the tint */
+  background:radial-gradient(circle at var(--px,50%) var(--py,50%),rgba(255,255,255,calc(var(--lg-glow)*.3)),rgba(255,255,255,calc(var(--lg-glow)*.07)) calc(14px + var(--lg-spread)*150px),rgba(255,255,255,0) calc(30px + var(--lg-spread)*260px)),var(--lg-tint);
+  /* fallback where the lens can't run: frosted */
+  -webkit-backdrop-filter:blur(var(--lg-fb,16px)) saturate(180%) brightness(1.06);backdrop-filter:blur(var(--lg-fb,16px)) saturate(180%) brightness(1.06);
+  /* thickness: a faint inner glow along the rim, and a soft lift off the page */
+  box-shadow:inset 0 0 0 .5px rgba(255,255,255,.08),inset 0 1px 8px rgba(255,255,255,.08),inset 0 -10px 20px -14px rgba(255,255,255,.16),0 12px 34px -10px rgba(0,0,0,.65),0 2px 6px rgba(0,0,0,.28);
+  transition:--lg-glow .9s ease-out,--lg-spread 0s .9s,transform .5s cubic-bezier(.34,1.56,.64,1),opacity .2s}
+.lgx.lg-rel{position:relative}
+:root:root .lgx.lg-on{--lg-glow:1;--lg-spread:1;transition:--lg-glow .1s,--lg-spread .7s cubic-bezier(.16,1,.3,1),transform .12s ease-out,opacity .2s}
+/* the real lens: bends what is behind the rim (desktop Chrome/Edge/Brave, not Low Power) */
+html.lg-lens:not(.lite) .lgx{
+  -webkit-backdrop-filter:var(--lgf) blur(var(--lg-lb,.5px)) saturate(190%) brightness(1.1);backdrop-filter:var(--lgf) blur(var(--lg-lb,.5px)) saturate(190%) brightness(1.1)}
+/* light rim: brightest where the light (your pointer) is, a softer catch on the far side */
+:root:root .lgx:not(.lg-norim)::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.3px;pointer-events:none;z-index:3;
+  background:
+    radial-gradient(110px 80px at var(--lx,24%) var(--ly,0px),rgba(255,255,255,.95),rgba(255,255,255,0) 70%),
+    radial-gradient(110px 80px at calc(100% - var(--lx,24%)) calc(100% - var(--ly,0px)),rgba(255,255,255,.5),rgba(255,255,255,0) 70%),
+    linear-gradient(rgba(255,255,255,.14),rgba(255,255,255,.14));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+/* kinds: clear (dock) shows the most; regular (panels with text) dims and blurs more so text stays readable */
+:root:root .lgx.lg-regular{--lg-tint:linear-gradient(180deg,rgba(30,30,34,.6),rgba(18,18,22,.7));--lg-lb:14px;--lg-fb:34px}
+:root:root .lgx.lg-btn{--lg-tint:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.03))}
+:root:root .lgx.lg-btn.lg-on{transform:scale(1.08,.94)}   /* gel-like squash on press, springs back */
+/* content scrolling under the dock: deeper shadow so it stays separate (Apple's adaptive shadow) */
+body.in-view .lgx.lg-clear{box-shadow:inset 0 0 0 .5px rgba(255,255,255,.08),inset 0 1px 8px rgba(255,255,255,.08),inset 0 -10px 20px -14px rgba(255,255,255,.16),0 16px 44px -6px rgba(0,0,0,.9),0 2px 8px rgba(0,0,0,.5)}
+/* Low Power and reduced transparency: solid, no live blur, rim kept */
+:root.lite:root .lgx.lgx{--lg-tint:rgba(36,36,40,.96);-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+@media (prefers-reduced-transparency:reduce){:root:root .lgx.lgx{--lg-tint:rgba(30,30,34,.97);-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+@media (prefers-reduced-motion:reduce){:root:root .lgx{transition:none}}
