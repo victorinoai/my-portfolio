@@ -373,7 +373,7 @@ div.jc{cursor:default}div.jc:hover{transform:none;border-color:transparent}
   <nav id="tabs" aria-label="Sections" hidden>
     <a href="#home" data-tab="home">Dashboard</a>
     <a href="#calendar" data-tab="calendar">Calendar</a>
-    <a href="#list" data-tab="list">List</a>
+    <a href="#tasks" data-tab="tasks">Tasks</a>
     <a href="#team" data-tab="team" data-admin>Team <span id="pendingCount"></span></a>
     <a href="#clients" data-tab="clients">Clients</a>
   </nav>
@@ -486,8 +486,8 @@ div.jc{cursor:default}div.jc:hover{transform:none;border-color:transparent}
     <div id="tray"></div>
   </section>
 
-  <section id="viewList" hidden>
-    <div class="head"><div><p class="kicker">Sorted by due date</p><h1 id="dlTitle">All jobs</h1></div><button id="addJob" type="button" data-admin>Add job</button></div>
+  <section id="viewTasks" hidden>
+    <div class="head"><div><p class="kicker">Sorted by due date</p><h1 id="dlTitle">All tasks</h1></div><button id="addJob" type="button" data-admin>Add job</button></div>
     <div class="bar"><div class="sum" id="stats"></div></div>
     <div class="filters">
       <input id="fSearch" type="search" placeholder="Search jobs, clients, people" aria-label="Search">
@@ -843,16 +843,16 @@ async function enter() {
   document.body.classList.remove('out'); document.body.classList.toggle('admin', isAdmin());
   $('#tabs').hidden = false; $('#who').hidden = false;
   $('#whoName').textContent = S.me.full_name || S.me.email;
-  $('#dlTitle').textContent = isAdmin() ? 'All jobs' : 'My jobs';
+  $('#dlTitle').textContent = isAdmin() ? 'All tasks' : 'My tasks';
   fillFilters(); route();
 }
 
 // ---------- Routing and rendering ----------
-const VIEWS = ['home', 'calendar', 'list', 'team', 'clients'];
+const VIEWS = ['home', 'calendar', 'tasks', 'team', 'clients'];
 function route() {
   if (!S.me) return;
   let v = location.hash.slice(1);
-  if (v === 'deadlines') v = 'list'; // old links
+  if (v === 'deadlines' || v === 'list') v = 'tasks'; // old links
   if (v === 'today') v = 'home';
   if (v === 'week') v = 'calendar';
   if (!VIEWS.includes(v) || (v === 'team' && !isAdmin())) v = 'home';
@@ -1242,7 +1242,7 @@ function renderTeam() {
       <p class="sub">${esc(p.title || 'No role title')} · ${p.role === 'admin' ? 'Admin' : 'Employee'}${p.active ? '' : ' · access off'}</p>
       <dl><div><dt>Open</dt><dd>${mine.length}</dd></div><div><dt>Overdue</dt><dd class="${late ? 'late' : ''}">${late}</dd></div><div><dt>Next due</dt><dd>${next ? esc(fmtDate(next.due_date)) : '-'}</dd></div></dl>
       <p class="tags">${tags || '<span class="muted">No clients</span>'}</p>
-      <a href="#list" data-see="${esc(p.id)}">See their jobs</a>
+      <a href="#tasks" data-see="${esc(p.id)}">See their jobs</a>
     </article>`;
   };
   const off = S.people.filter(p => !p.active);
