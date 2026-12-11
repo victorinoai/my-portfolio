@@ -554,6 +554,7 @@ nav#tabs.dock a[aria-current=page]::after{opacity:1}
 .dock a:hover .tip,.dock a:focus-visible .tip{opacity:1;transform:translate(-50%,-150%)}
 .dock .badge{position:absolute;top:-5px;right:-1px;min-width:21px;height:21px;padding:0 6px;border-radius:11px;background:#ff3b30;color:#fff;font:600 12.5px/21px -apple-system,"Segoe UI",sans-serif;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.5)}
 .dock .badge:empty{display:none}
+.dock #pendingCount{color:#fff}   /* an older rule paints it in the theme colour, invisible on the red badge */
 /* icons pop in one after another on the start screen */
 body.at-start .dock li{animation:dkIn .7s cubic-bezier(.16,1,.3,1) both}
 body.at-start .dock li:nth-child(2){animation-delay:.05s}body.at-start .dock li:nth-child(3){animation-delay:.1s}
@@ -593,6 +594,52 @@ main{padding-bottom:140px}
   .start-logo{width:min(56vw,92svh*1.2,1000px)}
   .start-date{margin-top:34px}
   main{padding-bottom:150px}
+}
+/* ---------- Phones and portrait tablets: iOS-style navigation bar, home-screen start, calmer dots ---------- */
+@media (max-width:900px) and (orientation:portrait),(max-width:600px){
+  /* nav bar: small logo left, page name centred, round icon buttons right */
+  .top{position:sticky;top:0;margin:0;min-height:0;height:calc(52px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 10px 0 16px;
+    flex-wrap:nowrap;gap:8px;border-radius:0;border:0;border-bottom:.5px solid rgba(255,255,255,.1);
+    background:linear-gradient(180deg,rgba(22,22,26,.78),rgba(16,16,20,.62));
+    -webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);box-shadow:none}
+  .brand{gap:7px;font-size:15px}
+  .brand-img{height:19px}
+  .brand .accent{font-size:15px}
+  .bar-title{display:block;position:absolute;left:50%;transform:translateX(-50%);font:650 16px/1 -apple-system,"SF Pro Text","Segoe UI",sans-serif;color:var(--ink);letter-spacing:-.01em;white-space:nowrap}
+  body.at-start .top{background:transparent;border-bottom-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .who{margin-left:auto;gap:8px}
+  #whoName{display:none}
+  .who .theme-btn,.who #signOut{width:36px;height:36px;min-height:0;padding:0;justify-content:center;border-radius:50%;font-size:0;gap:0;
+    background:rgba(255,255,255,.1);border:.5px solid rgba(255,255,255,.16);box-shadow:none}
+  .who .tdot{width:16px;height:16px}
+  .who #signOut{display:inline-flex;align-items:center}
+  .who #signOut::before{content:"";width:17px;height:17px;background:var(--ink);
+    -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4'/%3E%3Cpath d='M16 17l5-5-5-5'/%3E%3Cpath d='M21 12H9'/%3E%3C/svg%3E") center/contain no-repeat;
+            mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4'/%3E%3Cpath d='M16 17l5-5-5-5'/%3E%3Cpath d='M21 12H9'/%3E%3C/svg%3E") center/contain no-repeat}
+  .demo{margin-top:10px}
+  /* dock like the iPhone dock: one wide glass shelf, bigger tap targets */
+  nav#tabs.dock{bottom:calc(10px + env(safe-area-inset-bottom))}
+  .dock ul{padding:9px 8px;border-radius:30px;background:rgba(60,60,66,.42)}
+  .dock li,.dock li.far,.dock li.near,.dock li.hover{--w:min(68px,18vw)}
+  nav#tabs.dock a{padding:0 5px;transition:transform .15s}
+  nav#tabs.dock a:active{transform:scale(.9)}
+  nav#tabs.dock a::after{bottom:-6px}
+  .dock .badge{top:-4px;right:0}
+  /* start screen = home screen: logo up top, app names under the icons */
+  .start{min-height:calc(100svh - 52px - 150px);justify-content:center;padding:0 0 20px}
+  .start-logo{width:90vw}
+  .start-date{margin-top:22px;font-size:12px}
+  .start-hello{font-size:16px;padding:0 24px}
+  body.at-start .dock ul{padding:12px 8px 10px}
+  body.at-start .dock .tip{display:block;position:static;transform:none;opacity:1;margin-top:6px;padding:0;border:0;background:none;box-shadow:none;
+    -webkit-backdrop-filter:none;backdrop-filter:none;text-align:center;font:500 11px/1.2 -apple-system,"SF Pro Text","Segoe UI",sans-serif;color:rgba(255,255,255,.92);text-shadow:0 1px 3px rgba(0,0,0,.6)}
+  body.at-start .dock .tip::after{display:none}
+  body.at-start nav#tabs.dock a::after{display:none}
+  main{padding-bottom:calc(130px + env(safe-area-inset-bottom))}
+  /* calmer dots behind content pages, full strength on the home screen */
+  #bgDots{transition:opacity .6s}
+  body:not(.at-start) #bgDots{opacity:.5}
+  input,select,textarea{background:rgba(30,30,34,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 }
 @media (prefers-reduced-motion:reduce){
   .dock li{transition:none}.start-logo img,.start-date,.start-hello,body.at-start .dock li{animation:none}
@@ -1164,7 +1211,7 @@ function route() {
 }
 window.addEventListener('hashchange', route);
 // Halftone dot background (replaces the old orange glow)
-try { startDots($('#bgDots'), {gain: .6, base: .06}); } catch (e) { console.warn(e); }
+try { startDots($('#bgDots'), innerWidth < 700 ? {gain: .42, base: .05} : {gain: .6, base: .06}); } catch (e) { console.warn(e); }
 // Menu bar clock, Mac style: "Sat 12 Dec  4:20 PM"
 function tickClock() {
   const d = new Date();
