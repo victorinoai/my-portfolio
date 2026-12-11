@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>VICTO fluid chrome (preview)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Titan+One&family=Rubik:wght@900&display=swap" rel="stylesheet">
+<style>
+/* Fluid chrome: fat bubble letters that swell from left to right along a wave, with an organic
+   wobble, in iridescent lavender/pink chrome with dark green reflections. Free fonts, pure SVG. */
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{display:grid;grid-template-rows:1fr auto;background:#050505 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");color:#ddd;font:500 14px/1.4 system-ui,sans-serif;overflow:hidden}
+.stage{display:grid;place-items:center;min-height:0}
+svg{width:min(94vw,1400px);height:auto;overflow:visible}
+nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:18px 16px 26px}
+nav button{font:inherit;color:#eee;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:9px 16px;cursor:pointer}
+nav button[aria-pressed=true]{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.4)}
+</style>
+</head>
+<body>
+<div class="stage">
+  <svg id="svg" viewBox="0 0 1400 600" role="img" aria-label="VICTO">
+    <defs>
+      <filter id="fluid" x="-15%" y="-25%" width="130%" height="150%" color-interpolation-filters="sRGB">
+        <!-- organic wobble of the letter shapes -->
+        <feTurbulence type="fractalNoise" baseFrequency="0.003 0.005" numOctaves="1" seed="3" result="wob"/>
+        <feDisplacementMap in="SourceGraphic" in2="wob" scale="70" xChannelSelector="R" yChannelSelector="G" result="shape"/>
+        <feColorMatrix in="shape" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="A"/>
+        <!-- height maps: narrow for rims, medium for puffiness, wide + rippled for reflections -->
+        <feGaussianBlur in="A" stdDeviation="2.5" result="hn"/>
+        <feGaussianBlur in="A" stdDeviation="9" result="h"/>
+        <feGaussianBlur in="A" stdDeviation="14" result="hs"/>
+        <feTurbulence type="fractalNoise" baseFrequency="0.003 0.006" numOctaves="1" seed="21" result="noise"/>
+        <feDisplacementMap in="hs" in2="noise" scale="90" xChannelSelector="R" yChannelSelector="G" result="hw"/>
+        <feTurbulence type="fractalNoise" baseFrequency="0.0025 0.006" numOctaves="1" seed="5" result="n2"/>
+        <feColorMatrix in="n2" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  2.2 0 0 0 -.6" result="n2a"/>
+        <feComposite in="hw" in2="n2a" operator="arithmetic" k2=".45" k3=".6" result="hmix"/>
+        <feColorMatrix in="hmix" type="matrix" values="0 0 0 1.25 -.12  0 0 0 1.25 -.12  0 0 0 1.25 -.12  0 0 0 0 1" result="hg"/>
+        <!-- iridescent palette: deep green-black, violet, lavender, pink, near-white -->
+        <feComponentTransfer in="hg" result="env">
+          <feFuncR type="table" tableValues="0.03 0.40 0.72 0.98 0.80 0.48 0.36 0.03 0.45 0.82 1.00"/>
+          <feFuncG type="table" tableValues="0.11 0.32 0.58 0.80 0.62 0.44 0.30 0.12 0.38 0.62 0.84"/>
+          <feFuncB type="table" tableValues="0.07 0.95 1.00 1.00 1.00 0.98 0.92 0.08 0.98 1.00 1.00"/>
+        </feComponentTransfer>
+        <feDiffuseLighting in="h" surfaceScale="22" diffuseConstant="1.25" lighting-color="#fff" result="diff">
+          <feDistantLight azimuth="230" elevation="42"/>
+        </feDiffuseLighting>
+        <feGaussianBlur in="env" stdDeviation="2" result="envs"/>
+        <feBlend in="envs" in2="diff" mode="multiply" result="shaded"/>
+        <feSpecularLighting in="h" surfaceScale="24" specularConstant="1.2" specularExponent="22" lighting-color="#fff" result="s1">
+          <feDistantLight azimuth="230" elevation="46"/>
+        </feSpecularLighting>
+        <feSpecularLighting in="hn" surfaceScale="6" specularConstant="1.3" specularExponent="60" lighting-color="#f3e8ff" result="s2">
+          <feDistantLight azimuth="40" elevation="30"/>
+        </feSpecularLighting>
+        <feComposite in="s1" in2="shaded" operator="arithmetic" k2="1" k3="1" result="l1"/>
+        <feComposite in="s2" in2="l1" operator="arithmetic" k2="1" k3="1" result="lit"/>
+        <feComposite in="lit" in2="A" operator="in" result="body"/>
+        <feMorphology in="A" operator="dilate" radius="2" result="out"/>
+        <feFlood flood-color="#0a0712"/>
+        <feComposite in2="out" operator="in" result="outline"/>
+        <feGaussianBlur in="A" stdDeviation="14" result="g0"/>
+        <feFlood flood-color="#a98bff" flood-opacity=".22"/>
+        <feComposite in2="g0" operator="in" result="glow"/>
+        <feOffset in="out" dx="-6" dy="3" result="ex1"/>
+        <feOffset in="out" dx="-12" dy="6" result="ex2"/>
+        <feOffset in="out" dx="-17" dy="9" result="ex3"/>
+        <feMerge result="exm"><feMergeNode in="ex1"/><feMergeNode in="ex2"/><feMergeNode in="ex3"/></feMerge>
+        <feFlood flood-color="#13241c"/>
+        <feComposite in2="exm" operator="in" result="side0"/>
+        <feSpecularLighting in="hn" surfaceScale="4" specularConstant=".6" specularExponent="20" lighting-color="#7f86ff" result="sl"><feDistantLight azimuth="180" elevation="20"/></feSpecularLighting>
+        <feOffset in="sl" dx="-12" dy="6" result="sl2"/>
+        <feComposite in="sl2" in2="side0" operator="in" result="slc"/>
+        <feMerge result="side"><feMergeNode in="side0"/><feMergeNode in="slc"/></feMerge>
+        <feMerge><feMergeNode in="side"/><feMergeNode in="outline"/><feMergeNode in="body"/></feMerge>
+      </filter>
+    </defs>
+    <image id="word" x="0" y="0" width="1400" height="600" filter="url(#fluid)" preserveAspectRatio="none"/>
+  </svg>
+</div>
+<nav aria-label="Font">
+  <button type="button" data-f="Titan One" aria-pressed="true">Titan One</button>
+  <button type="button" data-f="Rubik" data-w="900">Rubik Black</button>
+</nav>
+<script>
+const NS = 'http://www.w3.org/2000/svg', g = document.getElementById('word'), q = new URLSearchParams(location.search);
+const WORD = q.get('text') || 'VICTO';
+// Draw the word flat, then warp it column by column into a rising, swelling envelope like the reference
+function build(font, weight) {
+  const H = 1200, W = 2800, src = document.createElement('canvas'), sc = src.getContext('2d');
+  const fs = 400, f = `${weight || 400} ${fs}px "${font}", sans-serif`;
+  sc.font = f; sc.letterSpacing = '-16px';
+  const m = sc.measureText(WORD), sw = Math.ceil(m.actualBoundingBoxRight + m.actualBoundingBoxLeft) + 20;
+  const asc = Math.ceil(m.actualBoundingBoxAscent), sh = asc + Math.ceil(m.actualBoundingBoxDescent) + 8;
+  sc.letterSpacing = '0px'; const adv = [...WORD].reduce((a, ch) => a + sc.measureText(ch).width - 16, 0);
+  src.width = Math.ceil(adv + m.actualBoundingBoxLeft + 50); src.height = sh + 24;
+  sc.font = f; sc.letterSpacing = '0px'; sc.fillStyle = sc.strokeStyle = '#fff'; sc.lineWidth = 14; sc.lineJoin = 'round';
+  // letters one at a time: cut a thin seam around each so neighbours touch but keep their own rim
+  let cx = m.actualBoundingBoxLeft + 22;
+  [...WORD].forEach(ch => {
+    sc.globalCompositeOperation = 'destination-out'; sc.lineWidth = 30; sc.strokeText(ch, cx, asc + 16);
+    sc.globalCompositeOperation = 'source-over'; sc.lineWidth = 14; sc.fillText(ch, cx, asc + 16); sc.strokeText(ch, cx, asc + 16);
+    cx += sc.measureText(ch).width - 16;
+  });
+  const out = document.createElement('canvas'); out.width = W; out.height = H; const oc = out.getContext('2d');
+  const x0 = 200, x1 = W - 200;
+  for (let x = x0; x < x1; x++) {
+    const t = (x - x0) / (x1 - x0), t2 = (x + 1 - x0) / (x1 - x0);
+    const u = v => .6 * v + .4 * (1 - (1 - v) * (1 - v));           // left part squeezed, right part stretched
+    const top = H * (.5 - .48 * Math.pow(t, .9) + .04 * Math.sin(t * Math.PI * 1.6));
+    const bot = H * (.9 - .12 * t + .035 * Math.sin(t * Math.PI * 2.2 + .6));
+    oc.drawImage(src, u(t) * src.width, 0, Math.max((u(t2) - u(t)) * src.width, .5), src.height, x, top, 1.2, bot - top);
+  }
+  g.setAttribute('href', out.toDataURL());
+}
+function setFont(f, w) { document.fonts.load(`${w || 400} 100px "${f}"`).then(() => build(f, w), () => build(f, w)); }
+document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('nav button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  setFont(b.dataset.f, b.dataset.w);
+}));
+const first = [...document.querySelectorAll('nav button')].find(b => b.dataset.f === q.get('font')) || document.querySelector('nav button');
+first.click();
+document.getElementById('svg').setAttribute('aria-label', WORD);
+</script>
+</body>
+</html>
