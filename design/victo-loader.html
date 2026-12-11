@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>VICTO halftone background (preview)</title>
+<style>
+/* Halftone silk background: a staggered grid of soft dots whose size follows slow flowing folds,
+   each colour channel sampled slightly apart so the dots carry red / green / blue fringes. One WebGL shader. */
+html,body{margin:0;height:100%;background:#111}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+</style>
+</head>
+<body>
+<canvas id="dots" aria-hidden="true"></canvas>
+<script src="../my-portfolio/work/dots-bg.js"></script>
+<script>startDots(document.getElementById('dots'), {t0: +(new URLSearchParams(location.search).get('t') || 0)});</script>
+</body>
+</html>
