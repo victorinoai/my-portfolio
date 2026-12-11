@@ -8,7 +8,7 @@ function startDots(cv, opt) {
   if (!gl) { cv.style.background = 'radial-gradient(80% 70% at 60% 40%,#2c2c33,#0e0e10)'; return; }
   const vs = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
   const fs = `precision highp float;
-uniform vec2 res, m; uniform float t, dpr, mStr;
+uniform vec2 res, m, org; uniform float t, dpr, mStr, dsp;
 float field(vec2 p){
   float v = sin(p.x*2.2 + 1.4*sin(p.y*1.7 + t*.23) + t*.17);
   v += .75*sin(p.y*2.9 - p.x*1.3 + 1.1*sin(p.x*1.9 - t*.19) - t*.13);
@@ -25,17 +25,24 @@ void main(){
   vec2 warp = .06*vec2(sin(q.y*2.4 + t*.21), cos(q.x*2.1 - t*.18));
   float S = 7.0*dpr;
   // mouse: every dot slides outward from the cursor as a whole (keeps its size), then drifts back
-  vec2 px = gl_FragCoord.xy, src = px;
-  if (mStr > .003) for (int i = 0; i < 8; i++) src = px - disp(src);   // which dot's resting spot lands on this pixel (skipped when the mouse is away)
+  // dispersal: the whole field flies outward from org (the dock icon that was clicked); k = how far it has spread
+  float k = dsp*1.1 + dsp*dsp*1.6;
+  vec2 px = gl_FragCoord.xy, src = org + (px - org)/(1. + k);
+  vec2 px0 = src;
+  if (mStr > .003) for (int i = 0; i < 8; i++) src = px0 - disp(src);   // which dot's resting spot lands on this pixel (skipped when the mouse is away)
   vec2 sh = warp*res.y;
   vec2 g = src + sh;
   float row = floor(g.y/S), sx = mod(row, 2.)*.5*S;
   g.x += sx;
   vec2 id = floor(g/S);
   vec2 rest = (id + .5)*S - vec2(sx, 0.) - sh;             // the dot's resting centre on screen
-  vec2 f = (px - (mStr > .003 ? rest + disp(rest) : rest))/S;   // distance to where that dot has moved
   vec2 c0 = (id + .5)*S/res.y;
   float h = fract(sin(dot(id, vec2(12.9898, 78.233)))*43758.5453);
+  float h2 = fract(sin(dot(id, vec2(39.3468, 11.135)))*24634.6345);
+  vec2 ctr = mStr > .003 ? rest + disp(rest) : rest;
+  ctr = org + (ctr - org)*(1. + k) + (vec2(h, h2) - .5)*S*k*.9;     // fly outward, each dot a little off-line
+  vec2 f = (px - ctr)/S;                                          // distance to where that dot has moved (keeps its size)
+  float fade = (1. - smoothstep(.12 + h*.6, .36 + h*.62, dsp))*(1. + dsp*1.6);   // dots brighten as they fly, then wink out one by one
   vec3 col = vec3(0.);
   for (int c = 0; c < 3; c++) {
     float v = field(c0*1.05 + vec2(float(c)*.035, float(c)*.02));
@@ -45,10 +52,10 @@ void main(){
     col[c] = dt*(.12 + .78*b);
   }
   vec3 tint = h < .33 ? vec3(1.3, .85, .95) : h < .66 ? vec3(.85, 1.25, .9) : vec3(.95, .9, 1.35);
-  col *= mix(vec3(1.), tint, .5);
+  col *= mix(vec3(1.), tint, .5) * fade;
   vec2 u = gl_FragCoord.xy/res - .5;
   col *= smoothstep(1.0, .3, length(u*vec2(1.1, 1.25)));
-  gl_FragColor = vec4(col*${(opt.gain || 1).toFixed(2)} + vec3(${(opt.base || .075).toFixed(3)}), 1.);
+  gl_FragColor = vec4(col*${(opt.gain || 1).toFixed(2)} + vec3(${(opt.base || .075).toFixed(3)})*(1. - dsp), 1.);   // to pure black
 }`;
   const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
     if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
@@ -59,6 +66,8 @@ void main(){
   const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
   const uRes = gl.getUniformLocation(pr, 'res'), uT = gl.getUniformLocation(pr, 't'), uD = gl.getUniformLocation(pr, 'dpr');
   const uM = gl.getUniformLocation(pr, 'm'), uMS = gl.getUniformLocation(pr, 'mStr');
+  const uDsp = gl.getUniformLocation(pr, 'dsp'), uOrg = gl.getUniformLocation(pr, 'org');
+  let dsp = 0, lastD = performance.now();   // 0 = dots, 1 = dispersed to black (content pages)
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   // Lite mode for slow devices: few cores / little memory, or ?lite=1. Also switched on below if frames come in slow.
   const q = new URLSearchParams(location.search).get('lite');
@@ -87,6 +96,8 @@ void main(){
   const draw = () => {
     ms.x += (ms.tx - ms.x)*.18; ms.y += (ms.ty - ms.y)*.18; ms.s += (ms.ts - ms.s)*.08;
     gl.uniform2f(uM, ms.x, ms.y); gl.uniform1f(uMS, ms.s);
+    const e = dsp*dsp*(3 - 2*dsp), o = window.vwOrigin || {x: innerWidth/2, y: innerHeight - 50};
+    gl.uniform1f(uDsp, e); gl.uniform2f(uOrg, o.x*dpr, (innerHeight - o.y)*dpr);
     gl.uniform1f(uT, t); gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
   function size() {
@@ -96,9 +107,23 @@ void main(){
     gl.viewport(0, 0, cv.width, cv.height); gl.uniform2f(uRes, cv.width, cv.height); gl.uniform1f(uD, d); draw();
   }
   setLite(lite); size(); addEventListener('resize', size);
-  if (still) return;
+  if (opt.dsp != null) { dsp = opt.dsp; draw(); return; }   // design preview: a fixed point of the dispersal
+  if (still) {   // reduced motion: no flight, just switch between dots and black
+    addEventListener('hashchange', () => setTimeout(() => { dsp = inView() ? 1 : 0; draw(); }, 0));
+    new MutationObserver(() => { const d = inView() ? 1 : 0; if (d !== dsp) { dsp = d; draw(); } }).observe(document.body, {attributes: true, attributeFilter: ['class']});
+    return;
+  }
   function frame(now) {
     raf = requestAnimationFrame(frame);
+    // opening a section: dots fly out to black (~0.9 s); back to the start screen: they flow back in (~1.1 s)
+    const target = inView() ? 1 : 0;
+    if (dsp !== target) {
+      const step = Math.min(now - lastD, 50)/1000/(target ? .9 : 1.1);
+      dsp = target ? Math.min(1, dsp + step) : Math.max(0, dsp - step);
+      lastD = now; t += Math.min(now - last, 50)/1000; last = now; draw(); return;
+    }
+    lastD = now;
+    if (dsp >= 1) { last = now; return; }                      // black behind content pages: nothing to draw at all
     if (now - scrolled < 150) { last = now; return; }          // let scrolling have the whole frame
     if (document.body.classList.contains('dock-hover')) { last = now; return; }   // hold still while the dock animates over it
     const busy = now - ms.moved < 1500 || Math.abs(ms.s - ms.ts) > .01;   // full speed while the mouse is moving

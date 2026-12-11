@@ -752,6 +752,10 @@ body.in-view .cal .cd:not(.k-holiday,.k-leave,.k-sick,.k-off,.k-rest):hover{back
 body.in-view .cal .cd.k-rest{box-shadow:inset 0 1px 0 rgba(255,255,255,.08);background:repeating-linear-gradient(135deg,rgba(255,255,255,.03) 0 3px,transparent 3px 8px),rgba(0,0,0,.22)}
 html.lite body.in-view .cal{background:rgba(26,26,30,.93)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 @media (max-width:600px){body.in-view .cal{padding:7px;border-radius:20px}}
+/* Content pages sit on pure black (the dots disperse), so the glass needs no live blur there: cheaper, and nothing to bend */
+body.in-view :is(.panel,.tile,.col,.card,.job,.empty,.cal),html.lg-lens:not(.lite) body.in-view :is(.panel,.tile,.col,.card,.job,.empty,.cal){
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+body.in-view #bgDots{opacity:1}
 /* small text that sits straight on the dots gets a soft dark halo so it reads cleanly */
 body.in-view :is(.kicker,.sum,.legend,.head h1,.dgroup h3,.group h2,.sect){text-shadow:0 1px 2px rgba(0,0,0,.9),0 0 14px rgba(0,0,0,.85),0 0 28px rgba(0,0,0,.6)}
 @media (prefers-reduced-motion:reduce){
@@ -977,7 +981,7 @@ body::before{display:none}   /* the halftone dots replace the old orange glow */
 </dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script src="/work/dots-bg.js?v=5"></script>
+<script src="/work/dots-bg.js?v=6"></script>
 <script src="/work/config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -1429,6 +1433,8 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#cc').
   ul.addEventListener('mouseenter', () => { list = [...ul.children].filter(li => getComputedStyle(li).display !== 'none'); document.body.classList.add('dock-hover'); });
   ul.addEventListener('mouseover', e => { const li = e.target.closest('li'); const i = list.indexOf(li); if (i < 0 || i === cur) return; cur = i; paint(i); });
   ul.addEventListener('mouseleave', () => { cur = -1; paint(-9); document.body.classList.remove('dock-hover'); });
+  // the dots disperse from the icon you clicked
+  ul.addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; const r = a.getBoundingClientRect(); window.vwOrigin = {x: r.left + r.width/2, y: r.top + r.height/2}; });
 })();
 function render() { renderStart(); renderHome(); renderCal(); renderWeek(); renderDeadlines(); renderAdmin(); renderClients(); }
 
