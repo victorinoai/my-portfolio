@@ -530,30 +530,29 @@ body.at-start .brand{visibility:hidden}
 nav#tabs.dock{position:fixed;left:50%;right:auto;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;
   margin:0;padding:0;flex:none;order:0;overflow:visible;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;pointer-events:none}
 nav#tabs.dock[hidden]{display:none}
-.dock ul{list-style:none;margin:0;display:flex;align-items:flex-end;gap:0;padding:8px 10px;border-radius:24px;pointer-events:auto;
-  background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.05));border:1px solid var(--gl-brd,rgba(255,255,255,.16));
-  -webkit-backdrop-filter:blur(30px) saturate(190%);backdrop-filter:blur(30px) saturate(190%);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 18px 50px -12px rgba(0,0,0,.75)}
+.dock ul{list-style:none;margin:0;display:flex;align-items:flex-end;gap:0;padding:6px 6px 10px;border-radius:20px;pointer-events:auto;
+  background:rgba(48,48,52,.38);border:1px solid rgba(255,255,255,.17);
+  -webkit-backdrop-filter:blur(40px) saturate(180%);backdrop-filter:blur(40px) saturate(180%);box-shadow:inset 0 0 0 .5px rgba(0,0,0,.4),0 10px 40px -10px rgba(0,0,0,.6)}
 .dock li{--w:58px;width:var(--w);display:flex;justify-content:center;transition:width .5s cubic-bezier(.16,1,.3,1)}
 .dock li.far{--w:66px}.dock li.near{--w:76px}.dock li.hover{--w:90px}
 .dock li[data-owner]{display:none}
 body.owner .dock li[data-owner]{display:flex}
-nav#tabs.dock a{position:relative;display:block;width:100%;padding:0 4px;background:none;box-shadow:none;border-radius:0;text-decoration:none}
-nav#tabs.dock a svg{display:block;width:100%;height:auto;aspect-ratio:1;box-sizing:border-box;padding:24%;border-radius:23%;
-  fill:none;stroke:url(#chromeG);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;
-  background:radial-gradient(120% 90% at 30% 0%,rgba(255,255,255,.22),transparent 55%),linear-gradient(160deg,#2b2e36,#121318 70%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 6px rgba(0,0,0,.6),0 6px 14px -4px rgba(0,0,0,.7);transition:box-shadow .3s}
-nav#tabs.dock a:hover svg,nav#tabs.dock a:focus-visible svg{box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -2px 6px rgba(0,0,0,.6),0 10px 22px -6px rgba(0,0,0,.8),0 0 0 1px color-mix(in srgb,var(--acc) 55%,transparent)}
+nav#tabs.dock a{position:relative;display:block;width:100%;padding:0 3px;background:none;box-shadow:none;border-radius:0;text-decoration:none}
+nav#tabs.dock .ic{display:block;width:100%;height:auto;filter:drop-shadow(0 3px 5px rgba(0,0,0,.35)) drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+nav#tabs.dock a:active .ic{filter:brightness(.7) drop-shadow(0 3px 5px rgba(0,0,0,.35))}
 nav#tabs.dock a:focus-visible{outline:none}
+nav#tabs.dock a:focus-visible .ic{outline:2px solid #0a84ff;outline-offset:2px;border-radius:22%}
 /* open app dot, like the Mac dock */
-nav#tabs.dock a::after{content:"";position:absolute;left:50%;bottom:-7px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--ink);opacity:0;transition:opacity .3s}
-nav#tabs.dock a[aria-current=page]::after{opacity:.9}
-nav#tabs.dock a[aria-current=page] svg{box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -2px 6px rgba(0,0,0,.6),0 6px 14px -4px rgba(0,0,0,.7),0 0 0 1.5px var(--acc)}
-/* name label above the hovered icon */
-.dock .tip{position:absolute;left:50%;top:0;transform:translate(-50%,-70%);opacity:0;pointer-events:none;white-space:nowrap;
-  padding:5px 10px;border-radius:8px;font-size:13px;font-weight:600;color:var(--ink);background:rgba(28,28,32,.88);border:1px solid rgba(255,255,255,.12);
-  transition:transform .5s cubic-bezier(.16,1,.3,1),opacity .4s cubic-bezier(.16,1,.3,1)}
-.dock a:hover .tip,.dock a:focus-visible .tip{opacity:1;transform:translate(-50%,-140%)}
-.dock .badge{position:absolute;top:-4px;right:0;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#e5484d;color:#fff;font:700 12px/20px var(--ff);text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+nav#tabs.dock a::after{content:"";position:absolute;left:50%;bottom:-7px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:rgba(255,255,255,.8);opacity:0;transition:opacity .3s}
+nav#tabs.dock a[aria-current=page]::after{opacity:1}
+/* name label above the hovered icon, macOS style with a little arrow */
+.dock .tip{position:absolute;left:50%;top:0;transform:translate(-50%,-80%);opacity:0;pointer-events:none;white-space:nowrap;
+  padding:4px 11px;border-radius:7px;font:500 13px/1.3 -apple-system,"SF Pro Text","Segoe UI",sans-serif;color:#f2f2f2;
+  background:rgba(38,38,42,.9);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 18px rgba(0,0,0,.45);
+  -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);transition:transform .5s cubic-bezier(.16,1,.3,1),opacity .35s cubic-bezier(.16,1,.3,1)}
+.dock .tip::after{content:"";position:absolute;left:50%;bottom:-5px;width:8px;height:8px;margin-left:-4px;background:rgba(38,38,42,.95);border-right:1px solid rgba(255,255,255,.16);border-bottom:1px solid rgba(255,255,255,.16);transform:rotate(45deg)}
+.dock a:hover .tip,.dock a:focus-visible .tip{opacity:1;transform:translate(-50%,-150%)}
+.dock .badge{position:absolute;top:-5px;right:-1px;min-width:21px;height:21px;padding:0 6px;border-radius:11px;background:#ff3b30;color:#fff;font:600 12.5px/21px -apple-system,"Segoe UI",sans-serif;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.5)}
 .dock .badge:empty{display:none}
 /* icons pop in one after another on the start screen */
 body.at-start .dock li{animation:dkIn .7s cubic-bezier(.16,1,.3,1) both}
@@ -568,6 +567,33 @@ main{padding-bottom:140px}
   .start{min-height:calc(100svh - 220px)}
   .start-logo{width:88vw}
 }
+/* ---------- Landscape PC: Mac-style menu bar + bigger dock ---------- */
+.bar-title,.bar-clock{display:none}
+@media (min-width:901px) and (orientation:landscape){
+  .top{position:sticky;top:0;margin:0;height:38px;padding:0 14px 0 18px;border-radius:0;border:0;border-bottom:1px solid rgba(255,255,255,.09);
+    flex-wrap:nowrap;gap:18px;background:linear-gradient(180deg,rgba(30,30,34,.62),rgba(20,20,24,.5));box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 8px 30px -12px rgba(0,0,0,.7)}
+  body.at-start .brand{visibility:visible}
+  .brand{gap:9px;font-size:17px}
+  .brand-img{height:17px}
+  .brand .accent{font-size:17px}
+  .bar-title{display:block;position:absolute;left:50%;transform:translateX(-50%);font-size:13.5px;font-weight:650;letter-spacing:.01em;color:var(--ink)}
+  .who{margin-left:auto;gap:4px;font-size:13px;color:var(--ink)}
+  .bar-clock{display:inline;margin-right:14px;font-variant-numeric:tabular-nums;color:var(--ink);opacity:.9}
+  #whoName{margin-right:8px;color:var(--gray)}
+  .who button.ghost,.who .theme-btn{height:26px;min-height:0;padding:0 11px;font-size:12.5px;font-weight:600;border-radius:7px;background:transparent;border-color:transparent;box-shadow:none}
+  .who button.ghost:hover,.who .theme-btn:hover{background:rgba(255,255,255,.12)}
+  .who .tdot{width:10px;height:10px}
+  .demo{margin-top:14px}
+  /* dock at Mac proportions */
+  .dock li{--w:64px}.dock li.far{--w:76px}.dock li.near{--w:92px}.dock li.hover{--w:112px}
+  .dock ul{padding:6px 7px 11px;border-radius:22px}
+  nav#tabs.dock{bottom:16px}
+  /* start screen fills the space between bar and dock */
+  .start{min-height:calc(100svh - 38px - 140px - 60px);padding-top:0}
+  .start-logo{width:min(56vw,92svh*1.2,1000px)}
+  .start-date{margin-top:34px}
+  main{padding-bottom:150px}
+}
 @media (prefers-reduced-motion:reduce){
   .dock li{transition:none}.start-logo img,.start-date,.start-hello,body.at-start .dock li{animation:none}
 }
@@ -578,21 +604,17 @@ main{padding-bottom:140px}
 <body>
 <header class="top">
   <a class="brand" href="#start" aria-label="VICTO Work, start screen"><img class="brand-img" src="victo-chrome-sm.webp" alt="" width="453" height="255"><span class="accent">Work</span></a>
-  <div class="who" id="who" hidden><span id="whoName"></span><button id="themeBtn" class="ghost theme-btn" type="button"><span class="tdot" aria-hidden="true"></span>Theme</button><button id="signOut" class="ghost" type="button">Sign out</button></div>
+  <span class="bar-title" id="barTitle" aria-hidden="true"></span>
+  <div class="who" id="who" hidden><span class="bar-clock" id="barClock"></span><span id="whoName"></span><button id="themeBtn" class="ghost theme-btn" type="button"><span class="tdot" aria-hidden="true"></span>Theme</button><button id="signOut" class="ghost" type="button">Sign out</button></div>
 </header>
 <!-- Dock: Mac-style, the hovered icon and its neighbours swell (same mechanics as the Osmo Apple Dock) -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-  <linearGradient id="chromeG" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#f4f6f8"/><stop offset=".3" stop-color="#b7c7d8"/><stop offset=".45" stop-color="#3b4a66"/>
-    <stop offset=".58" stop-color="#8a6a4c"/><stop offset=".75" stop-color="#e6e2da"/><stop offset="1" stop-color="#ffffff"/>
-  </linearGradient></defs></svg>
 <nav id="tabs" class="dock" aria-label="Sections" hidden>
   <ul>
-    <li><a href="#home" data-tab="home"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="8" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="5" rx="1.6"/><rect x="13.5" y="11.5" width="7" height="9" rx="1.6"/><rect x="3.5" y="14.5" width="7" height="6" rx="1.6"/></svg><span class="tip">Dashboard</span></a></li>
-    <li><a href="#calendar" data-tab="calendar"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01"/></svg><span class="tip">Calendar</span></a></li>
-    <li><a href="#tasks" data-tab="tasks"><svg viewBox="0 0 24 24"><path d="M4 6.5l1.8 1.8L9 5M4 12.5l1.8 1.8L9 11M4 18.5l1.8 1.8L9 17M12.5 7h7.5M12.5 13h7.5M12.5 19h7.5"/></svg><span class="tip">Tasks</span></a></li>
-    <li><a href="#clients" data-tab="clients"><svg viewBox="0 0 24 24"><path d="M3.5 8.5h17v11a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5z"/><path d="M9 8.5V6a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 6v2.5M3.5 13.5h17"/></svg><span class="tip">Clients</span></a></li>
-    <li data-owner><a href="#admin" data-tab="admin"><svg viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.5c0 4.5-3.2 8-7.5 9.5-4.3-1.5-7.5-5-7.5-9.5V6z"/><path d="M9 12l2 2 4-4"/></svg><span class="tip">Admin</span><span id="pendingCount" class="badge"></span></a></li>
+    <li><a href="#home" data-tab="home"><svg class="ic" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="gDash" x1="0" y1="0" x2="0" y2="1"><stop offset="0.00" stop-color="#f2f2f5"/><stop offset="1.00" stop-color="#b4b7c2"/></linearGradient></defs><rect x="2" y="2" width="96" height="96" rx="22.5" fill="url(#gDash)"/><rect x="2.5" y="2.5" width="95" height="95" rx="22" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1"/><rect x="19" y="19" width="18" height="18" rx="5" fill="#ff5f57"/><rect x="41" y="19" width="18" height="18" rx="5" fill="#ffbd2e"/><rect x="63" y="19" width="18" height="18" rx="5" fill="#28c840"/><rect x="19" y="41" width="18" height="18" rx="5" fill="#0a84ff"/><rect x="41" y="41" width="18" height="18" rx="5" fill="#bf5af2"/><rect x="63" y="41" width="18" height="18" rx="5" fill="#ff9f0a"/><rect x="19" y="63" width="18" height="18" rx="5" fill="#30d158"/><rect x="41" y="63" width="18" height="18" rx="5" fill="#64d2ff"/><rect x="63" y="63" width="18" height="18" rx="5" fill="#ff375f"/></svg><span class="tip">Dashboard</span></a></li>
+    <li><a href="#calendar" data-tab="calendar"><svg class="ic" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="gCal" x1="0" y1="0" x2="0" y2="1"><stop offset="0.00" stop-color="#ffffff"/><stop offset="1.00" stop-color="#e6e6ea"/></linearGradient></defs><rect x="2" y="2" width="96" height="96" rx="22.5" fill="url(#gCal)"/><rect x="2.5" y="2.5" width="95" height="95" rx="22" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1"/><text class="cal-m" x="50" y="31" text-anchor="middle" font-size="15" font-weight="700" fill="#ff3b30" font-family="-apple-system,Segoe UI,sans-serif" letter-spacing="1">DEC</text><text class="cal-d" x="50" y="80" text-anchor="middle" font-size="50" font-weight="300" fill="#1c1c1e" font-family="-apple-system,Segoe UI,sans-serif">12</text></svg><span class="tip">Calendar</span></a></li>
+    <li><a href="#tasks" data-tab="tasks"><svg class="ic" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="gRem" x1="0" y1="0" x2="0" y2="1"><stop offset="0.00" stop-color="#ffffff"/><stop offset="1.00" stop-color="#e9e9ed"/></linearGradient></defs><rect x="2" y="2" width="96" height="96" rx="22.5" fill="url(#gRem)"/><rect x="2.5" y="2.5" width="95" height="95" rx="22" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1"/><circle cx="27" cy="29" r="7.5" fill="#0a84ff"/><circle cx="27" cy="29" r="3.6" fill="#fff"/><rect x="41" y="26.5" width="38" height="5" rx="2.5" fill="#d1d1d6"/><circle cx="27" cy="50" r="7.5" fill="#ff3b30"/><circle cx="27" cy="50" r="3.6" fill="#fff"/><rect x="41" y="47.5" width="38" height="5" rx="2.5" fill="#d1d1d6"/><circle cx="27" cy="71" r="7.5" fill="#ff9f0a"/><circle cx="27" cy="71" r="3.6" fill="#fff"/><rect x="41" y="68.5" width="38" height="5" rx="2.5" fill="#d1d1d6"/></svg><span class="tip">Tasks</span></a></li>
+    <li><a href="#clients" data-tab="clients"><svg class="ic" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="gCon" x1="0" y1="0" x2="0" y2="1"><stop offset="0.00" stop-color="#c99a6a"/><stop offset="1.00" stop-color="#8a5a36"/></linearGradient></defs><rect x="2" y="2" width="96" height="96" rx="22.5" fill="url(#gCon)"/><rect x="2.5" y="2.5" width="95" height="95" rx="22" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1"/><rect x="14" y="14" width="10" height="72" rx="3" fill="rgba(0,0,0,.22)"/><rect x="24" y="14" width="56" height="72" rx="5" fill="#f4e6d3"/><circle cx="52" cy="42" r="11" fill="#b68457"/><path d="M33 74c2-11 10-17 19-17s17 6 19 17z" fill="#b68457"/><rect x="80" y="20" width="7" height="13" rx="2.5" fill="#ff3b30"/><rect x="80" y="36" width="7" height="13" rx="2.5" fill="#ffcc00"/><rect x="80" y="52" width="7" height="13" rx="2.5" fill="#34c759"/><rect x="80" y="68" width="7" height="13" rx="2.5" fill="#0a84ff"/></svg><span class="tip">Clients</span></a></li>
+    <li data-owner><a href="#admin" data-tab="admin"><svg class="ic" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="gSet" x1="0" y1="0" x2="0" y2="1"><stop offset="0.00" stop-color="#9a9aa0"/><stop offset="1.00" stop-color="#4a4a4f"/></linearGradient></defs><defs><linearGradient id="gGear" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8e8ed"/><stop offset="1" stop-color="#8e8e93"/></linearGradient></defs><rect x="2" y="2" width="96" height="96" rx="22.5" fill="url(#gSet)"/><rect x="2.5" y="2.5" width="95" height="95" rx="22" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1"/><path d="M75.8 46.7 L82.9 47.7 L82.9 52.3 L75.8 53.3 L74.5 58.8 L74.0 60.1 L79.7 64.5 L77.4 68.4 L70.7 65.7 L66.8 69.9 L65.7 70.7 L68.4 77.4 L64.5 79.7 L60.1 74.0 L54.6 75.6 L53.3 75.8 L52.3 82.9 L47.7 82.9 L46.7 75.8 L41.2 74.5 L39.9 74.0 L35.5 79.7 L31.6 77.4 L34.3 70.7 L30.1 66.8 L29.3 65.7 L22.6 68.4 L20.3 64.5 L26.0 60.1 L24.4 54.6 L24.2 53.3 L17.1 52.3 L17.1 47.7 L24.2 46.7 L25.5 41.2 L26.0 39.9 L20.3 35.5 L22.6 31.6 L29.3 34.3 L33.2 30.1 L34.3 29.3 L31.6 22.6 L35.5 20.3 L39.9 26.0 L45.4 24.4 L46.7 24.2 L47.7 17.1 L52.3 17.1 L53.3 24.2 L58.8 25.5 L60.1 26.0 L64.5 20.3 L68.4 22.6 L65.7 29.3 L69.9 33.2 L70.7 34.3 L77.4 31.6 L79.7 35.5 L74.0 39.9 L75.6 45.4Z" fill="url(#gGear)" stroke="rgba(0,0,0,.25)" stroke-width=".8"/><circle cx="50" cy="50" r="15" fill="#48484a"/><circle cx="50" cy="50" r="9" fill="url(#gGear)"/><circle cx="50" cy="50" r="4" fill="#3a3a3c"/></svg><span class="tip">Admin</span><span id="pendingCount" class="badge"></span></a></li>
   </ul>
 </nav>
 <dialog id="themeDlg" aria-labelledby="themeDlgT">
@@ -1133,9 +1155,23 @@ function route() {
   show('view' + v[0].toUpperCase() + v.slice(1));
   for (const a of document.querySelectorAll('#tabs a')) a.setAttribute('aria-current', a.dataset.tab === v ? 'page' : 'false');
   document.body.classList.toggle('at-start', v === 'start');
+  $('#barTitle').textContent = {start: '', home: 'Dashboard', calendar: 'Calendar', tasks: 'Tasks', admin: 'Admin', clients: 'Clients'}[v];
   render();
 }
 window.addEventListener('hashchange', route);
+// Menu bar clock, Mac style: "Sat 12 Dec  4:20 PM"
+function tickClock() {
+  const d = new Date();
+  $('#barClock').textContent = d.toLocaleDateString(undefined, {weekday:'short', day:'numeric', month:'short'}) + '\u2003' + d.toLocaleTimeString(undefined, {hour:'numeric', minute:'2-digit'});
+}
+tickClock(); setInterval(tickClock, 15000);
+// Calendar dock icon shows today's month and date, like the Mac
+(function calIcon() {
+  const d = new Date();
+  for (const t of document.querySelectorAll('.cal-m')) t.textContent = d.toLocaleDateString('en-US', {month:'short'}).toUpperCase();
+  for (const t of document.querySelectorAll('.cal-d')) t.textContent = d.getDate();
+  setTimeout(calIcon, 60000);
+})();
 // Dock: the hovered icon grows most, its neighbours a bit less (Osmo Apple Dock mechanics)
 (() => {
   const items = () => [...document.querySelectorAll('#tabs li')].filter(li => li.offsetParent !== null);
