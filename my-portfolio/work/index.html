@@ -395,6 +395,11 @@ div.jc{cursor:default}div.jc:hover{transform:none;border-color:transparent}
 }
 </style>
 <style id="glass">
+/* Inter: open-source (SIL OFL, fonts/Inter-OFL.txt), the closest free match to Apple's San Francisco.
+   Apple devices still use the real San Francisco (it comes first in the stacks); Windows and Android get Inter. Self-hosted, Latin only. */
+@font-face{font-family:"InterVW";src:url("/work/fonts/inter-latin.woff2") format("woff2");font-weight:400 800;font-style:normal;font-display:swap;
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+html{font-optical-sizing:auto}
 /* LIQUID GLASS (2026-12-12): translucent frosted surfaces over a soft colour field tinted by the
    chosen theme colour. System font (SF on Apple devices, Segoe on Windows). Wordmark stays VICTO.
    This block only restyles; layouts and features come from the styles above. */
@@ -402,8 +407,8 @@ div.jc{cursor:default}div.jc:hover{transform:none;border-color:transparent}
   --bg:#050507;
   --panel:rgba(255,255,255,.055);--panel2:rgba(255,255,255,.075);
   --line:rgba(255,255,255,.11);--ink:#F7F7F8;--gray:rgba(235,235,245,.62);
-  --ff:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
-  --ff-d:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;
+  --ff:-apple-system,BlinkMacSystemFont,"SF Pro Text","InterVW","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+  --ff-d:-apple-system,BlinkMacSystemFont,"SF Pro Display","InterVW","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;
   --gl:linear-gradient(145deg,rgba(255,255,255,.115),rgba(255,255,255,.035) 55%,rgba(255,255,255,.06));
   --gl-brd:rgba(255,255,255,.14);
   --gl-hi:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(255,255,255,.04),inset 0 0 22px rgba(255,255,255,.025);
@@ -547,12 +552,12 @@ nav#tabs.dock a::after{content:"";position:absolute;left:50%;bottom:-7px;width:4
 nav#tabs.dock a[aria-current=page]::after{opacity:1}
 /* name label above the hovered icon, macOS style with a little arrow */
 .dock .tip{position:absolute;left:50%;top:0;transform:translate(-50%,-80%);opacity:0;pointer-events:none;white-space:nowrap;
-  padding:4px 11px;border-radius:7px;font:500 13px/1.3 -apple-system,"SF Pro Text","Segoe UI",sans-serif;color:#f2f2f2;
+  padding:4px 11px;border-radius:7px;font:500 13px/1.3 -apple-system,"SF Pro Text","InterVW","Segoe UI",sans-serif;color:#f2f2f2;
   background:rgba(38,38,42,.9);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 18px rgba(0,0,0,.45);
   -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);transition:transform .5s cubic-bezier(.16,1,.3,1),opacity .35s cubic-bezier(.16,1,.3,1)}
 .dock .tip::after{content:"";position:absolute;left:50%;bottom:-5px;width:8px;height:8px;margin-left:-4px;background:rgba(38,38,42,.95);border-right:1px solid rgba(255,255,255,.16);border-bottom:1px solid rgba(255,255,255,.16);transform:rotate(45deg)}
 .dock a:hover .tip,.dock a:focus-visible .tip{opacity:1;transform:translate(-50%,-150%)}
-.dock .badge{position:absolute;top:-5px;right:-1px;min-width:21px;height:21px;padding:0 6px;border-radius:11px;background:#ff3b30;color:#fff;font:600 12.5px/21px -apple-system,"Segoe UI",sans-serif;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.dock .badge{position:absolute;top:-5px;right:-1px;min-width:21px;height:21px;padding:0 6px;border-radius:11px;background:#ff3b30;color:#fff;font:600 12.5px/21px -apple-system,"InterVW","Segoe UI",sans-serif;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.5)}
 .dock .badge:empty{display:none}
 .dock #pendingCount{color:#fff}   /* an older rule paints it in the theme colour, invisible on the red badge */
 /* icons pop in one after another on the start screen */
@@ -605,7 +610,7 @@ main{padding-bottom:140px}
   .brand{gap:7px;font-size:15px}
   .brand-img{height:19px}
   .brand .accent{font-size:15px}
-  .bar-title{display:block;position:absolute;left:50%;transform:translateX(-50%);font:650 16px/1 -apple-system,"SF Pro Text","Segoe UI",sans-serif;color:var(--ink);letter-spacing:-.01em;white-space:nowrap}
+  .bar-title{display:block;position:absolute;left:50%;transform:translateX(-50%);font:650 16px/1 -apple-system,"SF Pro Text","InterVW","Segoe UI",sans-serif;color:var(--ink);letter-spacing:-.01em;white-space:nowrap}
   body.at-start .top{background:transparent;border-bottom-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
   .who{margin-left:auto;gap:8px}
   .who #whoName{display:none}
@@ -632,7 +637,7 @@ main{padding-bottom:140px}
   .start-hello{font-size:16px;padding:0 24px}
   body.at-start .dock ul{padding:12px 8px 10px}
   body.at-start .dock .tip{display:block;position:static;transform:none;opacity:1;margin-top:6px;padding:0;border:0;background:none;box-shadow:none;
-    -webkit-backdrop-filter:none;backdrop-filter:none;text-align:center;font:500 11px/1.2 -apple-system,"SF Pro Text","Segoe UI",sans-serif;color:rgba(255,255,255,.92);text-shadow:0 1px 3px rgba(0,0,0,.6)}
+    -webkit-backdrop-filter:none;backdrop-filter:none;text-align:center;font:500 11px/1.2 -apple-system,"SF Pro Text","InterVW","Segoe UI",sans-serif;color:rgba(255,255,255,.92);text-shadow:0 1px 3px rgba(0,0,0,.6)}
   body.at-start .dock .tip::after{display:none}
   body.at-start nav#tabs.dock a::after{display:none}
   main{padding-bottom:calc(130px + env(safe-area-inset-bottom))}
@@ -692,7 +697,7 @@ body.in-view:not(.out) .winctl{display:flex}
   background:rgba(30,30,34,.5);border:.5px solid rgba(255,255,255,.12);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 .wc{position:relative;display:block;width:13px;height:13px;min-height:0;padding:0;border-radius:50%;border:.5px solid rgba(0,0,0,.25);box-shadow:none;cursor:pointer;transition:filter .15s}
 .wc-close{background:#ff5f57}.wc-min{background:#febc2e}button.wc-full,button.wc-full:hover{background:#28c840;border:.5px solid rgba(0,0,0,.25);box-shadow:none}
-.wc::after{position:absolute;inset:0;display:grid;place-items:center;font:700 10px/1 -apple-system,"Segoe UI",sans-serif;color:rgba(0,0,0,.6);opacity:0;transition:opacity .15s}
+.wc::after{position:absolute;inset:0;display:grid;place-items:center;font:700 10px/1 -apple-system,"InterVW","Segoe UI",sans-serif;color:rgba(0,0,0,.6);opacity:0;transition:opacity .15s}
 .wc-close::after{content:"\00d7";font-size:12px}.wc-min::after{content:"\2212"}.wc-full::after{content:"\2922";font-size:9px}
 .winctl:hover .wc::after,.wc:focus-visible::after{opacity:1}
 .wc:active{filter:brightness(.8)}
@@ -702,7 +707,7 @@ button.wc-full:active{transform:none}
 @media (max-width:900px) and (orientation:portrait),(max-width:600px){
   body.in-view:not(.out) .winctl{display:none}
   /* iPhone-style back button replaces the logo while a section is open */
-  body.in-view:not(.out) .nav-back{display:inline-flex;align-items:center;gap:2px;color:#0a84ff;text-decoration:none;font:500 17px/1 -apple-system,"SF Pro Text","Segoe UI",sans-serif;padding:8px 6px 8px 0;margin-left:-6px}
+  body.in-view:not(.out) .nav-back{display:inline-flex;align-items:center;gap:2px;color:#0a84ff;text-decoration:none;font:500 17px/1 -apple-system,"SF Pro Text","InterVW","Segoe UI",sans-serif;padding:8px 6px 8px 0;margin-left:-6px}
   .nav-back::before{content:"";width:12px;height:20px;background:currentColor;
     -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 20'%3E%3Cpath d='M10 2 2 10l8 8' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;
             mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 20'%3E%3Cpath d='M10 2 2 10l8 8' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
@@ -757,6 +762,7 @@ html.lite body.at-start .top{background:transparent!important}
 body::before{display:none}   /* the halftone dots replace the old orange glow */
 @media (prefers-reduced-transparency:reduce){.dock ul{background:#1c1c20;-webkit-backdrop-filter:none;backdrop-filter:none}}
 </style>
+<link rel="preload" href="/work/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/work/lg-glass.css?v=4">
 
 </head>
@@ -782,7 +788,7 @@ body::before{display:none}   /* the halftone dots replace the old orange glow */
 <nav id="tabs" class="dock" aria-label="Sections" hidden>
   <ul>
     <li><a href="#home" data-tab="home"><svg class="ic" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="gDash" x1="0" y1="0" x2="0" y2="1"><stop offset="0.00" stop-color="#f2f2f5"/><stop offset="1.00" stop-color="#b4b7c2"/></linearGradient></defs><rect x="2" y="2" width="96" height="96" rx="22.5" fill="url(#gDash)"/><rect x="2.5" y="2.5" width="95" height="95" rx="22" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1"/><rect x="19" y="19" width="18" height="18" rx="5" fill="#ff5f57"/><rect x="41" y="19" width="18" height="18" rx="5" fill="#ffbd2e"/><rect x="63" y="19" width="18" height="18" rx="5" fill="#28c840"/><rect x="19" y="41" width="18" height="18" rx="5" fill="#0a84ff"/><rect x="41" y="41" width="18" height="18" rx="5" fill="#bf5af2"/><rect x="63" y="41" width="18" height="18" rx="5" fill="#ff9f0a"/><rect x="19" y="63" width="18" height="18" rx="5" fill="#30d158"/><rect x="41" y="63" width="18" height="18" rx="5" fill="#64d2ff"/><rect x="63" y="63" width="18" height="18" rx="5" fill="#ff375f"/></svg><span class="tip">Dashboard</span></a></li>
-    <li><a href="#calendar" data-tab="calendar"><svg class="ic" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="gCal" x1="0" y1="0" x2="0" y2="1"><stop offset="0.00" stop-color="#ffffff"/><stop offset="1.00" stop-color="#e6e6ea"/></linearGradient></defs><rect x="2" y="2" width="96" height="96" rx="22.5" fill="url(#gCal)"/><rect x="2.5" y="2.5" width="95" height="95" rx="22" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1"/><text class="cal-m" x="50" y="31" text-anchor="middle" font-size="15" font-weight="700" fill="#ff3b30" font-family="-apple-system,Segoe UI,sans-serif" letter-spacing="1">DEC</text><text class="cal-d" x="50" y="80" text-anchor="middle" font-size="50" font-weight="300" fill="#1c1c1e" font-family="-apple-system,Segoe UI,sans-serif">12</text></svg><span class="tip">Calendar</span></a></li>
+    <li><a href="#calendar" data-tab="calendar"><svg class="ic" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="gCal" x1="0" y1="0" x2="0" y2="1"><stop offset="0.00" stop-color="#ffffff"/><stop offset="1.00" stop-color="#e6e6ea"/></linearGradient></defs><rect x="2" y="2" width="96" height="96" rx="22.5" fill="url(#gCal)"/><rect x="2.5" y="2.5" width="95" height="95" rx="22" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1"/><text class="cal-m" x="50" y="31" text-anchor="middle" font-size="15" font-weight="700" fill="#ff3b30" font-family="-apple-system,InterVW,Segoe UI,sans-serif" letter-spacing="1">DEC</text><text class="cal-d" x="50" y="80" text-anchor="middle" font-size="50" font-weight="300" fill="#1c1c1e" font-family="-apple-system,InterVW,Segoe UI,sans-serif">12</text></svg><span class="tip">Calendar</span></a></li>
     <li><a href="#tasks" data-tab="tasks"><svg class="ic" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="gRem" x1="0" y1="0" x2="0" y2="1"><stop offset="0.00" stop-color="#ffffff"/><stop offset="1.00" stop-color="#e9e9ed"/></linearGradient></defs><rect x="2" y="2" width="96" height="96" rx="22.5" fill="url(#gRem)"/><rect x="2.5" y="2.5" width="95" height="95" rx="22" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1"/><circle cx="27" cy="29" r="7.5" fill="#0a84ff"/><circle cx="27" cy="29" r="3.6" fill="#fff"/><rect x="41" y="26.5" width="38" height="5" rx="2.5" fill="#d1d1d6"/><circle cx="27" cy="50" r="7.5" fill="#ff3b30"/><circle cx="27" cy="50" r="3.6" fill="#fff"/><rect x="41" y="47.5" width="38" height="5" rx="2.5" fill="#d1d1d6"/><circle cx="27" cy="71" r="7.5" fill="#ff9f0a"/><circle cx="27" cy="71" r="3.6" fill="#fff"/><rect x="41" y="68.5" width="38" height="5" rx="2.5" fill="#d1d1d6"/></svg><span class="tip">Tasks</span></a></li>
     <li><a href="#clients" data-tab="clients"><svg class="ic" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="gCon" x1="0" y1="0" x2="0" y2="1"><stop offset="0.00" stop-color="#c99a6a"/><stop offset="1.00" stop-color="#8a5a36"/></linearGradient></defs><rect x="2" y="2" width="96" height="96" rx="22.5" fill="url(#gCon)"/><rect x="2.5" y="2.5" width="95" height="95" rx="22" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1"/><rect x="14" y="14" width="10" height="72" rx="3" fill="rgba(0,0,0,.22)"/><rect x="24" y="14" width="56" height="72" rx="5" fill="#f4e6d3"/><circle cx="52" cy="42" r="11" fill="#b68457"/><path d="M33 74c2-11 10-17 19-17s17 6 19 17z" fill="#b68457"/><rect x="80" y="20" width="7" height="13" rx="2.5" fill="#ff3b30"/><rect x="80" y="36" width="7" height="13" rx="2.5" fill="#ffcc00"/><rect x="80" y="52" width="7" height="13" rx="2.5" fill="#34c759"/><rect x="80" y="68" width="7" height="13" rx="2.5" fill="#0a84ff"/></svg><span class="tip">Clients</span></a></li>
     <li data-owner><a href="#admin" data-tab="admin"><svg class="ic" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="gSet" x1="0" y1="0" x2="0" y2="1"><stop offset="0.00" stop-color="#9a9aa0"/><stop offset="1.00" stop-color="#4a4a4f"/></linearGradient></defs><defs><linearGradient id="gGear" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8e8ed"/><stop offset="1" stop-color="#8e8e93"/></linearGradient></defs><rect x="2" y="2" width="96" height="96" rx="22.5" fill="url(#gSet)"/><rect x="2.5" y="2.5" width="95" height="95" rx="22" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1"/><path d="M75.8 46.7 L82.9 47.7 L82.9 52.3 L75.8 53.3 L74.5 58.8 L74.0 60.1 L79.7 64.5 L77.4 68.4 L70.7 65.7 L66.8 69.9 L65.7 70.7 L68.4 77.4 L64.5 79.7 L60.1 74.0 L54.6 75.6 L53.3 75.8 L52.3 82.9 L47.7 82.9 L46.7 75.8 L41.2 74.5 L39.9 74.0 L35.5 79.7 L31.6 77.4 L34.3 70.7 L30.1 66.8 L29.3 65.7 L22.6 68.4 L20.3 64.5 L26.0 60.1 L24.4 54.6 L24.2 53.3 L17.1 52.3 L17.1 47.7 L24.2 46.7 L25.5 41.2 L26.0 39.9 L20.3 35.5 L22.6 31.6 L29.3 34.3 L33.2 30.1 L34.3 29.3 L31.6 22.6 L35.5 20.3 L39.9 26.0 L45.4 24.4 L46.7 24.2 L47.7 17.1 L52.3 17.1 L53.3 24.2 L58.8 25.5 L60.1 26.0 L64.5 20.3 L68.4 22.6 L65.7 29.3 L69.9 33.2 L70.7 34.3 L77.4 31.6 L79.7 35.5 L74.0 39.9 L75.6 45.4Z" fill="url(#gGear)" stroke="rgba(0,0,0,.25)" stroke-width=".8"/><circle cx="50" cy="50" r="15" fill="#48484a"/><circle cx="50" cy="50" r="9" fill="url(#gGear)"/><circle cx="50" cy="50" r="4" fill="#3a3a3c"/></svg><span class="tip">Admin</span><span id="pendingCount" class="badge"></span></a></li>
