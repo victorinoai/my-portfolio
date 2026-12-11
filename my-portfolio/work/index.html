@@ -580,7 +580,7 @@ main{padding-bottom:140px}
   .bar-title{display:block;position:absolute;left:50%;transform:translateX(-50%);font-size:13.5px;font-weight:650;letter-spacing:.01em;color:var(--ink)}
   .who{margin-left:auto;gap:4px;font-size:13px;color:var(--ink)}
   .bar-clock{display:inline;margin-right:14px;font-variant-numeric:tabular-nums;color:var(--ink);opacity:.9}
-  #whoName{margin-right:8px;color:var(--gray)}
+  .who #whoName{margin-right:8px;color:var(--gray)}
   .who button.ghost,.who .theme-btn{height:26px;min-height:0;padding:0 11px;font-size:12.5px;font-weight:600;border-radius:7px;background:transparent;border-color:transparent;box-shadow:none}
   .who button.ghost:hover,.who .theme-btn:hover{background:rgba(255,255,255,.12)}
   .who .tdot{width:10px;height:10px}
@@ -608,7 +608,7 @@ main{padding-bottom:140px}
   .bar-title{display:block;position:absolute;left:50%;transform:translateX(-50%);font:650 16px/1 -apple-system,"SF Pro Text","Segoe UI",sans-serif;color:var(--ink);letter-spacing:-.01em;white-space:nowrap}
   body.at-start .top{background:transparent;border-bottom-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
   .who{margin-left:auto;gap:8px}
-  #whoName{display:none}
+  .who #whoName{display:none}
   .who .theme-btn,.who #signOut{width:36px;height:36px;min-height:0;padding:0;justify-content:center;border-radius:50%;font-size:0;gap:0;
     background:rgba(255,255,255,.1);border:.5px solid rgba(255,255,255,.16);box-shadow:none}
   .who .tdot{width:16px;height:16px}
@@ -641,6 +641,50 @@ main{padding-bottom:140px}
   body:not(.at-start) #bgDots{opacity:.5}
   input,select,textarea{background:rgba(30,30,34,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 }
+/* ---------- Control Center (Mac / iPhone) ---------- */
+.cc-open{display:inline-grid;place-items:center;width:34px;height:30px;min-height:0;padding:0;border-radius:8px;color:var(--ink);
+  background:transparent;border:0;box-shadow:none}
+.cc-open svg{width:19px;height:19px}
+.cc-open:hover,.cc-open[aria-expanded=true]{background:rgba(255,255,255,.14)}
+button.cc-open:hover{background:rgba(255,255,255,.14)}
+.cc-open:active{transform:none}
+.cc-scrim{position:fixed;inset:0;z-index:60;background:transparent}
+.cc{position:fixed;z-index:61;top:48px;right:10px;width:340px;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px;border-radius:22px;
+  background:rgba(38,38,42,.62);border:.5px solid rgba(255,255,255,.18);-webkit-backdrop-filter:blur(40px) saturate(180%);backdrop-filter:blur(40px) saturate(180%);
+  box-shadow:0 24px 60px -12px rgba(0,0,0,.75),inset 0 .5px 0 rgba(255,255,255,.2);transform-origin:top right;animation:ccIn .32s cubic-bezier(.16,1,.3,1)}
+.cc[hidden],.cc-scrim[hidden]{display:none}
+@keyframes ccIn{from{opacity:0;transform:translateY(-8px) scale(.96)}}
+.cc .wide{grid-column:1/-1}
+.cc .cc-tile,.cc button.cc-tile{display:flex;align-items:center;gap:11px;min-height:58px;padding:10px 12px;border-radius:16px;text-align:left;color:var(--ink);
+  background:rgba(255,255,255,.09);border:.5px solid rgba(255,255,255,.1);box-shadow:none;font:inherit;-webkit-backdrop-filter:none;backdrop-filter:none}
+.cc button.cc-tile{cursor:pointer;transition:background .2s,transform .12s}
+.cc button.cc-tile:hover{background:rgba(255,255,255,.16)}
+.cc button.cc-tile:active{transform:scale(.97)}
+.cc button.cc-tile:focus-visible{outline:2px solid #0a84ff;outline-offset:2px}
+.cc-tx{display:flex;flex-direction:column;min-width:0;line-height:1.2}
+.cc-tx b{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cc-tx small,.cc-time small{font-size:12px;color:rgba(255,255,255,.6);margin-top:2px}
+.cc-ic{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.16);color:#fff}
+.cc-ic svg{width:18px;height:18px}
+.cc button[aria-pressed=true] .cc-ic{background:#0a84ff}
+#ccLite[aria-pressed=true] .cc-ic{background:#ffcc00;color:#1c1c1e}
+.cc-out .cc-ic{background:rgba(255,69,58,.22);color:#ff6961}
+.cc-out b{color:#ff6961}
+.cc-av{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;font-weight:700;font-size:18px;color:#fff;
+  background:linear-gradient(145deg,color-mix(in srgb,var(--acc) 85%,#fff),var(--acc-d,var(--acc)))}
+.cc-time{flex-direction:column;align-items:flex-start!important;justify-content:center;gap:0!important}
+.cc-time b{font-size:30px;font-weight:300;letter-spacing:-.01em;line-height:1.05;font-variant-numeric:tabular-nums}
+@media (max-width:900px) and (orientation:portrait),(max-width:600px){
+  .who .cc-open{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.1);border:.5px solid rgba(255,255,255,.16)}
+  .cc-scrim{background:rgba(0,0,0,.35);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+  .cc{top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;width:auto;border-radius:28px;padding:14px;gap:12px;animation:ccDown .38s cubic-bezier(.16,1,.3,1)}
+  .cc::after{content:"";grid-column:1/-1;justify-self:center;width:38px;height:5px;border-radius:3px;background:rgba(255,255,255,.35);margin-top:2px}
+  .cc .cc-tile,.cc button.cc-tile{min-height:64px;border-radius:20px}
+}
+@keyframes ccDown{from{opacity:0;transform:translateY(-30px)}}
+html.lite .cc,html.lite .cc-scrim{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.lite .cc{background:rgba(32,32,36,.97)}
+@media (prefers-reduced-motion:reduce){.cc{animation:none}}
 /* ---------- Window controls (close / minimize / full screen) for an open section ---------- */
 .winctl,.nav-back{display:none}
 body.in-view:not(.out) .winctl{display:flex}
@@ -687,8 +731,18 @@ body::before{display:none}   /* the halftone dots replace the old orange glow */
   <a class="brand" href="#start" aria-label="VICTO Work, start screen"><img class="brand-img" src="victo-chrome-sm.webp" alt="" width="453" height="255"><span class="accent">Work</span></a>
   <a class="nav-back" href="#start" aria-label="Close, back to the start screen">Home</a>
   <span class="bar-title" id="barTitle" aria-hidden="true"></span>
-  <div class="who" id="who" hidden><span class="bar-clock" id="barClock"></span><span id="whoName"></span><button id="themeBtn" class="ghost theme-btn" type="button"><span class="tdot" aria-hidden="true"></span>Theme</button><button id="signOut" class="ghost" type="button">Sign out</button></div>
+  <div class="who" id="who" hidden><button id="ccBtn" class="cc-open" type="button" aria-label="Control Center" aria-expanded="false" aria-controls="cc"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.2" y="3.6" width="15.6" height="5.6" rx="2.8" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="6.4" cy="6.4" r="1.7" fill="currentColor"/><rect x="2.2" y="10.8" width="15.6" height="5.6" rx="2.8" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="13.6" cy="13.6" r="1.7" fill="currentColor"/></svg></button><span class="bar-clock" id="barClock"></span></div>
 </header>
+<!-- Control Center: Mac / iPhone style panel from the top right (click the icon, or swipe down from the top-right corner on a phone) -->
+<div class="cc-scrim" id="ccScrim" hidden></div>
+<div class="cc" id="cc" role="dialog" aria-label="Control Center" hidden>
+  <div class="cc-tile cc-me wide"><span class="cc-av" id="ccAv" aria-hidden="true"></span><span class="cc-tx"><b id="whoName"></b><small id="ccRole"></small></span></div>
+  <div class="cc-tile cc-time wide"><b id="ccTime"></b><small id="ccDate"></small></div>
+  <button id="themeBtn" class="cc-tile theme-btn" type="button"><span class="cc-ic cc-ic-theme"><span class="tdot" aria-hidden="true"></span></span><span class="cc-tx"><b>Theme</b><small>Accent colour</small></span></button>
+  <button id="ccFull" class="cc-tile" type="button" aria-pressed="false"><span class="cc-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="cc-tx"><b>Full screen</b><small id="ccFullTx">Off</small></span></button>
+  <button id="ccLite" class="cc-tile" type="button" aria-pressed="false"><span class="cc-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="7" width="17" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><rect x="5" y="9.5" width="7" height="5" rx="1.2" fill="currentColor"/><path d="M21.5 10.5v3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span class="cc-tx"><b>Low Power</b><small id="ccLiteTx">Off</small></span></button>
+  <button id="signOut" class="cc-tile cc-out" type="button"><span class="cc-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="cc-tx"><b>Sign out</b></span></button>
+</div>
 <!-- Dock: Mac-style, the hovered icon and its neighbours swell (same mechanics as the Osmo Apple Dock) -->
 <nav id="tabs" class="dock" aria-label="Sections" hidden>
   <ul>
@@ -872,7 +926,7 @@ body::before{display:none}   /* the halftone dots replace the old orange glow */
 </dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script src="/work/dots-bg.js?v=3"></script>
+<script src="/work/dots-bg.js?v=4"></script>
 <script src="/work/config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -1138,7 +1192,7 @@ function setMode(m) {
 function note(text, bad) { const n = $('#loginNote'); n.textContent = text; n.className = 'note' + (bad ? ' bad' : ''); }
 function showLogin(m) {
   document.body.classList.add('out');
-  $('#tabs').hidden = true; $('#who').hidden = true; document.body.classList.remove('admin');
+  $('#tabs').hidden = true; $('#who').hidden = true; ccShow(false); document.body.classList.remove('admin');
   setMode(m || 'signin'); show('screenLogin');
 }
 $('#screenLogin').addEventListener('click', e => {
@@ -1211,6 +1265,8 @@ async function enter() {
   document.body.classList.remove('out'); document.body.classList.toggle('admin', isAdmin()); document.body.classList.toggle('owner', isOwner());
   $('#tabs').hidden = false; $('#who').hidden = false;
   $('#whoName').textContent = S.me.full_name || S.me.email;
+  $('#ccAv').textContent = (S.me.full_name || S.me.email || '?').trim()[0].toUpperCase();
+  $('#ccRole').textContent = isOwner() ? 'Owner' : isAdmin() ? 'Admin' : 'Team';
   $('#dlTitle').textContent = isAdmin() ? 'All tasks' : 'My tasks';
   fillFilters();
   if (isOwner()) await loadOwnerExtras();
@@ -1266,6 +1322,43 @@ function tickClock() {
   $('#barClock').textContent = d.toLocaleDateString(undefined, {weekday:'short', day:'numeric', month:'short'}) + '\u2003' + d.toLocaleTimeString(undefined, {hour:'numeric', minute:'2-digit'});
 }
 tickClock(); setInterval(tickClock, 15000);
+// ---------- Control Center ----------
+function ccShow(on) {
+  const cc = $('#cc'); if (!cc) return;
+  if (on) { const d = new Date(); $('#ccTime').textContent = d.toLocaleTimeString(undefined, {hour:'numeric', minute:'2-digit'});
+    $('#ccDate').textContent = d.toLocaleDateString(undefined, {weekday:'long', month:'long', day:'numeric'}); ccSync(); }
+  cc.hidden = !on; $('#ccScrim').hidden = !on; $('#ccBtn').setAttribute('aria-expanded', on); document.body.classList.toggle('cc-on', on);
+  if (on) cc.querySelector('button').focus({preventScroll: true});
+}
+function ccSync() {
+  const fs = !!document.fullscreenElement, lite = document.documentElement.classList.contains('lite');
+  $('#ccFull').setAttribute('aria-pressed', fs); $('#ccFullTx').textContent = fs ? 'On' : 'Off';
+  $('#ccLite').setAttribute('aria-pressed', lite); $('#ccLiteTx').textContent = lite ? 'On' : 'Off';
+}
+$('#ccBtn').addEventListener('click', () => ccShow($('#cc').hidden));
+$('#ccScrim').addEventListener('click', () => ccShow(false));
+$('#themeBtn').addEventListener('click', () => ccShow(false));
+$('#ccFull').addEventListener('click', () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}); });
+document.addEventListener('fullscreenchange', ccSync);
+$('#ccLite').addEventListener('click', () => { const on = !document.documentElement.classList.contains('lite'); window.vwSetLite ? vwSetLite(on, true) : document.documentElement.classList.toggle('lite', on); ccSync(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#cc').hidden) { e.stopImmediatePropagation(); ccShow(false); $('#ccBtn').focus(); } }, true);
+// phones: swipe down from the top-right corner opens it, swipe up closes it (like iOS)
+(() => {
+  let y0 = null, x0 = 0, from = '';
+  addEventListener('touchstart', e => {
+    const t = e.touches[0]; if (e.touches.length > 1 || $('#who').hidden) return;
+    if ($('#cc').hidden && t.clientY < 44 && t.clientX > innerWidth * .5) { y0 = t.clientY; x0 = t.clientX; from = 'top'; }
+    else if (!$('#cc').hidden) { y0 = t.clientY; x0 = t.clientX; from = 'cc'; }
+    else y0 = null;
+  }, {passive: true});
+  addEventListener('touchmove', e => {
+    if (y0 === null) return; const t = e.touches[0], dy = t.clientY - y0;
+    if (Math.abs(t.clientX - x0) > 60) { y0 = null; return; }
+    if (from === 'top' && dy > 40) { y0 = null; ccShow(true); }
+    else if (from === 'cc' && dy < -50) { y0 = null; ccShow(false); }
+  }, {passive: true});
+  addEventListener('touchend', () => { y0 = null; }, {passive: true});
+})();
 // Calendar dock icon shows today's month and date, like the Mac
 (function calIcon() {
   const d = new Date();

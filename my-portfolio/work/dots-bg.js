@@ -63,8 +63,13 @@ void main(){
   // Lite mode for slow devices: few cores / little memory, or ?lite=1. Also switched on below if frames come in slow.
   const q = new URLSearchParams(location.search).get('lite');
   const touch = matchMedia('(pointer: coarse)').matches;
-  let lite = q === '1' || (q !== '0' && ((navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4));
-  const setLite = on => { lite = on; document.documentElement.classList.toggle('lite', on); if (cv.width) size(); };
+  // Low Power switch in the Control Center is remembered per device and beats the automatic choice
+  let saved = null; try { saved = localStorage.getItem('vw-lite'); } catch (e) {}
+  const pick = q ?? saved;
+  let lite = pick === '1' || (pick !== '0' && ((navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4));
+  const setLite = (on, manual) => { lite = on; document.documentElement.classList.toggle('lite', on); if (cv.width) size();
+    if (manual) { saved = on ? '1' : '0'; try { localStorage.setItem('vw-lite', saved); } catch (e) {} } };
+  window.vwSetLite = setLite;
   // calmer on content pages: the dots sit behind glass panels there
   const inView = () => document.body.classList.contains('in-view');
   let scrolled = 0;
@@ -101,7 +106,7 @@ void main(){
     const gap = busy ? (lite ? 33 : 15) : behind ? 66 : (lite ? 50 : 33);   // ~15 fps behind content, ~30 on the start screen
     if (now - last < gap) return;
     const dt = now - last;
-    if (!lite && q !== '0') { slow = dt > gap + 40 ? slow + 1 : Math.max(0, slow - 1); if (slow > 25) setLite(true); }   // frames keep arriving late: go lite
+    if (!lite && pick !== '0' && saved !== '0') { slow = dt > gap + 40 ? slow + 1 : Math.max(0, slow - 1); if (slow > 25) setLite(true); }   // frames keep arriving late: go lite
     t += Math.min(dt, 100)/1000; last = now; draw();
   }
   raf = requestAnimationFrame(frame);
