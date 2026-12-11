@@ -39,6 +39,7 @@ a{color:inherit}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 [hidden]{display:none!important}
 body:not(.admin) [data-admin]{display:none!important}
+body:not(.owner) [data-owner]{display:none!important}
 .top{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding:12px max(var(--gut),calc((100% - var(--wrap))/2));background:color-mix(in srgb,var(--bg) 94%,transparent);border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
 .brand{display:inline-flex;align-items:baseline;gap:.28em;text-decoration:none;line-height:1;font-family:var(--ff-d);font-size:30px}
 /* Wordmark: same chrome and orange accent as victo-academy.com (.chrome-type / .hero-line-accent) */
@@ -155,6 +156,33 @@ label span,.fld>span{display:block;font-size:14px;color:var(--gray);margin-botto
 body:not(.admin) .filters{grid-template-columns:2fr 1fr auto}
 .chk{display:flex;align-items:center;gap:8px;white-space:nowrap;color:var(--gray);min-height:44px}
 .chk input{width:20px;min-height:20px;accent-color:var(--acc)}
+/* Admin console (owner only) */
+.tiles.adtiles{grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:16px}
+.adgrid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+.adside{display:grid;gap:16px}
+.adhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.adhead .sect{margin:0}
+.adtools{display:flex;gap:8px;flex-wrap:wrap}.adtools input,.adtools select{min-height:40px}
+.copyrow{display:flex;gap:8px}.copyrow input{flex:1;min-width:0}
+.ppl{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.pp{display:grid;grid-template-columns:40px minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:12px 14px;background:var(--panel2);border:1px solid transparent;border-radius:12px}
+.pp.waiting{border-color:color-mix(in srgb,var(--acc) 60%,transparent)}
+.pp.suspended{opacity:.65}
+.pav{position:relative;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--acc) 22%,var(--panel));color:var(--ink);font:18px/1 var(--ff-d);letter-spacing:.04em}
+.pav.on::after{content:"";position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;background:#3DDC84;box-shadow:0 0 0 2px var(--panel2)}
+.pp .pwho b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pp .pwho small,.pp .meta small{display:block;color:var(--gray);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pp .meta{font-size:14px;min-width:0}
+.bdg{display:inline-block;padding:2px 8px;border-radius:6px;font-size:12px;font-weight:700;margin:0 4px 3px 0;background:var(--panel);color:var(--gray)}
+.bdg.active{background:#3DDC8422;color:#5BE39A}.bdg.waiting{background:var(--acc);color:var(--on-acc)}.bdg.suspended{background:#ff8a7022;color:#ff8a70}
+.bdg.owner{background:color-mix(in srgb,var(--acc) 25%,transparent);color:var(--ink)}
+.pp .acts{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.pp .acts button{min-height:34px;padding:0 12px;font-size:13px}
+.actl{list-style:none;margin:0;padding:0;display:grid;gap:2px;max-height:520px;overflow:auto}
+.actl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px 2px;border-bottom:1px solid var(--line);font-size:14px}
+.actl li small{grid-column:1;color:var(--gray);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.actl li time{grid-row:1/3;grid-column:2;color:var(--gray);font-size:12px;align-self:center}
+@media (max-width:1100px){.adgrid{grid-template-columns:minmax(0,1fr)}.tiles.adtiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:760px){.tiles.adtiles{grid-template-columns:repeat(2,minmax(0,1fr))}.adtools{width:100%}.adtools input,.adtools select{flex:1;min-width:0}.pp{grid-template-columns:40px minmax(0,1fr)}.pp .meta{grid-column:2}.pp .acts{grid-column:1/-1;justify-content:flex-start}}
 /* Calendar: workdays and days off */
 .legend{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--gray)}
 .legend li{display:flex;align-items:center;gap:6px}.legend i{width:12px;height:12px;border-radius:4px}
@@ -374,7 +402,7 @@ div.jc{cursor:default}div.jc:hover{transform:none;border-color:transparent}
     <a href="#home" data-tab="home">Dashboard</a>
     <a href="#calendar" data-tab="calendar">Calendar</a>
     <a href="#tasks" data-tab="tasks">Tasks</a>
-    <a href="#team" data-tab="team" data-admin>Team <span id="pendingCount"></span></a>
+    <a href="#admin" data-tab="admin" data-owner>Admin <span id="pendingCount"></span></a>
     <a href="#clients" data-tab="clients">Clients</a>
   </nav>
   <div class="who" id="who" hidden><span id="whoName"></span><button id="themeBtn" class="ghost theme-btn" type="button"><span class="tdot" aria-hidden="true"></span>Theme</button><button id="signOut" class="ghost" type="button">Sign out</button></div>
@@ -498,9 +526,26 @@ div.jc{cursor:default}div.jc:hover{transform:none;border-color:transparent}
     <div id="jobList"></div>
   </section>
 
-  <section id="viewTeam" hidden>
-    <div class="head"><div><p class="kicker">To add someone, send them victohq.com/work. They show up here for approval.</p><h1>Team</h1></div></div>
-    <div id="teamCards"></div>
+  <section id="viewAdmin" hidden>
+    <div class="head"><div><p class="kicker">Owner console · only your account sees this</p><h1>Admin</h1></div><button type="button" class="ghost" id="adRefresh">Refresh</button></div>
+    <div class="tiles adtiles" id="adTiles"></div>
+    <div class="adgrid">
+      <section class="panel">
+        <div class="adhead"><h2 class="sect">People <small id="adCount"></small></h2>
+          <div class="adtools"><input id="adSearch" type="search" placeholder="Search name or email" aria-label="Search people">
+            <select id="adFilter" aria-label="Filter people"><option value="">Everyone</option><option value="waiting">Waiting for approval</option><option value="active">Active</option><option value="online">Online now</option><option value="suspended">Suspended</option></select></div></div>
+        <div id="adPeople"></div>
+      </section>
+      <div class="adside">
+        <section class="panel"><h2 class="sect">Add someone</h2><p class="muted">Send them this link. They create an account, confirm their email, then show up here as Waiting.</p>
+          <div class="copyrow"><input id="joinLink" readonly value="https://victohq.com/work" aria-label="Join link"><button type="button" class="ghost" id="copyJoin">Copy</button></div></section>
+        <section class="panel"><h2 class="sect">Password help</h2><p class="muted">Sends a reset link to their email.</p>
+          <form id="adReset" class="copyrow"><input type="email" required placeholder="their email" aria-label="Email for password reset" id="adResetEmail"><button type="submit">Send</button></form></section>
+        <section class="panel"><div class="adhead"><h2 class="sect">Activity</h2>
+          <select id="adActFilter" aria-label="Filter activity"><option value="">Everything</option><option value="people">People</option><option value="task">Tasks</option><option value="check">Check-ins</option><option value="day off">Days off</option></select></div>
+          <ul class="actl" id="adActivity"></ul></section>
+      </div>
+    </div>
   </section>
 
   <section id="viewClients" hidden>
@@ -547,6 +592,7 @@ const rel = n => n === 0 ? 'today' : n === 1 ? 'tomorrow' : n === -1 ? '1 day la
 const byDue = (a, b) => (a.due_date || '9999').localeCompare(b.due_date || '9999');
 
 const isAdmin = () => !!(S.me && S.me.role === 'admin');
+const isOwner = () => !!(S.me && S.me.is_owner && S.me.active);
 const person = id => S.people.find(p => p.id === id);
 const client = id => S.clients.find(c => c.id === id);
 const pname = id => { if (!id) return 'Unassigned'; const p = person(id); return p ? (p.full_name || p.email) : 'Teammate'; };
@@ -565,12 +611,13 @@ function message(title, text, btnLabel, fn) {
 
 // ---------- Data backends ----------
 function demoApi() {
-  const me = {id:'u1', email:'owner@example.com', full_name:'Reb', title:'Founder', role:'admin', active:true, work_days:'123456'};
+  const me = {id:'u1', email:'owner@example.com', full_name:'Reb', title:'Founder', role:'admin', active:true, is_owner:true, work_days:'123456'};
   const db = {
     people: [me,
       {id:'u2', email:'editor1@example.com', full_name:'Ana Cruz', title:'Video editor', role:'employee', active:true, work_days:'12345', daily_target:'Edit 3 UGC ads (30s, 9:16) and send them for review.\nCaptions and sound on every cut.'},
       {id:'u3', email:'editor2@example.com', full_name:'Jomar Reyes', title:'AI artist', role:'employee', active:true, work_days:'23456', daily_target:'12 product shots in Nano Banana Pro, 4 Kling clips.'},
-      {id:'u4', email:'new.hire@example.com', full_name:'new.hire', title:'', role:'employee', active:false, created_at:new Date().toISOString()}],
+      {id:'u4', email:'new.hire@example.com', full_name:'new.hire', title:'', role:'employee', active:false, created_at:new Date().toISOString()},
+      {id:'u5', email:'old.editor@example.com', full_name:'Paolo Santos', title:'Video editor', role:'employee', active:false, suspended_at:new Date(Date.now() - 6 * 864e5).toISOString(), created_at:new Date(Date.now() - 40 * 864e5).toISOString()}],
     clients: [
       {id:'c1', name:'Sample Skincare Co', lead_id:'u2', notes:'', active:true},
       {id:'c2', name:'Sample Supplements', lead_id:'u3', notes:'', active:true},
@@ -604,6 +651,12 @@ function demoApi() {
     const d = new Date(); d.setDate(d.getDate() - k); d.setHours(9, 0, 0, 0);
     if (ymd(d) >= weekDays(0)[0]) db.shifts.push({id:'p' + k, user_id:'u2', work_date:ymd(d), start_at:d.toISOString(), planned_end:new Date(+d + 9 * 36e5).toISOString(), end_at:new Date(+d + 8.5 * 36e5).toISOString()});
   }
+  // Sample presence and activity for the owner console
+  const seen = {u1:0.2, u2:1, u3:95, u4:12, u5:9000};
+  for (const q of db.people) { q.last_seen_at = ago(seen[q.id]); q.last_sign_in_at = ago(seen[q.id] + 60); }
+  db.activity = [['Ana Cruz', 'checked in', '9:02 AM', 194], ['Reb', 'added task', 'Hook Test Pack v2', 150], ['Jomar Reyes', 'task delivered', 'Product shots, Sample Supplements', 130],
+    ['System', 'signed up', 'new.hire', 12], ['Jomar Reyes', 'checked out', '5:40 PM', 20], ['Reb', 'added day off', 'Ana Cruz · Dec 15', 900], ['Reb', 'suspended', 'Paolo Santos', 8640]]
+    .map(([actor, action, target, m], i) => ({id:i + 1, actor, action, target, at:ago(m)}));
   let n = 100;
   const up = (key, row) => {
     const arr = db[key];
@@ -623,7 +676,10 @@ function demoApi() {
     delJob: async id => { db.jobs = db.jobs.filter(x => x.id !== id); },
     saveClient: async r => up('clients', r),
     delClient: async id => { db.clients = db.clients.filter(x => x.id !== id); db.jobs.forEach(j => { if (j.client_id === id) j.client_id = null; }); },
-    saveProfile: async r => up('people', r),
+    saveProfile: async r => { const o = db.people.find(x => x.id === r.id); if (o && 'active' in r && r.active !== o.active) r.suspended_at = r.active ? null : new Date().toISOString(); return up('people', r); },
+    ownerExtras: async () => ({activity:db.activity.map(x => ({...x})), signIns:db.people.map(q => ({id:q.id, last_sign_in_at:q.last_sign_in_at}))}),
+    resetPassword: async email => toast('Demo: no email sent to ' + email),
+    touchSeen: async () => {},
     signOut: async () => toast('Demo: sign-out does nothing here')
   };
 }
@@ -657,6 +713,13 @@ function sbApi(sb) {
     saveClient: r => save('clients', r),
     delClient: async id => chk(await sb.from('clients').delete().eq('id', id)),
     saveProfile: r => save('profiles', r),
+    // Owner console extras need supabase/work-tracker-admin.sql; without it they come back empty.
+    async ownerExtras() {
+      const [a, si] = await Promise.all([sb.from('activity_log').select('*').order('at', {ascending:false}).limit(150), sb.rpc('owner_sign_ins')]);
+      return {activity:a.error ? null : a.data, signIns:si.error ? null : si.data};
+    },
+    resetPassword: async email => { const {error} = await sb.auth.resetPasswordForEmail(email, {redirectTo:location.origin + '/work'}); if (error) throw error; },
+    touchSeen: async () => { await sb.rpc('touch_seen'); },
     addDayOff: async r => chk(await sb.from('days_off').insert(r).select().single()),
     delDayOff: async id => chk(await sb.from('days_off').delete().eq('id', id)),
     checkIn: async planned_end => chk(await sb.from('shifts').insert({work_date:todayStr(), planned_end}).select().single()),
@@ -840,28 +903,45 @@ async function enter() {
     message('Waiting for approval', 'You are signed in as ' + ((S.me && S.me.email) || 'this email') + '. Reb approves new team members; refresh this page once you have been approved.', 'Sign out', () => api.signOut());
     return;
   }
-  document.body.classList.remove('out'); document.body.classList.toggle('admin', isAdmin());
+  document.body.classList.remove('out'); document.body.classList.toggle('admin', isAdmin()); document.body.classList.toggle('owner', isOwner());
   $('#tabs').hidden = false; $('#who').hidden = false;
   $('#whoName').textContent = S.me.full_name || S.me.email;
   $('#dlTitle').textContent = isAdmin() ? 'All tasks' : 'My tasks';
-  fillFilters(); route();
+  fillFilters();
+  if (isOwner()) await loadOwnerExtras();
+  route();
+  heartbeat();
+}
+let beat = null;
+function heartbeat() {
+  clearInterval(beat);
+  const go = () => { if (S.me && document.visibilityState === 'visible') api.touchSeen().catch(() => {}); };
+  go(); beat = setInterval(go, 60000);
+}
+async function loadOwnerExtras() {
+  try {
+    const x = await api.ownerExtras();
+    S.activity = x.activity;
+    if (x.signIns) for (const r of x.signIns) { const q = person(r.id); if (q) q.last_sign_in_at = r.last_sign_in_at; }
+  } catch { S.activity = null; }
 }
 
 // ---------- Routing and rendering ----------
-const VIEWS = ['home', 'calendar', 'tasks', 'team', 'clients'];
+const VIEWS = ['home', 'calendar', 'tasks', 'admin', 'clients'];
 function route() {
   if (!S.me) return;
   let v = location.hash.slice(1);
   if (v === 'deadlines' || v === 'list') v = 'tasks'; // old links
   if (v === 'today') v = 'home';
   if (v === 'week') v = 'calendar';
-  if (!VIEWS.includes(v) || (v === 'team' && !isAdmin())) v = 'home';
+  if (v === 'team') v = 'admin';
+  if (!VIEWS.includes(v) || (v === 'admin' && !isOwner())) v = 'home';
   show('view' + v[0].toUpperCase() + v.slice(1));
   for (const a of document.querySelectorAll('#tabs a')) a.setAttribute('aria-current', a.dataset.tab === v ? 'page' : 'false');
   render();
 }
 window.addEventListener('hashchange', route);
-function render() { renderHome(); renderCal(); renderWeek(); renderDeadlines(); if (isAdmin()) renderTeam(); renderClients(); }
+function render() { renderHome(); renderCal(); renderWeek(); renderDeadlines(); renderAdmin(); renderClients(); }
 
 function fillFilters() {
   const people = '<option value="">Everyone</option>' + S.people.filter(p => p.active).map(p => `<option value="${esc(p.id)}">${esc(p.full_name || p.email)}</option>`).join('');
@@ -1221,36 +1301,105 @@ function renderDeadlines() {
   $('#jobList').innerHTML = html || `<p class="empty">${filtered ? 'No jobs match these filters.' : isAdmin() ? 'No open jobs. Add the first one with Add job.' : 'Nothing assigned to you right now.'}</p>`;
 }
 
-function renderTeam() {
-  const t = todayStr();
-  const pending = S.people.filter(p => !p.active);
-  $('#pendingCount').textContent = pending.length ? '(' + pending.length + ')' : '';
-  const card = p => {
-    const mine = S.jobs.filter(j => j.assignee_id === p.id && j.status !== 'delivered');
-    const late = mine.filter(j => j.due_date && j.due_date < t).length;
-    const next = mine.filter(j => j.due_date).sort(byDue)[0];
-    const ids = new Set([...S.clients.filter(c => c.lead_id === p.id).map(c => c.id), ...mine.map(j => j.client_id).filter(Boolean)]);
-    const tags = [...ids].map(id => `<span class="tag">${esc(cname(id))}</span>`).join('');
-    if (!p.active) return `<article class="card pending">
-      <header><h3>${esc(p.full_name || p.email)}</h3></header>
-      <p class="sub">${esc(p.email)}</p>
-      <p class="sub">Signed up ${esc(p.created_at ? new Date(p.created_at).toLocaleDateString(undefined, {month:'short', day:'numeric'}) : '')}. No access yet.</p>
-      <div class="row"><button type="button" data-approve="${esc(p.id)}">Approve</button><button type="button" class="ghost" data-person="${esc(p.id)}">Edit</button></div>
-    </article>`;
-    return `<article class="card">
-      <header><h3>${esc(p.full_name || p.email)}</h3><button type="button" class="ghost" data-person="${esc(p.id)}">Edit</button></header>
-      <p class="sub">${esc(p.title || 'No role title')} · ${p.role === 'admin' ? 'Admin' : 'Employee'}${p.active ? '' : ' · access off'}</p>
-      <dl><div><dt>Open</dt><dd>${mine.length}</dd></div><div><dt>Overdue</dt><dd class="${late ? 'late' : ''}">${late}</dd></div><div><dt>Next due</dt><dd>${next ? esc(fmtDate(next.due_date)) : '-'}</dd></div></dl>
-      <p class="tags">${tags || '<span class="muted">No clients</span>'}</p>
-      <a href="#tasks" data-see="${esc(p.id)}">See their jobs</a>
-    </article>`;
-  };
-  const off = S.people.filter(p => !p.active);
-  const on = S.people.filter(p => p.active);
-  $('#teamCards').innerHTML =
-    (off.length ? `<h2 class="sect">Waiting for approval or access off <small>${off.length}</small></h2><div class="cards">${off.map(card).join('')}</div>` : '') +
-    `<h2 class="sect">Team <small>${on.length}</small></h2><div class="cards">${on.map(card).join('')}</div>`;
+// ---------- Admin console (owner only) ----------
+const pstatus = p => p.active ? 'active' : p.suspended_at ? 'suspended' : 'waiting';
+const isOnline = p => p.last_seen_at && Date.now() - new Date(p.last_seen_at) < 3 * 6e4;
+function ago2(iso) {
+  if (!iso) return 'never';
+  const m = Math.round((Date.now() - new Date(iso)) / 6e4);
+  if (m < 1) return 'just now'; if (m < 60) return m + 'm ago'; if (m < 1440) return Math.round(m / 60) + 'h ago';
+  if (m < 10080) return Math.round(m / 1440) + 'd ago';
+  return new Date(iso).toLocaleDateString(undefined, {month:'short', day:'numeric'});
 }
+const pinit = p => (p.full_name || p.email || '?').split(/[\s.@]+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
+function todayLine(p) {
+  const sh = (S.shifts || []).find(x => x.user_id === p.id && x.work_date === todayStr());
+  if (sh && !sh.end_at) return 'Working since ' + fmtT(sh.start_at);
+  if (sh) return 'Checked out ' + fmtT(sh.end_at);
+  if (S.daysOff) { const d = dayFor(p, todayStr()); if (d.kind !== 'work') return d.kind === 'rest' ? 'Day off' : KIND[d.kind]; }
+  return 'Not checked in';
+}
+function renderAdmin() {
+  const waiting = S.people.filter(p => pstatus(p) === 'waiting');
+  $('#pendingCount').textContent = waiting.length ? '(' + waiting.length + ')' : '';
+  if (!isOwner()) return;
+  const act = S.people.filter(p => p.active), t = todayStr();
+  const working = (S.shifts || []).filter(x => x.work_date === t && !x.end_at).length;
+  $('#adTiles').innerHTML = [['Active team', act.length, ''], ['Waiting for approval', waiting.length, waiting.length ? 'hot' : ''],
+    ['Online now', S.people.filter(isOnline).length, ''], ['Working now', working, ''], ['Suspended', S.people.filter(p => pstatus(p) === 'suspended').length, '']]
+    .map(([l, n, c]) => `<div class="tile ${c}"><b>${n}</b><span>${l}</span></div>`).join('');
+  const q = $('#adSearch').value.trim().toLowerCase(), f = $('#adFilter').value;
+  const order = {waiting:0, active:1, suspended:2};
+  const rows = S.people.filter(p => (!q || `${p.full_name} ${p.email} ${p.title}`.toLowerCase().includes(q))
+      && (!f || (f === 'online' ? isOnline(p) : pstatus(p) === f)))
+    .sort((a, b) => order[pstatus(a)] - order[pstatus(b)] || (b.is_owner ? 1 : 0) - (a.is_owner ? 1 : 0) || (a.full_name || a.email).localeCompare(b.full_name || b.email));
+  $('#adCount').textContent = rows.length;
+  $('#adPeople').innerHTML = rows.length ? '<ul class="ppl">' + rows.map(p => {
+    const st = pstatus(p), mine = S.jobs.filter(j => j.assignee_id === p.id && j.status !== 'delivered');
+    const late = mine.filter(j => j.due_date && j.due_date < t).length, id = esc(p.id);
+    const badges = `<span class="bdg ${st}">${st === 'waiting' ? 'Waiting' : st === 'active' ? 'Active' : 'Suspended'}</span>` +
+      (p.is_owner ? '<span class="bdg owner">Owner</span>' : `<span class="bdg">${p.role === 'admin' ? 'Admin' : 'Employee'}</span>`);
+    let acts = '';
+    if (p.is_owner) acts = `<button type="button" class="ghost" data-person="${id}">Edit</button>`;
+    else if (st === 'waiting') acts = `<button type="button" data-ad="approve" data-id="${id}">Approve</button><button type="button" class="danger" data-ad="decline" data-id="${id}">Decline</button><button type="button" class="ghost" data-person="${id}">Edit</button>`;
+    else if (st === 'suspended') acts = `<button type="button" data-ad="reactivate" data-id="${id}">Reactivate</button><button type="button" class="ghost" data-person="${id}">Edit</button>`;
+    else acts = `<button type="button" class="ghost" data-person="${id}">Edit</button><button type="button" class="ghost" data-ad="tasks" data-id="${id}">Tasks</button>` +
+      `<button type="button" class="ghost" data-ad="role" data-id="${id}">${p.role === 'admin' ? 'Make employee' : 'Make admin'}</button>` +
+      `<button type="button" class="ghost" data-ad="reset" data-id="${id}">Reset password</button><button type="button" class="danger" data-ad="suspend" data-id="${id}">Suspend</button>`;
+    const seen = isOnline(p) ? '<b style="color:#5BE39A">Online now</b>' : 'Seen ' + esc(ago2(p.last_seen_at));
+    return `<li class="pp ${st}"><span class="pav${isOnline(p) ? ' on' : ''}" aria-hidden="true">${esc(pinit(p))}</span>
+      <div class="pwho"><b>${esc(p.full_name || p.email)}</b><small>${esc(p.email)}${p.title ? ' · ' + esc(p.title) : ''}</small><div>${badges}</div></div>
+      <div class="meta">${st === 'waiting' ? `Signed up ${esc(ago2(p.created_at))}` : seen}<small>${st === 'active' ? esc(todayLine(p)) : st === 'suspended' ? 'Suspended ' + esc(ago2(p.suspended_at)) : 'No access yet'}</small></div>
+      <div class="meta">${st === 'active' && p.role !== 'admin' ? `${mine.length} open${late ? ` · <b style="color:var(--acc)">${late} overdue</b>` : ''}` : '&nbsp;'}<small>Last sign-in ${esc(ago2(p.last_sign_in_at))}</small></div>
+      <div class="acts">${acts}</div></li>`;
+  }).join('') + '</ul>' : '<p class="muted">Nobody matches.</p>';
+  renderActivity();
+}
+function renderActivity() {
+  const el = $('#adActivity');
+  if (!S.activity) { el.innerHTML = '<li><span class="muted">Activity log turns on after one database update (supabase/work-tracker-admin.sql).</span></li>'; return; }
+  const f = $('#adActFilter').value;
+  const PEOPLE = /signed up|approved|suspended|reactivated|made /;
+  const list = S.activity.filter(a => !f || (f === 'people' ? PEOPLE.test(a.action) : a.action.includes(f))).slice(0, 80);
+  el.innerHTML = list.length ? list.map(a => `<li><span><b>${esc(a.actor)}</b> ${esc(a.action)}</span><small>${esc(a.target)}</small><time datetime="${esc(a.at)}">${esc(ago2(a.at))}</time></li>`).join('')
+    : '<li><span class="muted">Nothing logged yet.</span></li>';
+}
+async function adminAction(kind, p, btn) {
+  const name = p.full_name || p.email;
+  if ((kind === 'suspend' || kind === 'decline' || kind === 'role') && btn.dataset.arm !== '1') {
+    btn.dataset.arm = '1'; btn.dataset.txt = btn.textContent; btn.textContent = 'Click again to confirm';
+    setTimeout(() => { if (btn.isConnected) { btn.dataset.arm = ''; btn.textContent = btn.dataset.txt; } }, 4000);
+    return;
+  }
+  btn.disabled = true;
+  try {
+    if (kind === 'reset') { await api.resetPassword(p.email); toast('Reset email sent to ' + p.email); btn.disabled = false; return; }
+    const row = {id:p.id};
+    if (kind === 'approve' || kind === 'reactivate') row.active = true;
+    if (kind === 'suspend') row.active = false;
+    if (kind === 'decline') row.suspended_at = new Date().toISOString();
+    if (kind === 'role') row.role = p.role === 'admin' ? 'employee' : 'admin';
+    Object.assign(p, await api.saveProfile(row));
+    toast({approve:name + ' approved', reactivate:name + ' reactivated', suspend:name + ' suspended', decline:name + ' declined', role:name + ' is now ' + (p.role === 'admin' ? 'an admin' : 'an employee')}[kind]);
+    await loadOwnerExtras(); fillFilters(); render();
+  } catch (err) { btn.disabled = false; toast('Not done: ' + (err.message || err), true); }
+}
+$('#adPeople').addEventListener('click', e => {
+  const ed = e.target.closest('[data-person]'); if (ed) { const p = person(ed.dataset.person); if (p) personDialog(p); return; }
+  const b = e.target.closest('[data-ad]'); if (!b) return;
+  const p = person(b.dataset.id); if (!p) return;
+  if (b.dataset.ad === 'tasks') { $('#fPerson').value = p.id; $('#fClient').value = ''; $('#fSearch').value = ''; location.hash = '#tasks'; return; }
+  adminAction(b.dataset.ad, p, b);
+});
+$('#adSearch').addEventListener('input', renderAdmin);
+$('#adFilter').addEventListener('input', renderAdmin);
+$('#adActFilter').addEventListener('input', renderActivity);
+$('#adRefresh').addEventListener('click', async () => { const b = $('#adRefresh'); b.disabled = true; try { S = {...S, ...(await api.load())}; await loadOwnerExtras(); fillFilters(); render(); toast('Refreshed'); } catch (err) { toast('Not refreshed: ' + (err.message || err), true); } b.disabled = false; });
+$('#copyJoin').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('#joinLink').value); toast('Link copied'); } catch { $('#joinLink').select(); } });
+$('#adReset').addEventListener('submit', async e => {
+  e.preventDefault(); const em = $('#adResetEmail').value.trim().toLowerCase(); if (!em) return;
+  try { await api.resetPassword(em); toast('Reset email sent to ' + em); $('#adResetEmail').value = ''; } catch (err) { toast('Not sent: ' + (err.message || err), true); }
+});
 
 function renderClients() {
   const t = todayStr();
@@ -1346,13 +1495,13 @@ function personDialog(p) {
     fld('Role title', `<input name="title" maxlength="120" value="${esc(p.title)}" placeholder="e.g. Video editor">`) +
     `<fieldset class="fld wdays"><legend>Workdays</legend>${DAYN.map((n, i) => `<label><input type="checkbox" name="wd${i + 1}"${(p.work_days ?? '12345').includes(String(i + 1)) ? ' checked' : ''}><span>${n}</span></label>`).join('')}</fieldset>` +
     fld('Daily target', `<textarea name="daily_target" maxlength="500" rows="3" placeholder="e.g. Edit 3 UGC ads (30s) and send them for review">${esc(p.daily_target || '')}</textarea>`) +
-    (self ? '<p class="muted">You can\'t remove your own admin access here.</p>' :
+    (self ? '<p class="muted">You can\'t remove your own admin access here.</p>' : !isOwner() ? '' :
       fld('Access', `<select name="role"><option value="employee"${p.role === 'employee' ? ' selected' : ''}>Employee: sees own jobs</option><option value="admin"${p.role === 'admin' ? ' selected' : ''}>Admin: sees everything</option></select>`) +
       `<label class="fld inline"><input type="checkbox" name="active"${p.active ? ' checked' : ''}><span>Access on</span></label>`),
     async f => {
       const row = {id:p.id, full_name:(f.full_name || '').trim(), title:(f.title || '').trim(), daily_target:(f.daily_target || '').trim()};
       if ('work_days' in p) row.work_days = [1, 2, 3, 4, 5, 6, 7].filter(i => f['wd' + i] === 'on').join('');
-      if (!self) { row.role = f.role; row.active = f.active === 'on'; }
+      if (!self && isOwner()) { row.role = f.role; row.active = f.active === 'on'; }
       Object.assign(p, await api.saveProfile(row));
     });
 }
@@ -1375,20 +1524,6 @@ $('main').addEventListener('change', async e => {
 $('main').addEventListener('click', e => {
   const b = e.target.closest('[data-edit]'); if (!b) return;
   const j = S.jobs.find(x => x.id === b.dataset.edit); if (j) jobDialog(j);
-});
-$('#teamCards').addEventListener('click', e => {
-  const ok = e.target.closest('[data-approve]');
-  if (ok) {
-    const p = person(ok.dataset.approve); if (!p) return;
-    ok.disabled = true;
-    api.saveProfile({id:p.id, active:true}).then(r => { Object.assign(p, r); fillFilters(); render(); toast((p.full_name || p.email) + ' approved'); })
-      .catch(err => { ok.disabled = false; toast('Not approved: ' + (err.message || err), true); });
-    return;
-  }
-  const b = e.target.closest('[data-person]');
-  if (b) { const p = person(b.dataset.person); if (p) personDialog(p); return; }
-  const a = e.target.closest('[data-see]');
-  if (a) { $('#fPerson').value = a.dataset.see; $('#fClient').value = ''; $('#fSearch').value = ''; }
 });
 $('#clientTable').addEventListener('click', e => {
   const b = e.target.closest('[data-client]'); if (!b) return;

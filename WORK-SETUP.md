@@ -62,6 +62,13 @@ Run `supabase/work-tracker-calendar.sql` once in the SQL Editor. It adds each pe
 (whole team) and leave, sick days or days off (Calendar > Add day off). Employees see their own
 calendar and team holidays.
 
+## Admin console (one time)
+
+Run `supabase/work-tracker-admin.sql` once in the SQL Editor. It marks the first admin (Reb) as the
+owner. Only the owner sees the Admin tab (approve, decline, suspend, reactivate, change roles, send
+password resets, online now, last sign-in, activity log). Other admins can still manage tasks,
+clients and the calendar, but the database refuses role or access changes from anyone but the owner.
+
 ## Who sees what
 
 | | Admin (Reb) | Employee |
