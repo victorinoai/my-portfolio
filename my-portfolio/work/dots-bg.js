@@ -20,14 +20,13 @@ vec2 disp(vec2 p){
   vec2 d = p - m; float R = 170.*dpr;
   return d*mStr*1.2*exp(-dot(d, d)/(R*R));
 }
-void main(){
-  vec2 q = gl_FragCoord.xy / res.y;
+// one layer of dots. k = how far the field has flown out from org, d = dispersal progress (0 = resting)
+vec3 dots(vec2 px, float k, float d){
+  vec2 q = px / res.y;
   vec2 warp = .06*vec2(sin(q.y*2.4 + t*.21), cos(q.x*2.1 - t*.18));
   float S = 7.0*dpr;
   // mouse: every dot slides outward from the cursor as a whole (keeps its size), then drifts back
-  // dispersal: the whole field flies outward from org (the dock icon that was clicked); k = how far it has spread
-  float k = dsp*1.1 + dsp*dsp*1.6;
-  vec2 px = gl_FragCoord.xy, src = org + (px - org)/(1. + k);
+  vec2 src = org + (px - org)/(1. + k);
   vec2 px0 = src;
   if (mStr > .003) for (int i = 0; i < 8; i++) src = px0 - disp(src);   // which dot's resting spot lands on this pixel (skipped when the mouse is away)
   vec2 sh = warp*res.y;
@@ -42,7 +41,7 @@ void main(){
   vec2 ctr = mStr > .003 ? rest + disp(rest) : rest;
   ctr = org + (ctr - org)*(1. + k) + (vec2(h, h2) - .5)*S*k*.9;     // fly outward, each dot a little off-line
   vec2 f = (px - ctr)/S;                                          // distance to where that dot has moved (keeps its size)
-  float fade = (1. - smoothstep(.12 + h*.6, .36 + h*.62, dsp))*(1. + dsp*1.6);   // dots brighten as they fly, then wink out one by one
+  float fade = (1. - smoothstep(.12 + h*.6, .36 + h*.62, d))*(1. + d*1.6);   // dots brighten as they fly, then wink out one by one
   vec3 col = vec3(0.);
   for (int c = 0; c < 3; c++) {
     float v = field(c0*1.05 + vec2(float(c)*.035, float(c)*.02));
@@ -52,10 +51,20 @@ void main(){
     col[c] = dt*(.12 + .78*b);
   }
   vec3 tint = h < .33 ? vec3(1.3, .85, .95) : h < .66 ? vec3(.85, 1.25, .9) : vec3(.95, .9, 1.35);
-  col *= mix(vec3(1.), tint, .5) * fade;
-  vec2 u = gl_FragCoord.xy/res - .5;
-  col *= smoothstep(1.0, .3, length(u*vec2(1.1, 1.25)));
-  gl_FragColor = vec4(col*${(opt.gain || 1).toFixed(2)} + vec3(${(opt.base || .075).toFixed(3)})*(1. - dsp), 1.);   // to pure black
+  return col*mix(vec3(1.), tint, .5)*fade;
+}
+void main(){
+  vec2 px = gl_FragCoord.xy;
+  vec2 u = px/res - .5;
+  float vig = smoothstep(1.0, .3, length(u*vec2(1.1, 1.25)));
+  // content pages: the dots live on only in a frame along the screen edges; the middle, behind the content, is black
+  float mn = min(res.x, res.y), de = min(min(px.x, res.x - px.x), min(px.y, res.y - px.y));
+  float band = 1. - smoothstep(.04*mn, .2*mn, de);
+  float k = dsp*1.1 + dsp*dsp*1.6;
+  vec3 col = vec3(0.);
+  if (dsp < .999) col += dots(px, k, dsp)*vig*(1. - band*dsp);      // the field flying out from the clicked dock icon
+  if (dsp > .001 && band > .001) col += dots(px, 0., 0.)*band*dsp*.85;   // the edge frame that stays
+  gl_FragColor = vec4(col*${(opt.gain || 1).toFixed(2)} + vec3(${(opt.base || .075).toFixed(3)})*(1. - dsp), 1.);
 }`;
   const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
     if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
@@ -67,7 +76,7 @@ void main(){
   const uRes = gl.getUniformLocation(pr, 'res'), uT = gl.getUniformLocation(pr, 't'), uD = gl.getUniformLocation(pr, 'dpr');
   const uM = gl.getUniformLocation(pr, 'm'), uMS = gl.getUniformLocation(pr, 'mStr');
   const uDsp = gl.getUniformLocation(pr, 'dsp'), uOrg = gl.getUniformLocation(pr, 'org');
-  let dsp = 0, lastD = performance.now();   // 0 = dots, 1 = dispersed to black (content pages)
+  let dsp = 0, lastD = performance.now();   // 0 = full field (start screen), 1 = only the edge frame (content pages)
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   // Lite mode for slow devices: few cores / little memory, or ?lite=1. Also switched on below if frames come in slow.
   const q = new URLSearchParams(location.search).get('lite');
@@ -108,14 +117,14 @@ void main(){
   }
   setLite(lite); size(); addEventListener('resize', size);
   if (opt.dsp != null) { dsp = opt.dsp; draw(); return; }   // design preview: a fixed point of the dispersal
-  if (still) {   // reduced motion: no flight, just switch between dots and black
+  if (still) {   // reduced motion: no flight, just switch between the full field and the edge frame
     addEventListener('hashchange', () => setTimeout(() => { dsp = inView() ? 1 : 0; draw(); }, 0));
     new MutationObserver(() => { const d = inView() ? 1 : 0; if (d !== dsp) { dsp = d; draw(); } }).observe(document.body, {attributes: true, attributeFilter: ['class']});
     return;
   }
   function frame(now) {
     raf = requestAnimationFrame(frame);
-    // opening a section: dots fly out to black (~0.9 s); back to the start screen: they flow back in (~1.1 s)
+    // opening a section: the middle flies out (~0.9 s) and an edge frame stays; back to the start screen: they flow back in (~1.1 s)
     const target = inView() ? 1 : 0;
     if (dsp !== target) {
       const step = Math.min(now - lastD, 50)/1000/(target ? .9 : 1.1);
@@ -123,7 +132,6 @@ void main(){
       lastD = now; t += Math.min(now - last, 50)/1000; last = now; draw(); return;
     }
     lastD = now;
-    if (dsp >= 1) { last = now; return; }                      // black behind content pages: nothing to draw at all
     if (now - scrolled < 150) { last = now; return; }          // let scrolling have the whole frame
     if (document.body.classList.contains('dock-hover')) { last = now; return; }   // hold still while the dock animates over it
     const busy = now - ms.moved < 1500 || Math.abs(ms.s - ms.ts) > .01;   // full speed while the mouse is moving
