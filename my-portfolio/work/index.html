@@ -532,14 +532,14 @@ nav#tabs.dock{position:fixed;left:50%;right:auto;bottom:calc(14px + env(safe-are
 nav#tabs.dock[hidden]{display:none}
 .dock ul{list-style:none;margin:0;display:flex;align-items:flex-end;gap:0;padding:6px 6px 10px;border-radius:20px;pointer-events:auto;
   background:rgba(48,48,52,.38);border:1px solid rgba(255,255,255,.17);
-  -webkit-backdrop-filter:blur(40px) saturate(180%);backdrop-filter:blur(40px) saturate(180%);box-shadow:inset 0 0 0 .5px rgba(0,0,0,.4),0 10px 40px -10px rgba(0,0,0,.6)}
+  -webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);box-shadow:inset 0 0 0 .5px rgba(0,0,0,.4),0 10px 40px -10px rgba(0,0,0,.6);contain:layout style}
 .dock li{--w:58px;width:var(--w);display:flex;justify-content:center;transition:width .5s cubic-bezier(.16,1,.3,1)}
 .dock li.far{--w:66px}.dock li.near{--w:76px}.dock li.hover{--w:90px}
 .dock li[data-owner]{display:none}
 body.owner .dock li[data-owner]{display:flex}
 nav#tabs.dock a{position:relative;display:block;width:100%;padding:0 3px;background:none;box-shadow:none;border-radius:0;text-decoration:none}
-nav#tabs.dock .ic{display:block;width:100%;height:auto;filter:drop-shadow(0 3px 5px rgba(0,0,0,.35)) drop-shadow(0 1px 1px rgba(0,0,0,.25))}
-nav#tabs.dock a:active .ic{filter:brightness(.7) drop-shadow(0 3px 5px rgba(0,0,0,.35))}
+nav#tabs.dock .ic{display:block;width:100%;height:auto;border-radius:22.5%;box-shadow:0 3px 8px rgba(0,0,0,.35),0 1px 1px rgba(0,0,0,.25)}   /* box-shadow is far cheaper than SVG drop-shadow while icons grow */
+nav#tabs.dock a:active .ic{filter:brightness(.7)}
 nav#tabs.dock a:focus-visible{outline:none}
 nav#tabs.dock a:focus-visible .ic{outline:2px solid #0a84ff;outline-offset:2px;border-radius:22%}
 /* open app dot, like the Mac dock */
@@ -947,7 +947,7 @@ body::before{display:none}   /* the halftone dots replace the old orange glow */
 </dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script src="/work/dots-bg.js?v=4"></script>
+<script src="/work/dots-bg.js?v=5"></script>
 <script src="/work/config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -1388,14 +1388,14 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#cc').
   setTimeout(calIcon, 60000);
 })();
 // Dock: the hovered icon grows most, its neighbours a bit less (Osmo Apple Dock mechanics)
+// Measures the visible icons once per visit and only touches classes when the hovered icon changes (no layout reads mid-animation).
 (() => {
-  const items = () => [...document.querySelectorAll('#tabs li')].filter(li => li.offsetParent !== null);
-  const set = (el, on) => { const list = items(), i = list.indexOf(el);
-    [[0, 'hover'], [-1, 'near'], [1, 'near'], [-2, 'far'], [2, 'far']].forEach(([o, c]) => list[i + o] && list[i + o].classList.toggle(c, on)); };
-  for (const li of document.querySelectorAll('#tabs li')) {
-    li.addEventListener('mouseenter', () => set(li, true));
-    li.addEventListener('mouseleave', () => { for (const x of items()) x.classList.remove('hover', 'near', 'far'); });
-  }
+  const ul = document.querySelector('#tabs ul'); let list = [], cur = -1;
+  const paint = i => list.forEach((li, k) => { const d = Math.abs(k - i);
+    li.classList.toggle('hover', d === 0); li.classList.toggle('near', d === 1); li.classList.toggle('far', d === 2); });
+  ul.addEventListener('mouseenter', () => { list = [...ul.children].filter(li => getComputedStyle(li).display !== 'none'); document.body.classList.add('dock-hover'); });
+  ul.addEventListener('mouseover', e => { const li = e.target.closest('li'); const i = list.indexOf(li); if (i < 0 || i === cur) return; cur = i; paint(i); });
+  ul.addEventListener('mouseleave', () => { cur = -1; paint(-9); document.body.classList.remove('dock-hover'); });
 })();
 function render() { renderStart(); renderHome(); renderCal(); renderWeek(); renderDeadlines(); renderAdmin(); renderClients(); }
 

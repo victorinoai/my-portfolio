@@ -100,6 +100,7 @@ void main(){
   function frame(now) {
     raf = requestAnimationFrame(frame);
     if (now - scrolled < 150) { last = now; return; }          // let scrolling have the whole frame
+    if (document.body.classList.contains('dock-hover')) { last = now; return; }   // hold still while the dock animates over it
     const busy = now - ms.moved < 1500 || Math.abs(ms.s - ms.ts) > .01;   // full speed while the mouse is moving
     const behind = inView();
     if (lite && behind && !busy) { last = now; return; }      // lite: dots hold still behind content, move only with the mouse
