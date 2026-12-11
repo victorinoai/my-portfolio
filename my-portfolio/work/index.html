@@ -641,6 +641,29 @@ main{padding-bottom:140px}
   body:not(.at-start) #bgDots{opacity:.5}
   input,select,textarea{background:rgba(30,30,34,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 }
+/* ---------- Window controls (close / minimize / full screen) for an open section ---------- */
+.winctl,.nav-back{display:none}
+body.in-view:not(.out) .winctl{display:flex}
+.winctl{position:fixed;z-index:6;top:54px;left:max(18px,calc((100% - var(--wrap))/2 - 4px));gap:8px;padding:7px 9px;border-radius:999px;
+  background:rgba(30,30,34,.5);border:.5px solid rgba(255,255,255,.12);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+.wc{position:relative;display:block;width:13px;height:13px;min-height:0;padding:0;border-radius:50%;border:.5px solid rgba(0,0,0,.25);box-shadow:none;cursor:pointer;transition:filter .15s}
+.wc-close{background:#ff5f57}.wc-min{background:#febc2e}button.wc-full,button.wc-full:hover{background:#28c840;border:.5px solid rgba(0,0,0,.25);box-shadow:none}
+.wc::after{position:absolute;inset:0;display:grid;place-items:center;font:700 10px/1 -apple-system,"Segoe UI",sans-serif;color:rgba(0,0,0,.6);opacity:0;transition:opacity .15s}
+.wc-close::after{content:"\00d7";font-size:12px}.wc-min::after{content:"\2212"}.wc-full::after{content:"\2922";font-size:9px}
+.winctl:hover .wc::after,.wc:focus-visible::after{opacity:1}
+.wc:active{filter:brightness(.8)}
+.wc:focus-visible{outline:2px solid #0a84ff;outline-offset:2px}
+button.wc-full:active{transform:none}
+@media (min-width:901px) and (orientation:landscape){ .winctl{top:52px} }
+@media (max-width:900px) and (orientation:portrait),(max-width:600px){
+  body.in-view:not(.out) .winctl{display:none}
+  /* iPhone-style back button replaces the logo while a section is open */
+  body.in-view:not(.out) .nav-back{display:inline-flex;align-items:center;gap:2px;color:#0a84ff;text-decoration:none;font:500 17px/1 -apple-system,"SF Pro Text","Segoe UI",sans-serif;padding:8px 6px 8px 0;margin-left:-6px}
+  .nav-back::before{content:"";width:12px;height:20px;background:currentColor;
+    -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 20'%3E%3Cpath d='M10 2 2 10l8 8' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;
+            mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 20'%3E%3Cpath d='M10 2 2 10l8 8' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+  body.in-view .brand{display:none}
+}
 @media (prefers-reduced-motion:reduce){
   .dock li{transition:none}.start-logo img,.start-date,.start-hello,body.at-start .dock li{animation:none}
 }
@@ -654,6 +677,7 @@ body::before{display:none}   /* the halftone dots replace the old orange glow */
 <canvas id="bgDots" aria-hidden="true"></canvas>
 <header class="top">
   <a class="brand" href="#start" aria-label="VICTO Work, start screen"><img class="brand-img" src="victo-chrome-sm.webp" alt="" width="453" height="255"><span class="accent">Work</span></a>
+  <a class="nav-back" href="#start" aria-label="Close, back to the start screen">Home</a>
   <span class="bar-title" id="barTitle" aria-hidden="true"></span>
   <div class="who" id="who" hidden><span class="bar-clock" id="barClock"></span><span id="whoName"></span><button id="themeBtn" class="ghost theme-btn" type="button"><span class="tdot" aria-hidden="true"></span>Theme</button><button id="signOut" class="ghost" type="button">Sign out</button></div>
 </header>
@@ -674,6 +698,12 @@ body::before{display:none}   /* the halftone dots replace the old orange glow */
 </dialog>
 <div id="demoBar" class="demo" hidden>Demo with sample data. Nothing is saved.</div>
 <main>
+  <!-- Mac window controls for an open section: red/yellow go back to the start screen, green = full screen -->
+  <div class="winctl" role="group" aria-label="Window">
+    <a class="wc wc-close" href="#start" title="Close" aria-label="Close, back to the start screen"></a>
+    <a class="wc wc-min" href="#start" title="Minimize" aria-label="Minimize, back to the start screen"></a>
+    <button class="wc wc-full" type="button" title="Full screen" aria-label="Full screen"></button>
+  </div>
   <section id="screenMsg" class="center">
     <h1 id="msgTitle">Loading</h1>
     <p id="msgText"></p>
@@ -1206,10 +1236,20 @@ function route() {
   show('view' + v[0].toUpperCase() + v.slice(1));
   for (const a of document.querySelectorAll('#tabs a')) a.setAttribute('aria-current', a.dataset.tab === v ? 'page' : 'false');
   document.body.classList.toggle('at-start', v === 'start');
+  document.body.classList.toggle('in-view', v !== 'start');
   $('#barTitle').textContent = {start: '', home: 'Dashboard', calendar: 'Calendar', tasks: 'Tasks', admin: 'Admin', clients: 'Clients'}[v];
   render();
 }
 window.addEventListener('hashchange', route);
+// Window controls: green toggles full screen, Esc closes the open section (unless a dialog is open)
+$('.wc-full').addEventListener('click', () => {
+  if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {});
+});
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || !document.body.classList.contains('in-view') || document.querySelector('dialog[open]')) return;
+  if (e.target.closest && e.target.closest('input,select,textarea')) return;
+  location.hash = 'start';
+});
 // Halftone dot background (replaces the old orange glow)
 try { startDots($('#bgDots'), innerWidth < 700 ? {gain: .42, base: .05} : {gain: .6, base: .06}); } catch (e) { console.warn(e); }
 // Menu bar clock, Mac style: "Sat 12 Dec  4:20 PM"
