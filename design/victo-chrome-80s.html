@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>VICTO horizon chrome (preview)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+/* Classic horizon chrome: sky reflection on top, a hard dark horizon line, warm ground below,
+   bevelled edges and a faint rainbow sheen. Free fonts (Anton, Bebas Neue). Pure SVG, no images.
+   ?text=VICTO%20WORK and ?font=Bebas%20Neue change the preview. */
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{display:grid;grid-template-rows:1fr auto;background:#000;color:#ddd;font:500 14px/1.4 system-ui,sans-serif;overflow:hidden}
+.stage{display:grid;place-items:center;min-height:0}
+svg{width:min(94vw,1400px);height:auto;overflow:visible}
+text{font-size:280px;letter-spacing:4px}
+nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:18px 16px 26px}
+nav button{font:inherit;color:#eee;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:9px 16px;cursor:pointer}
+nav button[aria-pressed=true]{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.4)}
+@keyframes shine{from{transform:translateX(-1400px)}to{transform:translateX(1400px)}}
+#sweep{animation:shine 5.5s cubic-bezier(.5,0,.3,1) 1s infinite}
+@media (prefers-reduced-motion:reduce){#sweep{animation:none;opacity:0}}
+</style>
+</head>
+<body>
+<div class="stage">
+  <svg id="svg" viewBox="0 0 1400 440" role="img" aria-label="VICTO">
+    <defs>
+      <!-- the chrome reflection, top to bottom, measured on each letter's own height -->
+      <linearGradient id="horizon" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+        <stop offset="0" stop-color="#1f3f86"/>
+        <stop offset=".1" stop-color="#5b84cf"/>
+        <stop offset=".26" stop-color="#cfe0f7"/>
+        <stop offset=".4" stop-color="#ffffff"/>
+        <stop offset=".495" stop-color="#eef3fa"/>
+        <stop offset=".505" stop-color="#120e0b"/>
+        <stop offset=".58" stop-color="#3a2417"/>
+        <stop offset=".74" stop-color="#9a6a42"/>
+        <stop offset=".84" stop-color="#e2bf96"/>
+        <stop offset=".9" stop-color="#fff4e6"/>
+        <stop offset="1" stop-color="#b78a60"/>
+      </linearGradient>
+      <!-- faint rainbow sheen laid over the chrome -->
+      <linearGradient id="rainbow" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#ff4fd8" stop-opacity=".12"/>
+        <stop offset=".3" stop-color="#4fd2ff" stop-opacity=".0"/>
+        <stop offset=".55" stop-color="#7f6bff" stop-opacity=".12"/>
+        <stop offset=".8" stop-color="#4fffb0" stop-opacity=".0"/>
+        <stop offset="1" stop-color="#ff9a4f" stop-opacity=".12"/>
+      </linearGradient>
+      <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#8a96a8"/><stop offset=".52" stop-color="#2a221c"/><stop offset="1" stop-color="#d9c2a6"/>
+      </linearGradient>
+      <linearGradient id="glare" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+      </linearGradient>
+      <!-- bevel: lighting from a blurred copy of the letter shape, added on top of the colours -->
+      <filter id="bevel" x="-5%" y="-10%" width="110%" height="120%" color-interpolation-filters="sRGB">
+        <feGaussianBlur in="SourceAlpha" stdDeviation="3.2" result="h"/>
+        <feSpecularLighting in="h" surfaceScale="6" specularConstant="1.1" specularExponent="24" lighting-color="#fff" result="spec">
+          <feDistantLight azimuth="235" elevation="38"/>
+        </feSpecularLighting>
+        <feComposite in="spec" in2="SourceAlpha" operator="in" result="specIn"/>
+        <feDiffuseLighting in="h" surfaceScale="6" diffuseConstant="1.15" lighting-color="#fff" result="diff">
+          <feDistantLight azimuth="235" elevation="55"/>
+        </feDiffuseLighting>
+        <feBlend in="SourceGraphic" in2="diff" mode="multiply" result="shaded"/>
+        <feComposite in="specIn" in2="shaded" operator="arithmetic" k2=".7" k3="1" result="lit"/>
+        <feComposite in="lit" in2="SourceAlpha" operator="in"/>
+      </filter>
+      <clipPath id="clip"><use href="#face"/></clipPath>
+    </defs>
+    <g id="logo">
+      <!-- outer dark edge and a bright rim stroke behind the face -->
+      <use href="#face" stroke="#06070a" stroke-width="20" stroke-linejoin="round" fill="#06070a"/>
+      <use href="#face" stroke="url(#rim)" stroke-width="9" stroke-linejoin="round" fill="none"/>
+      <text id="face" x="700" y="220" text-anchor="middle" dominant-baseline="central" fill="url(#horizon)" filter="url(#bevel)">VICTO</text>
+      <g clip-path="url(#clip)">
+        <rect x="0" y="0" width="1400" height="440" fill="url(#rainbow)" style="mix-blend-mode:overlay"/>
+        <rect id="sweep" x="0" y="-40" width="260" height="520" fill="url(#glare)" transform="skewX(-20)" style="mix-blend-mode:soft-light"/>
+      </g>
+    </g>
+  </svg>
+</div>
+<nav aria-label="Font">
+  <button type="button" data-f="Anton" aria-pressed="true">Anton</button>
+  <button type="button" data-f="Bebas Neue">Bebas Neue (current VICTO font)</button>
+</nav>
+<script>
+const face = document.getElementById('face'), q = new URLSearchParams(location.search);
+if (q.get('text')) { face.textContent = q.get('text'); document.getElementById('svg').setAttribute('aria-label', q.get('text')); }
+function setFont(f) {
+  face.style.fontFamily = `"${f}", Impact, sans-serif`;
+  document.fonts.load(`100px "${f}"`).then(fit, fit);
+}
+function fit() {
+  face.removeAttribute('textLength');
+  if (face.getBBox().width > 1300) { face.setAttribute('textLength', 1300); face.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+}
+document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('nav button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  setFont(b.dataset.f);
+}));
+const first = [...document.querySelectorAll('nav button')].find(b => b.dataset.f === q.get('font')) || document.querySelector('nav button');
+first.click();
+</script>
+</body>
+</html>
