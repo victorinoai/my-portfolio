@@ -610,6 +610,10 @@ body.at-start .dock li:nth-child(6){animation-delay:.25s}body.at-start .dock li:
 #clientTable tfoot td{border-top:1px solid var(--line);padding-top:12px}
 .cteam{margin:4px 0 14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px 14px}
 .cteam legend{padding:0 6px;font-size:14px;color:var(--gray)}.cteam legend small{font-size:12px}
+.cmem{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cteam:has(.cpay){grid-template-columns:1fr}
+#dlg .cpay{width:120px;min-height:0;height:34px;padding:4px 10px;font-size:14px;text-align:right}
+.cnote{grid-column:1/-1;margin:4px 0 0;font-size:12.5px}
 .cteam .fld.inline{margin:0}.cteam .fld.inline span{color:var(--ink);font-size:14.5px}
 #dcDlg,#webDlg{width:min(1040px,95vw);max-height:92vh;padding:20px 22px;isolation:isolate;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
   border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 30px 80px rgba(0,0,0,.6)}
@@ -1200,6 +1204,7 @@ function demoApi() {
       {id:'c3', name:'Sample Pet Brand', lead_id:'u2', notes:'', active:true}],
     clientMembers: [{client_id:'c1', user_id:'u2'}, {client_id:'c1', user_id:'u3'}, {client_id:'c2', user_id:'u3'}],
     earnings: [{client_id:'c1', amount:85000}, {client_id:'c2', amount:42500}],
+    pay: [{client_id:'c1', user_id:'u2', amount:12000}, {client_id:'c1', user_id:'u3', amount:8000}, {client_id:'c2', user_id:'u3', amount:6500}],
     jobs: [
       {id:'j1', title:'Hook Test Pack: 3 hooks, 30s master', client_id:'c1', assignee_id:'u2', due_date:addDays(-2), status:'in_progress', notes:'Waiting on product shots'},
       {id:'j2', title:'UGC ad v2 captions and sound', client_id:'c2', assignee_id:'u3', due_date:addDays(0), status:'review', notes:''},
@@ -1249,7 +1254,7 @@ function demoApi() {
   // ?demo=staff previews the page as the sample employee (Ana)
   const as = new URLSearchParams(location.search).get('demo') === 'staff' ? db.people[1] : me;
   return {
-    load: async () => ({me:{...as}, people:db.people.map(x => ({...x})), clients:db.clients.map(x => ({...x})), jobs:db.jobs.filter(x => as === me || x.assignee_id === as.id).map(x => ({...x})), shifts:db.shifts.filter(x => as === me || x.user_id === as.id).map(x => ({...x})), daysOff:db.daysOff.filter(x => as === me || !x.user_id || x.user_id === as.id).map(x => ({...x})), notes:db.notes.filter(x => x.user_id === as.id).map(x => ({...x})), clientMembers:db.clientMembers.filter(x => as === me || x.user_id === as.id).map(x => ({...x})), earnings:as === me ? db.earnings.map(x => ({...x})) : null}),
+    load: async () => ({me:{...as}, people:db.people.map(x => ({...x})), clients:db.clients.map(x => ({...x})), jobs:db.jobs.filter(x => as === me || x.assignee_id === as.id).map(x => ({...x})), shifts:db.shifts.filter(x => as === me || x.user_id === as.id).map(x => ({...x})), daysOff:db.daysOff.filter(x => as === me || !x.user_id || x.user_id === as.id).map(x => ({...x})), notes:db.notes.filter(x => x.user_id === as.id).map(x => ({...x})), clientMembers:db.clientMembers.filter(x => as === me || x.user_id === as.id).map(x => ({...x})), earnings:as === me ? db.earnings.map(x => ({...x})) : null, pay:db.pay.filter(x => as === me || x.user_id === as.id).map(x => ({...x}))}),
     addDayOff: async r => up('daysOff', r),
     delDayOff: async id => { db.daysOff = db.daysOff.filter(x => x.id !== id); },
     checkIn: async planned_end => up('shifts', {user_id:as.id, work_date:todayStr(), start_at:new Date().toISOString(), planned_end, end_at:null}),
@@ -1260,6 +1265,7 @@ function demoApi() {
     delNote: async id => { db.notes = db.notes.filter(x => x.id !== id); },
     delJob: async id => { db.jobs = db.jobs.filter(x => x.id !== id); },
     saveClient: async r => up('clients', r),
+    setPay: async (cid, rows) => { db.pay = db.pay.filter(x => x.client_id !== cid).concat(rows.map(r => ({client_id: cid, ...r}))); },
     setEarning: async (cid, amount) => { db.earnings = db.earnings.filter(x => x.client_id !== cid).concat([{client_id: cid, amount}]); },
     setClientMembers: async (cid, ids) => { db.clientMembers = db.clientMembers.filter(x => x.client_id !== cid).concat(ids.map(u => ({client_id: cid, user_id: u}))); },
     delClient: async id => { db.clients = db.clients.filter(x => x.id !== id); db.jobs.forEach(j => { if (j.client_id === id) j.client_id = null; }); },
@@ -1300,13 +1306,19 @@ function sbApi(sb) {
       const cm = await sb.from('client_members').select('client_id,user_id');
       // Earnings are owner only (supabase/work-tracker-client-earnings.sql); everyone else gets nothing back.
       const er = await sb.from('client_earnings').select('client_id,amount');
-      return {me:chk(me), people:chk(people), clients:chk(clients), jobs:chk(jobs), shifts:sh.error ? null : sh.data, daysOff:off.error ? null : off.data, notes:nt.error ? null : nt.data, clientMembers:cm.error ? null : cm.data, earnings:er.error ? null : er.data};
+      // Salary per client (supabase/work-tracker-client-pay.sql): the owner gets everyone's, each person only their own.
+      const py = await sb.from('client_pay').select('client_id,user_id,amount');
+      return {me:chk(me), people:chk(people), clients:chk(clients), jobs:chk(jobs), shifts:sh.error ? null : sh.data, daysOff:off.error ? null : off.data, notes:nt.error ? null : nt.data, clientMembers:cm.error ? null : cm.data, earnings:er.error ? null : er.data, pay:py.error ? null : py.data};
     },
     saveJob: r => save('jobs', r),
     saveNote: r => save('notes', r),
     delNote: async id => chk(await sb.from('notes').delete().eq('id', id)),
     delJob: async id => chk(await sb.from('jobs').delete().eq('id', id)),
     saveClient: r => save('clients', r),
+    async setPay(cid, rows) {
+      chk(await sb.from('client_pay').delete().eq('client_id', cid));
+      if (rows.length) chk(await sb.from('client_pay').insert(rows.map(r => ({client_id: cid, ...r}))));
+    },
     setEarning: async (cid, amount) => chk(await sb.from('client_earnings').upsert({client_id: cid, amount, updated_at: new Date().toISOString()})),
     async setClientMembers(cid, ids) {
       chk(await sb.from('client_members').delete().eq('client_id', cid));
@@ -2277,6 +2289,8 @@ async function ntOpen(id) { if (ntSel && ntSel !== id) await ntDropIfEmpty(ntSel
 
 const PHP = n => { const v = Number(n || 0), d = Number.isInteger(v) ? 0 : 2; return '₱' + v.toLocaleString('en-PH', {minimumFractionDigits: d, maximumFractionDigits: d}); };
 const earning = id => { const e = (S.earnings || []).find(x => x.client_id === id); return e ? +e.amount : 0; };
+const payOf = (cid, uid) => { const r = (S.pay || []).find(x => x.client_id === cid && x.user_id === uid); return r ? +r.amount : 0; };
+const canSetPay = () => isOwner() && !!S.pay;
 const showEarn = () => isOwner() && !!S.earnings;   // earnings: owner only, other admins included
 const clientTeam = id => (S.clientMembers || []).filter(m => m.client_id === id).map(m => m.user_id);
 function renderClients() {
@@ -2289,13 +2303,14 @@ function renderClients() {
     const late = open.filter(j => j.due_date && j.due_date < t).length;
     const next = open.filter(j => j.due_date).sort(byDue)[0];
     const lead = c.lead_id ? pname(c.lead_id) : 'None';
-    const team = clientTeam(c.id).map(u => firstName(u)).filter(Boolean);
-    return `<tr><td><strong>${esc(c.name)}</strong></td><td>${esc(lead)}</td><td data-team>${team.length ? esc(team.join(', ')) : '<span class="muted">-</span>'}</td>
+    const team = clientTeam(c.id).map(u => esc(firstName(u)) + (canSetPay() && payOf(c.id, u) ? ` <span class="earn">${esc(PHP(payOf(c.id, u)))}</span>` : '')).filter(Boolean);
+    const mine = !isOwner() && S.pay ? payOf(c.id, S.me.id) : 0;
+    return `<tr><td><strong>${esc(c.name)}</strong></td><td>${esc(lead)}</td><td data-team>${team.length ? team.join(', ') : '<span class="muted">-</span>'}</td>${!isOwner() && S.pay ? `<td class="n earn">${mine ? esc(PHP(mine)) : '<span class="muted">-</span>'}</td>` : ''}
       ${showEarn() ? `<td class="n earn">${earning(c.id) ? esc(PHP(earning(c.id))) : '<span class="muted">-</span>'}</td>` : ''}
       <td data-admin>${isAdmin() ? `<button type="button" class="ghost" data-client="${esc(c.id)}">Edit</button>` : ''}</td></tr>`;
   }).join('');
   const total = S.clients.reduce((a, c) => a + earning(c.id), 0);
-  $('#clientTable').innerHTML = `<table class="stack"><thead><tr><th>Client</th><th>Lead</th><th data-team>Assigned to</th>${showEarn() ? '<th class="n">Earnings</th>' : ''}<th data-admin></th></tr></thead><tbody>${rows}</tbody>
+  $('#clientTable').innerHTML = `<table class="stack"><thead><tr><th>Client</th><th>Lead</th><th data-team>Assigned to</th>${!isOwner() && S.pay ? '<th class="n">Your pay</th>' : ''}${showEarn() ? '<th class="n">Earnings</th>' : ''}<th data-admin></th></tr></thead><tbody>${rows}</tbody>
     ${showEarn() ? `<tfoot><tr><td colspan="3"><strong>Total</strong></td><td class="n earn"><strong>${esc(PHP(total))}</strong></td><td data-admin></td></tr></tfoot>` : ''}</table>`;
 }
 
@@ -2358,7 +2373,7 @@ function clientDialog(c) {
     fld('Client name', `<input name="name" required maxlength="200" value="${esc(x.name)}">`) +
     fld('Lead on our side', `<select name="lead_id">${peopleOpts(x.lead_id)}</select>`) +
     (S.clientMembers ? `<fieldset class="cteam"><legend>Assigned to <small>(they can see this client)</small></legend>${S.people.filter(p => p.active).map(p =>
-      `<label class="fld inline"><input type="checkbox" name="m_${esc(p.id)}" value="1"${c && clientTeam(c.id).includes(p.id) ? ' checked' : ''}><span>${esc(p.full_name || p.email)}</span></label>`).join('')}</fieldset>`
+      `<div class="cmem"><label class="fld inline"><input type="checkbox" name="m_${esc(p.id)}" value="1"${c && clientTeam(c.id).includes(p.id) ? ' checked' : ''}><span>${esc(p.full_name || p.email)}</span></label>${canSetPay() ? `<input class="cpay" name="p_${esc(p.id)}" type="number" min="0" step="0.01" inputmode="decimal" placeholder="₱ pay" aria-label="Pay for ${esc(p.full_name || p.email)} (PHP)" value="${c && payOf(c.id, p.id) ? payOf(c.id, p.id) : ''}">` : ''}</div>`).join('')}${canSetPay() ? '<p class="muted cnote">Pay in PHP: only you set it; each person sees only their own.</p>' : ''}</fieldset>`
       : (isAdmin() ? '<p class="muted">To assign clients to people, run supabase/work-tracker-client-members.sql in Supabase.</p>' : '')) +
     (showEarn() ? fld('Earnings (PHP, only you see this)', `<input name="earning" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" value="${c && earning(c.id) ? earning(c.id) : ''}">`) : '') +
     fld('Notes', `<textarea name="notes" rows="3" maxlength="4000" placeholder="Contact, links, usage terms">${esc(x.notes)}</textarea>`),
@@ -2372,6 +2387,15 @@ function clientDialog(c) {
       if (showEarn() && amt !== earning(saved.id)) {
         await api.setEarning(saved.id, amt);
         S.earnings = S.earnings.filter(e => e.client_id !== saved.id).concat([{client_id: saved.id, amount: amt}]);
+      }
+      if (canSetPay()) {
+        const rows = Object.keys(f).filter(k => k.startsWith('p_') && f[k] !== '').map(k => ({user_id: k.slice(2), amount: Number(f[k])}));
+        if (rows.some(r => !isFinite(r.amount) || r.amount < 0)) throw new Error('Pay must be 0 or more');
+        const before = JSON.stringify((S.pay || []).filter(x => x.client_id === saved.id).map(x => [x.user_id, +x.amount]).sort());
+        if (before !== JSON.stringify(rows.map(r => [r.user_id, r.amount]).sort())) {
+          await api.setPay(saved.id, rows);
+          S.pay = S.pay.filter(x => x.client_id !== saved.id).concat(rows.map(r => ({client_id: saved.id, ...r})));
+        }
       }
       if (S.clientMembers && isAdmin()) {
         const ids = Object.keys(f).filter(k => k.startsWith('m_')).map(k => k.slice(2));
