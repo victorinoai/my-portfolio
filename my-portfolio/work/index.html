@@ -607,6 +607,7 @@ body.at-start .dock li:nth-child(6){animation-delay:.25s}body.at-start .dock li:
   .nt-main{display:none}.nt-app.reading .nt-side{display:none}.nt-app.reading .nt-main{display:flex}
   #ntApp .nt-back{display:inline-block}.nt-side{border-right:0;background:none}}
 .earn{white-space:nowrap;font-variant-numeric:tabular-nums;color:#30D158}.earn .muted{color:var(--gray)}
+.cl-line{display:block;line-height:1.55}
 #clientTable tfoot td{border-top:1px solid var(--line);padding-top:12px}
 .cteam{margin:4px 0 14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px 14px}
 .cteam legend{padding:0 6px;font-size:14px;color:var(--gray)}.cteam legend small{font-size:12px}
@@ -2294,24 +2295,28 @@ const canSetPay = () => isOwner() && !!S.pay;
 const showEarn = () => isOwner() && !!S.earnings;   // earnings: owner only, other admins included
 const clientTeam = id => (S.clientMembers || []).filter(m => m.client_id === id).map(m => m.user_id);
 function renderClients() {
-  const t = todayStr();
   const openAll = S.jobs.filter(j => j.status !== 'delivered').length;
   $('#clKick').textContent = S.clients.length + (S.clients.length === 1 ? ' client' : ' clients') + ' · ' + openAll + ' open ' + (openAll === 1 ? 'job' : 'jobs');
   if (!S.clients.length) { $('#clientTable').innerHTML = `<p class="empty">${isAdmin() ? 'No clients yet. Add one with Add client.' : 'No clients linked to your jobs yet.'}</p>`; return; }
+  // Columns: Client · Assigned to · Monthly salary · Earnings. The owner sees each person's salary on the line with their name;
+  // everyone else sees only their own salary (the database sends nothing more). Earnings: owner only.
+  const sal = !!S.pay, dash = '<span class="muted">-</span>';
+  let salTotal = 0;
   const rows = S.clients.map(c => {
-    const open = S.jobs.filter(j => j.client_id === c.id && j.status !== 'delivered');
-    const late = open.filter(j => j.due_date && j.due_date < t).length;
-    const next = open.filter(j => j.due_date).sort(byDue)[0];
-    const lead = c.lead_id ? pname(c.lead_id) : 'None';
-    const team = clientTeam(c.id).map(u => esc(firstName(u)) + (canSetPay() && payOf(c.id, u) ? ` <span class="earn">${esc(PHP(payOf(c.id, u)))}</span>` : '')).filter(Boolean);
-    const mine = !isOwner() && S.pay ? payOf(c.id, S.me.id) : 0;
-    return `<tr><td><strong>${esc(c.name)}</strong></td><td>${esc(lead)}</td><td data-team>${team.length ? team.join(', ') : '<span class="muted">-</span>'}</td>${!isOwner() && S.pay ? `<td class="n earn">${mine ? esc(PHP(mine)) : '<span class="muted">-</span>'}</td>` : ''}
-      ${showEarn() ? `<td class="n earn">${earning(c.id) ? esc(PHP(earning(c.id))) : '<span class="muted">-</span>'}</td>` : ''}
+    const team = clientTeam(c.id);
+    const names = team.length ? team.map(u => `<span class="cl-line">${esc(firstName(u))}</span>`).join('') : dash;
+    let salary = dash;
+    if (sal && isOwner()) {
+      const amts = team.map(u => payOf(c.id, u)); salTotal += amts.reduce((a, b) => a + b, 0);
+      if (team.length) salary = amts.map(a => `<span class="cl-line">${a ? esc(PHP(a)) : dash}</span>`).join('');
+    } else if (sal) { const mine = payOf(c.id, S.me.id); salTotal += mine; if (mine) salary = esc(PHP(mine)); }
+    return `<tr><td><strong>${esc(c.name)}</strong></td><td data-team>${names}</td>${sal ? `<td class="n earn">${salary}</td>` : ''}
+      ${showEarn() ? `<td class="n earn">${earning(c.id) ? esc(PHP(earning(c.id))) : dash}</td>` : ''}
       <td data-admin>${isAdmin() ? `<button type="button" class="ghost" data-client="${esc(c.id)}">Edit</button>` : ''}</td></tr>`;
   }).join('');
   const total = S.clients.reduce((a, c) => a + earning(c.id), 0);
-  $('#clientTable').innerHTML = `<table class="stack"><thead><tr><th>Client</th><th>Lead</th><th data-team>Assigned to</th>${!isOwner() && S.pay ? '<th class="n">Your pay</th>' : ''}${showEarn() ? '<th class="n">Earnings</th>' : ''}<th data-admin></th></tr></thead><tbody>${rows}</tbody>
-    ${showEarn() ? `<tfoot><tr><td colspan="3"><strong>Total</strong></td><td class="n earn"><strong>${esc(PHP(total))}</strong></td><td data-admin></td></tr></tfoot>` : ''}</table>`;
+  const foot = (sal || showEarn()) ? `<tfoot><tr><td colspan="2"><strong>Total</strong></td>${sal ? `<td class="n earn"><strong>${esc(PHP(salTotal))}</strong></td>` : ''}${showEarn() ? `<td class="n earn"><strong>${esc(PHP(total))}</strong></td>` : ''}<td data-admin></td></tr></tfoot>` : '';
+  $('#clientTable').innerHTML = `<table class="stack"><thead><tr><th>Client</th><th data-team>Assigned to</th>${sal ? '<th class="n">Monthly salary</th>' : ''}${showEarn() ? '<th class="n">Earnings</th>' : ''}<th data-admin></th></tr></thead><tbody>${rows}</tbody>${foot}</table>`;
 }
 
 // ---------- Dialog ----------
@@ -2373,7 +2378,7 @@ function clientDialog(c) {
     fld('Client name', `<input name="name" required maxlength="200" value="${esc(x.name)}">`) +
     fld('Lead on our side', `<select name="lead_id">${peopleOpts(x.lead_id)}</select>`) +
     (S.clientMembers ? `<fieldset class="cteam"><legend>Assigned to <small>(they can see this client)</small></legend>${S.people.filter(p => p.active).map(p =>
-      `<div class="cmem"><label class="fld inline"><input type="checkbox" name="m_${esc(p.id)}" value="1"${c && clientTeam(c.id).includes(p.id) ? ' checked' : ''}><span>${esc(p.full_name || p.email)}</span></label>${canSetPay() ? `<input class="cpay" name="p_${esc(p.id)}" type="number" min="0" step="0.01" inputmode="decimal" placeholder="₱ pay" aria-label="Pay for ${esc(p.full_name || p.email)} (PHP)" value="${c && payOf(c.id, p.id) ? payOf(c.id, p.id) : ''}">` : ''}</div>`).join('')}${canSetPay() ? '<p class="muted cnote">Pay in PHP: only you set it; each person sees only their own.</p>' : ''}</fieldset>`
+      `<div class="cmem"><label class="fld inline"><input type="checkbox" name="m_${esc(p.id)}" value="1"${c && clientTeam(c.id).includes(p.id) ? ' checked' : ''}><span>${esc(p.full_name || p.email)}</span></label>${canSetPay() ? `<input class="cpay" name="p_${esc(p.id)}" type="number" min="0" step="0.01" inputmode="decimal" placeholder="₱ monthly" aria-label="Monthly salary for ${esc(p.full_name || p.email)} (PHP)" value="${c && payOf(c.id, p.id) ? payOf(c.id, p.id) : ''}">` : ''}</div>`).join('')}${canSetPay() ? '<p class="muted cnote">Monthly salary in PHP: only you set it; each person sees only their own.</p>' : ''}</fieldset>`
       : (isAdmin() ? '<p class="muted">To assign clients to people, run supabase/work-tracker-client-members.sql in Supabase.</p>' : '')) +
     (showEarn() ? fld('Earnings (PHP, only you see this)', `<input name="earning" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" value="${c && earning(c.id) ? earning(c.id) : ''}">`) : '') +
     fld('Notes', `<textarea name="notes" rows="3" maxlength="4000" placeholder="Contact, links, usage terms">${esc(x.notes)}</textarea>`),
@@ -2390,7 +2395,7 @@ function clientDialog(c) {
       }
       if (canSetPay()) {
         const rows = Object.keys(f).filter(k => k.startsWith('p_') && f[k] !== '').map(k => ({user_id: k.slice(2), amount: Number(f[k])}));
-        if (rows.some(r => !isFinite(r.amount) || r.amount < 0)) throw new Error('Pay must be 0 or more');
+        if (rows.some(r => !isFinite(r.amount) || r.amount < 0)) throw new Error('Monthly salary must be 0 or more');
         const before = JSON.stringify((S.pay || []).filter(x => x.client_id === saved.id).map(x => [x.user_id, +x.amount]).sort());
         if (before !== JSON.stringify(rows.map(r => [r.user_id, r.amount]).sort())) {
           await api.setPay(saved.id, rows);
