@@ -2316,7 +2316,7 @@ function renderClients() {
   }).join('');
   const total = S.clients.reduce((a, c) => a + earning(c.id), 0);
   const foot = (sal || showEarn()) ? `<tfoot><tr><td colspan="2"><strong>Total</strong></td>${sal ? `<td class="n earn"><strong>${esc(PHP(salTotal))}</strong></td>` : ''}${showEarn() ? `<td class="n earn"><strong>${esc(PHP(total))}</strong></td>` : ''}<td data-admin></td></tr></tfoot>` : '';
-  $('#clientTable').innerHTML = `<table class="stack"><thead><tr><th>Client</th><th data-team>Assigned to</th>${sal ? '<th class="n">Monthly salary</th>' : ''}${showEarn() ? '<th class="n">Earnings</th>' : ''}<th data-admin></th></tr></thead><tbody>${rows}</tbody>${foot}</table>`;
+  $('#clientTable').innerHTML = `<table class="stack"><thead><tr><th>Client</th><th data-team>Assigned to</th>${sal ? '<th class="n">Monthly salary</th>' : ''}${showEarn() ? '<th class="n">Received</th>' : ''}<th data-admin></th></tr></thead><tbody>${rows}</tbody>${foot}</table>`;
 }
 
 // ---------- Dialog ----------
@@ -2380,12 +2380,12 @@ function clientDialog(c) {
     (S.clientMembers ? `<fieldset class="cteam"><legend>Assigned to <small>(they can see this client)</small></legend>${S.people.filter(p => p.active).map(p =>
       `<div class="cmem"><label class="fld inline"><input type="checkbox" name="m_${esc(p.id)}" value="1"${c && clientTeam(c.id).includes(p.id) ? ' checked' : ''}><span>${esc(p.full_name || p.email)}</span></label>${canSetPay() ? `<input class="cpay" name="p_${esc(p.id)}" type="number" min="0" step="0.01" inputmode="decimal" placeholder="₱ monthly" aria-label="Monthly salary for ${esc(p.full_name || p.email)} (PHP)" value="${c && payOf(c.id, p.id) ? payOf(c.id, p.id) : ''}">` : ''}</div>`).join('')}${canSetPay() ? '<p class="muted cnote">Monthly salary in PHP: only you set it; each person sees only their own.</p>' : ''}</fieldset>`
       : (isAdmin() ? '<p class="muted">To assign clients to people, run supabase/work-tracker-client-members.sql in Supabase.</p>' : '')) +
-    (showEarn() ? fld('Earnings (PHP, only you see this)', `<input name="earning" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" value="${c && earning(c.id) ? earning(c.id) : ''}">`) : '') +
+    (showEarn() ? fld('Received (PHP, only you see this)', `<input name="earning" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" value="${c && earning(c.id) ? earning(c.id) : ''}">`) : '') +
     fld('Notes', `<textarea name="notes" rows="3" maxlength="4000" placeholder="Contact, links, usage terms">${esc(x.notes)}</textarea>`),
     async f => {
       const row = {name:f.name.trim(), lead_id:f.lead_id || null, notes:f.notes || ''};
       const amt = f.earning === undefined || f.earning === '' ? 0 : Number(f.earning);
-      if (showEarn() && (!isFinite(amt) || amt < 0)) throw new Error('Earnings must be 0 or more');
+      if (showEarn() && (!isFinite(amt) || amt < 0)) throw new Error('Received must be 0 or more');
       if (!row.name) throw new Error('Client name is required');
       let saved;
       if (c) { row.id = c.id; saved = Object.assign(c, await api.saveClient(row)); } else { saved = await api.saveClient(row); S.clients.push(saved); }
