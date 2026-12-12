@@ -2281,11 +2281,9 @@ function renderClients() {
     const lead = c.lead_id ? pname(c.lead_id) : 'None';
     const team = clientTeam(c.id).map(u => firstName(u)).filter(Boolean);
     return `<tr><td><strong>${esc(c.name)}</strong></td><td>${esc(lead)}</td><td data-team>${team.length ? esc(team.join(', ')) : '<span class="muted">-</span>'}</td>
-      <td class="n">${open.length}${late ? ` <span style="color:var(--acc)">(${late} late)</span>` : ''}</td>
-      <td>${next ? esc(fmtDate(next.due_date)) + ' · ' + esc(rel(daysFrom(next.due_date))) : '-'}</td>
       <td data-admin>${isAdmin() ? `<button type="button" class="ghost" data-client="${esc(c.id)}">Edit</button>` : ''}</td></tr>`;
   }).join('');
-  $('#clientTable').innerHTML = `<table class="stack"><thead><tr><th>Client</th><th>Lead</th><th data-team>Assigned to</th><th class="n">Open jobs</th><th>Next deadline</th><th data-admin></th></tr></thead><tbody>${rows}</tbody></table>`;
+  $('#clientTable').innerHTML = `<table class="stack"><thead><tr><th>Client</th><th>Lead</th><th data-team>Assigned to</th><th data-admin></th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
 // ---------- Dialog ----------
