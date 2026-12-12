@@ -573,7 +573,12 @@ body.at-start .dock li:nth-child(6){animation-delay:.25s}body.at-start .dock li:
   nav#tabs.dock li,nav#tabs.dock li.far,nav#tabs.dock li.near,nav#tabs.dock li.hover{--w:min(68px,calc((100vw - 52px) / var(--n)))} }
 /* Discord panel: voice channels (live from the server widget) + text chat (WidgetBot embed) */
 .dock #dcVoiceCount{background:#23a55a}   /* green: people in voice now, not an alert */
-#dcDlg{width:min(1040px,95vw);max-height:92vh;padding:20px 22px}
+#dcDlg{width:min(1040px,95vw);max-height:92vh;padding:20px 22px;isolation:isolate;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 30px 80px rgba(0,0,0,.6)}
+/* Any backdrop-filter on an element that holds an iframe blurs its own content in Chromium, so the frost sits on a layer behind it */
+#dcDlg::after{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;pointer-events:none;
+  -webkit-backdrop-filter:blur(30px) saturate(170%) brightness(1.08);backdrop-filter:blur(30px) saturate(170%) brightness(1.08)}
+html.lite #dcDlg::after{display:none}
 .dc-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}.dc-head h2{font-size:22px;margin:0}
 .dc-open{color:#fff;text-decoration:none;font-weight:600;font-size:14px;padding:9px 16px;border-radius:999px;background:#5865F2}
 .dc-open:hover{background:#6b76f5}
@@ -1422,7 +1427,7 @@ if (window.lgGlass) {
   lgGlass.add($('.winctl'), {kind: 'btn', scale: 26, bez: 10});
   lgGlass.add($('.nav-back'), {kind: 'btn', scale: 30, bez: 12, rim: false});
   lgGlass.add($('#cc'), {kind: 'regular', scale: 90, bez: 24});
-  document.querySelectorAll('dialog').forEach(d => lgGlass.add(d, {kind: 'regular', scale: 90, bez: 26}));
+  document.querySelectorAll('dialog:not(#dcDlg)').forEach(d => lgGlass.add(d, {kind: 'regular', scale: 90, bez: 26}));
   lgGlass.add($('#toast'), {kind: 'regular', scale: 50, bez: 14});
 }
 // Halftone dot background (replaces the old orange glow)
