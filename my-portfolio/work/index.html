@@ -945,6 +945,8 @@ body.in-view :is(button.ghost,.theme-btn,input,select,textarea),dialog :is(butto
 #loginBtn:hover,#loginBtn:focus-visible{background:var(--acc)!important;border-color:var(--acc)!important;color:var(--on-acc,#fff)!important}
 #loginBtn:active{transform:scale(.94)}#loginBtn:disabled{opacity:.45}
 #screenLogin .note{margin:16px 0 0;min-height:1.4em;text-align:center}
+#capBox{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9999}
+#capBox.on{padding:10px;border-radius:16px;background:rgba(20,20,22,.92);box-shadow:0 10px 40px rgba(0,0,0,.5)}
 #screenLogin .auth-links{flex-direction:column;align-items:center;justify-content:center;gap:2px;margin:18px 0 0;font-size:15px}
 #screenLogin .auth-links a{color:var(--acc);padding:5px 0}
 #screenLogin .auth-links a:hover{text-decoration:underline;color:var(--acc)}
@@ -1044,6 +1046,7 @@ body.in-view :is(button.ghost,.theme-btn,input,select,textarea),dialog :is(butto
         <button type="submit" id="loginBtn" aria-label="Continue" title="Continue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>
       </form>
       <p id="loginNote" class="note" role="status"></p>
+      <div id="capBox" aria-live="polite"></div>
       <p class="auth-links">
         <a href="#" data-go="forgot" data-m="signin">Forgot password?</a>
         <a href="#" data-go="signup" data-m="signin">New to the team? Create an account</a>
@@ -1396,7 +1399,7 @@ function sbApi(sb) {
       const [a, si] = await Promise.all([sb.from('activity_log').select('*').order('at', {ascending:false}).limit(150), sb.rpc('owner_sign_ins')]);
       return {activity:a.error ? null : a.data, signIns:si.error ? null : si.data};
     },
-    resetPassword: async email => { const {error} = await sb.auth.resetPasswordForEmail(email, {redirectTo:location.origin + '/work'}); if (error) throw error; },
+    resetPassword: async email => { const captchaToken = await captcha(); const {error} = await sb.auth.resetPasswordForEmail(email, {redirectTo:location.origin + '/work', captchaToken}); if (error) throw error; },
     touchSeen: async () => { await sb.rpc('touch_seen'); },
     addDayOff: async r => chk(await sb.from('days_off').insert(r).select().single()),
     delDayOff: async id => chk(await sb.from('days_off').delete().eq('id', id)),
@@ -1487,6 +1490,34 @@ $('#themeToggle').addEventListener('click', () => {
 });
 $('#themeClose').addEventListener('click', () => $('#themeDlg').close());
 
+// CAPTCHA (Cloudflare Turnstile). Once it's switched on in Supabase, Supabase checks it on create account, sign-in and
+// password-reset emails. Without turnstileSiteKey in config.js this does nothing. Usually invisible: a tick box shows up
+// at the bottom of the screen only when Cloudflare isn't sure it's a person. Each token works once.
+let capLoad = null, capId = null, capWait = null;
+function captcha() {
+  const key = cfg.turnstileSiteKey;
+  if (!key) return Promise.resolve(undefined);
+  capLoad ||= new Promise((ok, bad) => {
+    const s = document.createElement('script');
+    s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; s.async = true;
+    s.onload = ok; s.onerror = () => { capLoad = null; bad(new Error('The security check did not load. Check your connection and try again.')); };
+    document.head.append(s);
+  });
+  return capLoad.then(() => new Promise((ok, bad) => {
+    const box = $('#capBox'), done = (fn, v) => { box.classList.remove('on'); const w = capWait; capWait = null; if (w) { clearTimeout(w.t); w[fn](v); } };
+    if (capWait) { clearTimeout(capWait.t); capWait.bad(new Error('Try again.')); }
+    capWait = {ok, bad, t: setTimeout(() => done('bad', new Error('The security check took too long. Try again.')), 120000)};
+    if (box.parentElement !== document.body) document.body.append(box);   // also used for Reset password inside the app
+    if (capId === null) capId = turnstile.render(box, {sitekey: key, appearance: 'interaction-only', execution: 'execute', theme: 'dark',
+      callback: t => done('ok', t),
+      'error-callback': () => { done('bad', new Error('The security check failed. Refresh the page and try again.')); return true; },
+      'expired-callback': () => {},
+      'before-interactive-callback': () => box.classList.add('on')});
+    else turnstile.reset(capId);
+    turnstile.execute(capId);
+  }));
+}
+
 // Sign-in screen modes: signin, signup, forgot, reset (new password after a reset link)
 const AUTH = {
   signin: ['Sign in to VICTO Work', 'Use your work email and password.', 'Sign in', 'Password'],
@@ -1555,24 +1586,24 @@ $('#loginForm').addEventListener('submit', async e => {
   btn.disabled = true; note('One moment...');
   try {
     if (mode === 'signin') {
-      const {error} = await auth.signInWithPassword({email, password:pw});
+      const {error} = await auth.signInWithPassword({email, password:pw, options:{captchaToken: await captcha()}});
       if (error) {
         if (/not confirmed/i.test(error.message)) {
           note('Confirm your email first: open the link we sent you. ', true);
           const r = document.createElement('button'); r.type = 'button'; r.textContent = 'Send it again';
-          r.onclick = async () => { const {error:x} = await auth.resend({type:'signup', email, options:{emailRedirectTo:back}}); note(x ? friendly(x) : 'Sent. Check your inbox.', !!x); };
+          r.onclick = async () => { let x; try { ({error:x} = await auth.resend({type:'signup', email, options:{emailRedirectTo:back, captchaToken: await captcha()}})); } catch (err) { x = err; } note(x ? friendly(x) : 'Sent. Check your inbox.', !!x); };
           $('#loginNote').append(r); return;
         }
         throw error;
       }
       note(''); // onAuthStateChange takes over
     } else if (mode === 'signup') {
-      const {data, error} = await auth.signUp({email, password:pw, options:{emailRedirectTo:back, data:{full_name:$('#aName').value.trim()}}});
+      const {data, error} = await auth.signUp({email, password:pw, options:{emailRedirectTo:back, captchaToken: await captcha(), data:{full_name:$('#aName').value.trim()}}});
       if (error) throw error;
       if (data.user && data.user.identities && data.user.identities.length === 0) { note('That email already has an account. Sign in, or use Forgot password.', true); return; }
       if (!data.session) note('Almost done. Open the link we sent to ' + email + ' to confirm it. Reb then approves your access.');
     } else if (mode === 'forgot') {
-      const {error} = await auth.resetPasswordForEmail(email, {redirectTo:back});
+      const {error} = await auth.resetPasswordForEmail(email, {redirectTo:back, captchaToken: await captcha()});
       if (error) throw error;
       note('If ' + email + ' has an account, a reset link is on its way.');
     } else if (mode === 'reset') {
