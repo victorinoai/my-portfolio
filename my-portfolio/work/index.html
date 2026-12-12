@@ -609,7 +609,25 @@ body.at-start .dock li:nth-child(6){animation-delay:.25s}body.at-start .dock li:
 .earn{white-space:nowrap;font-variant-numeric:tabular-nums;color:#30D158}.earn .muted{color:var(--gray)}
 .cl-line{display:block;line-height:1.55}
 .when{white-space:nowrap}
-.rcv{display:grid;grid-template-columns:1.2fr 1fr 1.2fr;gap:0 10px}
+.rcv{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+fieldset.cteam.rcvbox{display:block}
+.rcvbox > .fld{margin-bottom:10px}
+.plog{list-style:none;margin:2px 0 0;padding:0;max-height:180px;overflow:auto}
+.plog li{display:flex;align-items:center;gap:12px;padding:7px 2px;border-top:1px solid rgba(255,255,255,.08);font-size:14px}
+.plog li span{flex:1;white-space:nowrap}.plog li label{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--gray);cursor:pointer}
+.plog li:has(input:checked) :is(span,b){text-decoration:line-through;opacity:.5}
+.cl-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}
+.cl-bar:not(:has(:not([hidden]))){display:none}
+.cl-month{display:flex;align-items:center;gap:10px;font-weight:600}
+.cl-month span{min-width:150px;text-align:center}
+.cl-month .ghost,#clExport{min-height:0;height:34px;padding:0 14px;white-space:nowrap}
+.cl-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 16px}
+.cl-sum div{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:14px 18px;display:flex;flex-direction:column;gap:2px}
+.cl-sum span{font-size:13px;color:var(--gray)}.cl-sum b{font-size:22px;font-variant-numeric:tabular-nums}.cl-sum small{font-size:12.5px;color:var(--gray)}
+.cl-sum .neg{color:#FF453A}
+.paid{margin-left:8px;min-height:0;height:22px;padding:0 9px;border-radius:999px;font-size:11.5px;font-weight:600;background:rgba(255,255,255,.08);color:var(--gray);border:1px solid rgba(255,255,255,.12);box-shadow:none;vertical-align:1px;display:inline-flex;align-items:center}
+.paid.on{background:rgba(48,209,88,.16);color:#30D158;border-color:rgba(48,209,88,.35)}
+@media (max-width:560px){.cl-sum{gap:8px}.cl-sum div{padding:10px 12px;border-radius:14px}.cl-sum b{font-size:16px}.cl-sum span,.cl-sum small{font-size:11.5px}.cl-month span{min-width:0}}
 @media (max-width:560px){.rcv{grid-template-columns:1fr}}
 #clientTable tfoot td{border-top:1px solid var(--line);padding-top:12px}
 .cteam{margin:4px 0 14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px 14px}
@@ -1132,6 +1150,8 @@ body::before{display:none}   /* the halftone dots replace the old orange glow */
   </section>
   <section id="viewClients" hidden>
     <div class="head"><div><p class="kicker" id="clKick"></p><h1>Clients</h1></div><button id="addClient" type="button" data-admin>Add client</button></div>
+    <div class="cl-bar"><div id="clMonth" class="cl-month" hidden><button type="button" id="clPrev" class="ghost" aria-label="Previous month">&lsaquo;</button><span id="clMonthName"></span><button type="button" id="clNext" class="ghost" aria-label="Next month">&rsaquo;</button></div><button type="button" id="clExport" class="ghost" hidden>Export CSV</button></div>
+    <div id="clSum" class="cl-sum" hidden></div>
     <div id="clientTable"></div>
   </section>
 </main>
@@ -1208,6 +1228,8 @@ function demoApi() {
       {id:'c3', name:'Sample Pet Brand', lead_id:'u2', notes:'', active:true}],
     clientMembers: [{client_id:'c1', user_id:'u2'}, {client_id:'c1', user_id:'u3'}, {client_id:'c2', user_id:'u3'}],
     earnings: [{client_id:'c1', amount:85000, schedule:'monthly', received_on:'2026-12-05'}, {client_id:'c2', amount:42500, schedule:'weekly', received_on:'2026-12-11'}],
+    payments: [{id:'pm1', client_id:'c1', amount:85000, received_on:'2026-11-05'}, {id:'pm2', client_id:'c1', amount:85000, received_on:'2026-12-05'}, {id:'pm3', client_id:'c2', amount:21250, received_on:'2026-12-04'}, {id:'pm4', client_id:'c2', amount:21250, received_on:'2026-12-11'}],
+    paid: [{user_id:'u2', client_id:'c1', month:'2026-11-01', paid_on:'2026-11-30'}, {user_id:'u3', client_id:'c1', month:'2026-11-01', paid_on:'2026-11-30'}],
     pay: [{client_id:'c1', user_id:'u2', amount:12000}, {client_id:'c1', user_id:'u3', amount:8000}, {client_id:'c2', user_id:'u3', amount:6500}],
     jobs: [
       {id:'j1', title:'Hook Test Pack: 3 hooks, 30s master', client_id:'c1', assignee_id:'u2', due_date:addDays(-2), status:'in_progress', notes:'Waiting on product shots'},
@@ -1258,7 +1280,7 @@ function demoApi() {
   // ?demo=staff previews the page as the sample employee (Ana)
   const as = new URLSearchParams(location.search).get('demo') === 'staff' ? db.people[1] : me;
   return {
-    load: async () => ({me:{...as}, people:db.people.map(x => ({...x})), clients:db.clients.map(x => ({...x})), jobs:db.jobs.filter(x => as === me || x.assignee_id === as.id).map(x => ({...x})), shifts:db.shifts.filter(x => as === me || x.user_id === as.id).map(x => ({...x})), daysOff:db.daysOff.filter(x => as === me || !x.user_id || x.user_id === as.id).map(x => ({...x})), notes:db.notes.filter(x => x.user_id === as.id).map(x => ({...x})), clientMembers:db.clientMembers.filter(x => as === me || x.user_id === as.id).map(x => ({...x})), earnings:as === me ? db.earnings.map(x => ({...x})) : null, pay:db.pay.filter(x => as === me || x.user_id === as.id).map(x => ({...x}))}),
+    load: async () => ({me:{...as}, people:db.people.map(x => ({...x})), clients:db.clients.map(x => ({...x})), jobs:db.jobs.filter(x => as === me || x.assignee_id === as.id).map(x => ({...x})), shifts:db.shifts.filter(x => as === me || x.user_id === as.id).map(x => ({...x})), daysOff:db.daysOff.filter(x => as === me || !x.user_id || x.user_id === as.id).map(x => ({...x})), notes:db.notes.filter(x => x.user_id === as.id).map(x => ({...x})), clientMembers:db.clientMembers.filter(x => as === me || x.user_id === as.id).map(x => ({...x})), earnings:as === me ? db.earnings.map(x => ({...x})) : null, pay:db.pay.filter(x => as === me || x.user_id === as.id).map(x => ({...x})), payments:as === me ? db.payments.map(x => ({...x})) : null, paid:db.paid.filter(x => as === me || x.user_id === as.id).map(x => ({...x}))}),
     addDayOff: async r => up('daysOff', r),
     delDayOff: async id => { db.daysOff = db.daysOff.filter(x => x.id !== id); },
     checkIn: async planned_end => up('shifts', {user_id:as.id, work_date:todayStr(), start_at:new Date().toISOString(), planned_end, end_at:null}),
@@ -1269,6 +1291,9 @@ function demoApi() {
     delNote: async id => { db.notes = db.notes.filter(x => x.id !== id); },
     delJob: async id => { db.jobs = db.jobs.filter(x => x.id !== id); },
     saveClient: async r => up('clients', r),
+    addPayment: async r => { const x = {...r, id:'pm' + (n++)}; db.payments.push(x); return {...x}; },
+    delPayment: async id => { db.payments = db.payments.filter(x => x.id !== id); },
+    setPaid: async (r, on) => { db.paid = db.paid.filter(x => !(x.user_id === r.user_id && x.client_id === r.client_id && x.month === r.month)); if (on) db.paid.push({...r}); },
     setPay: async (cid, rows) => { db.pay = db.pay.filter(x => x.client_id !== cid).concat(rows.map(r => ({client_id: cid, ...r}))); },
     setEarning: async (cid, r) => { db.earnings = db.earnings.filter(x => x.client_id !== cid).concat([{client_id: cid, ...r}]); },
     setClientMembers: async (cid, ids) => { db.clientMembers = db.clientMembers.filter(x => x.client_id !== cid).concat(ids.map(u => ({client_id: cid, user_id: u}))); },
@@ -1312,13 +1337,22 @@ function sbApi(sb) {
       const er = await sb.from('client_earnings').select('*');
       // Salary per client (supabase/work-tracker-client-pay.sql): the owner gets everyone's, each person only their own.
       const py = await sb.from('client_pay').select('client_id,user_id,amount');
-      return {me:chk(me), people:chk(people), clients:chk(clients), jobs:chk(jobs), shifts:sh.error ? null : sh.data, daysOff:off.error ? null : off.data, notes:nt.error ? null : nt.data, clientMembers:cm.error ? null : cm.data, earnings:er.error ? null : er.data, pay:py.error ? null : py.data};
+      // Payment history (owner only) and salary paid per month (owner, or each person their own): supabase/work-tracker-client-payments.sql.
+      const pm = await sb.from('client_payments').select('*').order('received_on', {ascending: false});
+      const pd = await sb.from('salary_paid').select('*');
+      return {me:chk(me), people:chk(people), clients:chk(clients), jobs:chk(jobs), shifts:sh.error ? null : sh.data, daysOff:off.error ? null : off.data, notes:nt.error ? null : nt.data, clientMembers:cm.error ? null : cm.data, earnings:er.error ? null : er.data, pay:py.error ? null : py.data, payments:pm.error ? null : pm.data, paid:pd.error ? null : pd.data};
     },
     saveJob: r => save('jobs', r),
     saveNote: r => save('notes', r),
     delNote: async id => chk(await sb.from('notes').delete().eq('id', id)),
     delJob: async id => chk(await sb.from('jobs').delete().eq('id', id)),
     saveClient: r => save('clients', r),
+    addPayment: r => save('client_payments', r),
+    delPayment: async id => chk(await sb.from('client_payments').delete().eq('id', id)),
+    async setPaid(r, on) {
+      if (on) chk(await sb.from('salary_paid').upsert(r));
+      else chk(await sb.from('salary_paid').delete().eq('user_id', r.user_id).eq('client_id', r.client_id).eq('month', r.month));
+    },
     async setPay(cid, rows) {
       chk(await sb.from('client_pay').delete().eq('client_id', cid));
       if (rows.length) chk(await sb.from('client_pay').insert(rows.map(r => ({client_id: cid, ...r}))));
@@ -2293,37 +2327,90 @@ async function ntOpen(id) { if (ntSel && ntSel !== id) await ntDropIfEmpty(ntSel
 
 const PHP = n => { const v = Number(n || 0), d = Number.isInteger(v) ? 0 : 2; return '₱' + v.toLocaleString('en-PH', {minimumFractionDigits: d, maximumFractionDigits: d}); };
 const earnRow = id => (S.earnings || []).find(x => x.client_id === id) || {};
-const earning = id => +(earnRow(id).amount || 0);
 const SCHED = {weekly: 'Weekly', monthly: 'Monthly', once: 'One-time'};
 const fmtDay = d => d ? parse(d).toLocaleDateString(undefined, {month: 'short', day: 'numeric', year: 'numeric'}) : '';
 const payOf = (cid, uid) => { const r = (S.pay || []).find(x => x.client_id === cid && x.user_id === uid); return r ? +r.amount : 0; };
 const canSetPay = () => isOwner() && !!S.pay;
-const showEarn = () => isOwner() && !!S.earnings;   // earnings: owner only, other admins included
+const showEarn = () => isOwner() && !!S.earnings;   // money from clients: owner only, other admins included
+const showPays = () => isOwner() && !!S.payments;
 const clientTeam = id => (S.clientMembers || []).filter(m => m.client_id === id).map(m => m.user_id);
-function renderClients() {
-  const openAll = S.jobs.filter(j => j.status !== 'delivered').length;
-  $('#clKick').textContent = S.clients.length + (S.clients.length === 1 ? ' client' : ' clients') + ' · ' + openAll + ' open ' + (openAll === 1 ? 'job' : 'jobs');
-  if (!S.clients.length) { $('#clientTable').innerHTML = `<p class="empty">${isAdmin() ? 'No clients yet. Add one with Add client.' : 'No clients linked to your jobs yet.'}</p>`; return; }
-  // Columns: Client · Assigned to · Monthly salary · Earnings. The owner sees each person's salary on the line with their name;
-  // everyone else sees only their own salary (the database sends nothing more). Earnings: owner only.
-  const sal = !!S.pay, dash = '<span class="muted">-</span>';
-  let salTotal = 0;
-  const rows = S.clients.map(c => {
+// Clients page month (YYYY-MM): Received, Date received and salary Paid are per month.
+let clMonth = todayStr().slice(0, 7);
+const monthStart = () => clMonth + '-01';
+const monthName = m => parse(m + '-01').toLocaleDateString(undefined, {month: 'long', year: 'numeric'});
+const shiftMonth = (m, by) => { const d = parse(m + '-01'); d.setMonth(d.getMonth() + by); return ymd(d).slice(0, 7); };
+const paysIn = cid => (S.payments || []).filter(x => x.client_id === cid && x.received_on.slice(0, 7) === clMonth);
+const receivedIn = cid => paysIn(cid).reduce((a, x) => a + +x.amount, 0);
+const lastIn = cid => paysIn(cid).map(x => x.received_on).sort().pop() || '';
+const paidRow = (cid, uid) => (S.paid || []).find(x => x.client_id === cid && x.user_id === uid && x.month === monthStart());
+function clientMoney() {   // the numbers the table, summary and CSV share, for the chosen month
+  return S.clients.map(c => {
     const team = clientTeam(c.id);
+    const people = (isOwner() ? team : team.filter(u => u === S.me.id)).map(u => ({id: u, salary: payOf(c.id, u), paid: paidRow(c.id, u)}));
+    return {c, team, people, received: receivedIn(c.id), last: lastIn(c.id), sched: earnRow(c.id).schedule};
+  });
+}
+function renderClients() {
+  $('#clKick').textContent = S.clients.length + (S.clients.length === 1 ? ' client' : ' clients');
+  const monthUi = S.clients.length && (showPays() || S.paid);
+  $('#clMonth').hidden = !monthUi; $('#clExport').hidden = !(monthUi && isOwner());
+  $('#clMonthName').textContent = monthName(clMonth);
+  if (!S.clients.length) { $('#clSum').hidden = true; $('#clientTable').innerHTML = `<p class="empty">${isAdmin() ? 'No clients yet. Add one with Add client.' : 'No clients linked to your jobs yet.'}</p>`; return; }
+  // Columns: Client · Assigned to · Monthly salary · Received · How often · Date received.
+  // Salary: the owner sees everyone's and ticks Paid per month; everyone else sees only their own (the database sends nothing more).
+  // Received, How often, Date received and the payment history: owner only.
+  const sal = !!S.pay, rcv = showPays(), dash = '<span class="muted">-</span>';
+  const money = clientMoney();
+  let salTotal = 0, paidTotal = 0, rcvTotal = 0;
+  const paidBtn = (cid, p) => isOwner() && S.paid
+    ? `<button type="button" class="paid${p.paid ? ' on' : ''}" data-paid="${esc(cid)}|${esc(p.id)}" aria-pressed="${!!p.paid}" title="${p.paid ? 'Paid ' + esc(fmtDay(p.paid.paid_on)) + '. Click to mark not paid' : 'Mark paid for ' + esc(monthName(clMonth))}">${p.paid ? 'Paid' : 'Not paid'}</button>`
+    : (S.paid ? `<span class="paid ro${p.paid ? ' on' : ''}">${p.paid ? 'Paid ' + esc(fmtDay(p.paid.paid_on)) : 'Not paid yet'}</span>` : '');
+  const rows = money.map(({c, team, people, received, last, sched}) => {
     const names = team.length ? team.map(u => `<span class="cl-line">${esc(firstName(u))}</span>`).join('') : dash;
     let salary = dash;
-    if (sal && isOwner()) {
-      const amts = team.map(u => payOf(c.id, u)); salTotal += amts.reduce((a, b) => a + b, 0);
-      if (team.length) salary = amts.map(a => `<span class="cl-line">${a ? esc(PHP(a)) : dash}</span>`).join('');
-    } else if (sal) { const mine = payOf(c.id, S.me.id); salTotal += mine; if (mine) salary = esc(PHP(mine)); }
+    if (sal && people.length) {
+      people.forEach(p => { salTotal += p.salary; if (p.paid) paidTotal += p.salary; });
+      const lines = people.map(p => `<span class="cl-line">${p.salary ? esc(PHP(p.salary)) : dash}${p.salary ? paidBtn(c.id, p) : ''}</span>`);
+      salary = isOwner() ? lines.join('') : lines[0];
+    }
+    rcvTotal += received;
     return `<tr><td><strong>${esc(c.name)}</strong></td><td data-team>${names}</td>${sal ? `<td class="n earn">${salary}</td>` : ''}
-      ${showEarn() ? `<td class="n earn">${earning(c.id) ? esc(PHP(earning(c.id))) : dash}</td><td>${SCHED[earnRow(c.id).schedule] ? esc(SCHED[earnRow(c.id).schedule]) : dash}</td><td class="when">${earnRow(c.id).received_on ? esc(fmtDay(earnRow(c.id).received_on)) : dash}</td>` : ''}
+      ${rcv ? `<td class="n earn">${received ? esc(PHP(received)) : dash}</td><td>${SCHED[sched] ? esc(SCHED[sched]) : dash}</td><td class="when">${last ? esc(fmtDay(last)) : dash}</td>` : ''}
       <td data-admin>${isAdmin() ? `<button type="button" class="ghost" data-client="${esc(c.id)}">Edit</button>` : ''}</td></tr>`;
   }).join('');
-  const total = S.clients.reduce((a, c) => a + earning(c.id), 0);
-  const foot = (sal || showEarn()) ? `<tfoot><tr><td colspan="2"><strong>Total</strong></td>${sal ? `<td class="n earn"><strong>${esc(PHP(salTotal))}</strong></td>` : ''}${showEarn() ? `<td class="n earn"><strong>${esc(PHP(total))}</strong></td><td></td><td></td>` : ''}<td data-admin></td></tr></tfoot>` : '';
-  $('#clientTable').innerHTML = `<table class="stack"><thead><tr><th>Client</th><th data-team>Assigned to</th>${sal ? '<th class="n">Monthly salary</th>' : ''}${showEarn() ? '<th class="n">Received</th><th>How often</th><th>Date received</th>' : ''}<th data-admin></th></tr></thead><tbody>${rows}</tbody>${foot}</table>`;
+  const foot = (sal || rcv) ? `<tfoot><tr><td colspan="2"><strong>Total</strong></td>${sal ? `<td class="n earn"><strong>${esc(PHP(salTotal))}</strong></td>` : ''}${rcv ? `<td class="n earn"><strong>${esc(PHP(rcvTotal))}</strong></td><td></td><td></td>` : ''}<td data-admin></td></tr></tfoot>` : '';
+  $('#clientTable').innerHTML = `<table class="stack"><thead><tr><th>Client</th><th data-team>Assigned to</th>${sal ? '<th class="n">Monthly salary</th>' : ''}${rcv ? '<th class="n">Received</th><th>How often</th><th>Date received</th>' : ''}<th data-admin></th></tr></thead><tbody>${rows}</tbody>${foot}</table>`;
+  // Owner summary for the month: received from clients minus salaries = what VICTO keeps.
+  const sum = $('#clSum'); sum.hidden = !(rcv && sal);
+  if (!sum.hidden) sum.innerHTML = `<div><span>Received</span><b class="earn">${esc(PHP(rcvTotal))}</b></div><div><span>Salaries</span><b>${esc(PHP(salTotal))}</b><small>${esc(PHP(paidTotal))} paid</small></div><div><span>Kept</span><b class="${rcvTotal - salTotal < 0 ? 'neg' : 'earn'}">${rcvTotal - salTotal < 0 ? '−' : ''}${esc(PHP(Math.abs(rcvTotal - salTotal)))}</b></div>`;
 }
+$('#clPrev').addEventListener('click', () => { clMonth = shiftMonth(clMonth, -1); renderClients(); });
+$('#clNext').addEventListener('click', () => { clMonth = shiftMonth(clMonth, 1); renderClients(); });
+$('#clientTable').addEventListener('click', async e => {
+  const b = e.target.closest('[data-paid]'); if (!b || !isOwner()) return;
+  const [cid, uid] = b.dataset.paid.split('|'), was = paidRow(cid, uid), r = {user_id: uid, client_id: cid, month: monthStart(), paid_on: todayStr()};
+  b.disabled = true;
+  try {
+    await api.setPaid(r, !was);
+    S.paid = S.paid.filter(x => x !== was).concat(was ? [] : [r]);
+    renderClients(); toast(was ? 'Marked not paid' : 'Marked paid');
+  } catch (err) { b.disabled = false; toast('Not saved: ' + (err.message || err), true); }
+});
+// CSV for bookkeeping: the chosen month's table, then that month's payments. Cells that start like a formula are made plain text.
+const csvCell = v => { let t = String(v ?? ''); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+$('#clExport').addEventListener('click', () => {
+  const out = [['VICTO clients', monthName(clMonth)], [], ['Client', 'Person', 'Monthly salary (PHP)', 'Salary paid on', 'Received this month (PHP)', 'How often', 'Last received']];
+  clientMoney().forEach(({c, people, received, last, sched}) => {
+    const ps = people.length ? people : [null];
+    ps.forEach((p, i) => out.push([c.name, p ? pname(p.id) : '', p ? p.salary : '', p && p.paid ? p.paid.paid_on : '', i ? '' : received, i ? '' : (SCHED[sched] || ''), i ? '' : last]));
+  });
+  out.push([], ['Payments received', monthName(clMonth)], ['Date', 'Client', 'Amount (PHP)']);
+  (S.payments || []).filter(x => x.received_on.slice(0, 7) === clMonth).sort((a, b) => a.received_on.localeCompare(b.received_on))
+    .forEach(x => out.push([x.received_on, (S.clients.find(c => c.id === x.client_id) || {}).name || '', x.amount]));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['﻿' + out.map(r => r.map(csvCell).join(',')).join('\r\n')], {type: 'text/csv'}));
+  a.download = 'victo-clients-' + clMonth + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
 
 // ---------- Dialog ----------
 let onSave = null, onDel = null;
@@ -2386,21 +2473,28 @@ function clientDialog(c) {
     (S.clientMembers ? `<fieldset class="cteam"><legend>Assigned to <small>(they can see this client)</small></legend>${S.people.filter(p => p.active).map(p =>
       `<div class="cmem"><label class="fld inline"><input type="checkbox" name="m_${esc(p.id)}" value="1"${c && clientTeam(c.id).includes(p.id) ? ' checked' : ''}><span>${esc(p.full_name || p.email)}</span></label>${canSetPay() ? `<input class="cpay" name="p_${esc(p.id)}" type="number" min="0" step="0.01" inputmode="decimal" placeholder="₱ monthly" aria-label="Monthly salary for ${esc(p.full_name || p.email)} (PHP)" value="${c && payOf(c.id, p.id) ? payOf(c.id, p.id) : ''}">` : ''}</div>`).join('')}${canSetPay() ? '<p class="muted cnote">Monthly salary in PHP: only you set it; each person sees only their own.</p>' : ''}</fieldset>`
       : (isAdmin() ? '<p class="muted">To assign clients to people, run supabase/work-tracker-client-members.sql in Supabase.</p>' : '')) +
-    (showEarn() ? `<div class="rcv">${fld('Received (PHP)', `<input name="earning" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" value="${c && earning(c.id) ? earning(c.id) : ''}">`)}
+    (showEarn() ? `<fieldset class="cteam rcvbox"><legend>Received <small>(only you see this)</small></legend>
       ${fld('How often', `<select name="schedule"><option value="">-</option>${Object.entries(SCHED).map(([k, v]) => `<option value="${k}"${c && earnRow(c.id).schedule === k ? ' selected' : ''}>${v}</option>`).join('')}</select>`)}
-      ${fld('Date received', `<input name="received_on" type="date" value="${c && earnRow(c.id).received_on ? esc(earnRow(c.id).received_on) : ''}">`)}<p class="muted cnote">Only you see Received, How often and Date received.</p></div>` : '') +
+      ${showPays() ? `<div class="rcv">${fld('Add payment (PHP)', `<input name="new_amt" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0">`)}${fld('Date received', `<input name="new_date" type="date" value="${todayStr()}">`)}</div>
+      ${c && S.payments.some(x => x.client_id === c.id) ? `<ul class="plog">${S.payments.filter(x => x.client_id === c.id).sort((a, b) => b.received_on.localeCompare(a.received_on)).map(x =>
+        `<li><span>${esc(fmtDay(x.received_on))}</span><b class="earn">${esc(PHP(x.amount))}</b><label><input type="checkbox" name="del_${esc(x.id)}" value="1"> Remove</label></li>`).join('')}</ul>` : '<p class="muted cnote">No payments yet.</p>'}` : ''}</fieldset>` : '') +
     fld('Notes', `<textarea name="notes" rows="3" maxlength="4000" placeholder="Contact, links, usage terms">${esc(x.notes)}</textarea>`),
     async f => {
       const row = {name:f.name.trim(), lead_id:f.lead_id || null, notes:f.notes || ''};
-      const amt = f.earning === undefined || f.earning === '' ? 0 : Number(f.earning);
-      if (showEarn() && (!isFinite(amt) || amt < 0)) throw new Error('Received must be 0 or more');
+      const amt = f.new_amt === undefined || f.new_amt === '' ? 0 : Number(f.new_amt);
+      if (showPays() && (!isFinite(amt) || amt < 0)) throw new Error('Payment must be more than 0');
+      if (showPays() && amt > 0 && !f.new_date) throw new Error('Pick the date the payment was received');
       if (!row.name) throw new Error('Client name is required');
       let saved;
       if (c) { row.id = c.id; saved = Object.assign(c, await api.saveClient(row)); } else { saved = await api.saveClient(row); S.clients.push(saved); }
-      const er = {amount: amt, schedule: f.schedule || null, received_on: f.received_on || null}, old = earnRow(saved.id);
-      if (showEarn() && (amt !== earning(saved.id) || er.schedule !== (old.schedule || null) || er.received_on !== (old.received_on || null))) {
-        await api.setEarning(saved.id, er);
-        S.earnings = S.earnings.filter(e => e.client_id !== saved.id).concat([{client_id: saved.id, ...er}]);
+      const sched = f.schedule || null, old = earnRow(saved.id);
+      if (showEarn() && sched !== (old.schedule || null)) {
+        await api.setEarning(saved.id, {schedule: sched});
+        S.earnings = S.earnings.filter(e => e.client_id !== saved.id).concat([{...old, client_id: saved.id, schedule: sched}]);
+      }
+      if (showPays()) {
+        for (const id of Object.keys(f).filter(k => k.startsWith('del_')).map(k => k.slice(4))) { await api.delPayment(id); S.payments = S.payments.filter(x => x.id !== id); }
+        if (amt > 0) S.payments.push(await api.addPayment({client_id: saved.id, amount: amt, received_on: f.new_date}));
       }
       if (canSetPay()) {
         const rows = Object.keys(f).filter(k => k.startsWith('p_') && f[k] !== '').map(k => ({user_id: k.slice(2), amount: Number(f[k])}));
