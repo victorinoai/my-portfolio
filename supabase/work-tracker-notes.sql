@@ -24,8 +24,12 @@ create policy notes_own on public.notes for all to authenticated
 -- updated_at changes only when the text changes (pinning keeps the date), and a note can't be moved to someone else.
 create or replace function public.notes_touch() returns trigger language plpgsql as $$
 begin
-  if tg_op = 'INSERT' or new.body is distinct from old.body then new.updated_at := now(); else new.updated_at := old.updated_at; end if;
-  if tg_op = 'UPDATE' then new.user_id := old.user_id; end if;
+  if tg_op = 'INSERT' then
+    new.updated_at := now();
+  else
+    new.user_id := old.user_id;
+    if new.body is distinct from old.body then new.updated_at := now(); else new.updated_at := old.updated_at; end if;
+  end if;
   return new;
 end $$;
 drop trigger if exists notes_touch on public.notes;
