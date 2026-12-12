@@ -125,6 +125,7 @@ body.out main{min-height:calc(100vh - 40px);display:grid;align-content:center}
 .auth-mark{margin:0;line-height:.79}
 .auth-mark span{display:block}
 .auth-mark .chrome{font-size:clamp(84px,10vw,140px)}
+.auth-logo{display:block;width:clamp(230px,23vw,320px);height:auto;filter:drop-shadow(0 10px 24px rgba(0,0,0,.45))}
 .auth-mark .accent{font-size:clamp(66px,7.6vw,108px);margin-top:6px}
 .auth-days{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .auth-days li{font:18px/1 var(--ff-d);letter-spacing:.06em;color:var(--gray);padding:10px 8px 14px;border:1px solid var(--line);border-radius:10px;background:color-mix(in srgb,var(--bg) 50%,transparent)}
@@ -143,7 +144,7 @@ body.out main{min-height:calc(100vh - 40px);display:grid;align-content:center}
 @media (max-width:760px){
   .auth{grid-template-columns:1fr;margin-top:0}
   .auth-art{gap:14px;padding:26px 24px;border-right:0;border-bottom:1px solid var(--line)}
-  .auth-mark .chrome{font-size:76px}.auth-mark .accent{font-size:58px}
+  .auth-mark .chrome{font-size:76px}.auth-mark .accent{font-size:58px}.auth-logo{width:170px}
   .auth-days{display:none}
   .auth-card{padding:26px 24px}
 }
@@ -927,7 +928,7 @@ body::before{display:none}   /* the halftone dots replace the old orange glow */
 
   <section id="screenLogin" class="auth" hidden>
     <div class="auth-art">
-      <p class="auth-mark" aria-hidden="true"><span class="chrome">VICTO</span><span class="accent">Work</span></p>
+      <p class="auth-mark"><img class="auth-logo" src="/work/victo-chrome.webp" alt="VICTO" width="1132" height="638"><span class="accent">Work</span></p>
       <ul class="auth-days" aria-hidden="true"><li>Mon</li><li>Tue</li><li class="on">Wed</li><li>Thu</li><li>Fri</li></ul>
       <div class="theme-wrap">
         <button type="button" class="ghost theme-btn" id="themeToggle" aria-expanded="false" aria-controls="loginThemes"><span class="tdot" aria-hidden="true"></span>Theme<span class="chev" aria-hidden="true"></span></button>
