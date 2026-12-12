@@ -999,7 +999,7 @@ body::before{display:none}   /* the halftone dots replace the old orange glow */
         </div>
       </div>
     </div>
-    <ul class="legend" aria-label="Legend"><li><i class="k-work"></i>Workday</li><li><i class="k-rest"></i>Regular day off</li><li><i class="k-holiday"></i>Holiday</li><li><i class="k-leave"></i>Leave</li><li><i class="k-sick"></i>Sick</li><li><i class="k-off"></i>Day off</li></ul>
+    <ul class="legend" aria-label="Legend"><li><i class="k-work"></i>Workday</li><li><i class="k-rest"></i>Regular day off</li><li><i class="k-off"></i>Day off</li></ul>
     <div class="cal" id="cal"></div>
     <section class="panel" id="calDay" aria-live="polite"></section>
   </section>
@@ -1166,14 +1166,12 @@ function demoApi() {
       {id:'j9', title:'Hook swipe file update', client_id:'c1', assignee_id:'u2', due_date:null, status:'todo', notes:''},
       {id:'j10', title:'Hook B re-cut with new VO', client_id:'c1', assignee_id:'u2', due_date:addDays(0), status:'delivered', notes:'', updated_at:new Date().toISOString()}]
   };
-  // Sample days off (relative to today) and two December holidays
+  // Sample days off (relative to today)
   const y = new Date().getFullYear();
   db.daysOff = [
-    {id:'d1', user_id:null, day:y + '-12-25', kind:'holiday', note:'Christmas Day'},
-    {id:'d2', user_id:null, day:y + '-12-30', kind:'holiday', note:'Rizal Day'},
-    {id:'d3', user_id:'u2', day:addDays(5), kind:'leave', note:'Family trip'},
-    {id:'d4', user_id:'u2', day:addDays(6), kind:'leave', note:'Family trip'},
-    {id:'d5', user_id:'u3', day:addDays(-1), kind:'sick', note:''}];
+    {id:'d3', user_id:'u2', day:addDays(5), kind:'off', note:'Family trip'},
+    {id:'d4', user_id:'u2', day:addDays(6), kind:'off', note:'Family trip'},
+    {id:'d5', user_id:'u3', day:addDays(-1), kind:'off', note:''}];
   // Sample check-ins, relative to now so the demo always looks like a working day
   const ago = m => new Date(Date.now() - m * 6e4).toISOString();
   db.shifts = [
@@ -1736,12 +1734,11 @@ const KIND = {holiday:'Holiday', leave:'Leave', sick:'Sick', off:'Day off', rest
 let calOff = 0, calSel = null;
 const isoDow = d => String((parse(d).getDay() + 6) % 7 + 1);
 const worksOn = (p, d) => (p.work_days ?? '12345').includes(isoDow(d));
-// What a day is for one person: a holiday or their own day off wins over their weekly pattern
+// What a day is for one person: their own day off wins over their weekly pattern.
+// The calendar has one kind of day off now; older Leave and Sick entries show as Day off, older team holidays are not shown.
 function dayFor(p, d) {
-  const e = (S.daysOff || []).filter(x => x.day === d && (!x.user_id || x.user_id === p.id));
-  const own = e.find(x => x.user_id), hol = e.find(x => !x.user_id);
-  if (own) return {kind:own.kind, note:own.note, entry:own};
-  if (hol) return {kind:'holiday', note:hol.note, entry:hol};
+  const own = (S.daysOff || []).find(x => x.day === d && x.user_id === p.id);
+  if (own) return {kind:'off', note:own.note, entry:own};
   return {kind:worksOn(p, d) ? 'work' : 'rest'};
 }
 function fillCalWho() {
@@ -1767,7 +1764,7 @@ function renderCal() {
   const team = S.people.filter(x => x.active);
   const start = new Date(y, m, 1 - (first.getDay() + 6) % 7), last = new Date(y, m + 1, 0).getDate();
   const weeks = Math.ceil(((first.getDay() + 6) % 7 + last) / 7);
-  let html = DAYN.map(n => `<div class="dh">${n}</div>`).join(''), work = 0, offs = 0, hols = 0;
+  let html = DAYN.map(n => `<div class="dh">${n}</div>`).join(''), work = 0, offs = 0;
   for (let i = 0; i < weeks * 7; i++) {
     const dt = new Date(start); dt.setDate(start.getDate() + i);
     const d = ymd(dt), inMonth = dt.getMonth() === m;
@@ -1776,41 +1773,36 @@ function renderCal() {
       const x = dayFor(p, d); kind = x.kind;
       if (kind === 'work') label = ''; else tag = x.note ? KIND[kind] + ': ' + x.note : KIND[kind];
       if (kind === 'rest') { tag = ''; label = 'Off'; }
-      if (inMonth) { if (kind === 'work') work++; else if (kind === 'holiday') hols++; else offs++; }
+      if (inMonth) { if (kind === 'work') work++; else offs++; }
       dots = kind === 'work' ? '' : `<i class="k-${kind}"></i>`;
     } else {
-      const hol = (S.daysOff || []).find(x => x.day === d && !x.user_id);
-      const out = team.map(q => [q, dayFor(q, d)]).filter(([, x]) => x.kind !== 'work');
-      kind = hol ? 'holiday' : 'work';
-      if (hol) { tag = hol.note || 'Holiday'; if (inMonth) hols++; }
-      const away = out.filter(([, x]) => x.kind !== 'holiday');
+      const away = team.map(q => [q, dayFor(q, d)]).filter(([, x]) => x.kind !== 'work');
+      kind = 'work';
       const rest = away.filter(([, x]) => x.kind === 'rest');
-      if (rest.length && !hol) label = 'Off: ' + rest.map(([q]) => (q.full_name || q.email).split(/\s+/)[0]).join(', ');
+      if (rest.length) label = 'Off: ' + rest.map(([q]) => (q.full_name || q.email).split(/\s+/)[0]).join(', ');
       const special = away.filter(([, x]) => x.kind !== 'rest');
-      if (special.length && !hol) { kind = special[0][1].kind; tag = special.map(([q, x]) => (q.full_name || q.email).split(/\s+/)[0] + ' · ' + KIND[x.kind]).join(', '); }
-      dots = (hol ? '<i class="k-holiday"></i>' : '') + special.map(([, x]) => `<i class="k-${x.kind}"></i>`).join('');
-      if (inMonth && special.length && !hol) offs += special.length;
+      if (special.length) { kind = 'off'; tag = special.map(([q]) => (q.full_name || q.email).split(/\s+/)[0] + ' · ' + KIND.off).join(', '); }
+      dots = special.map(() => '<i class="k-off"></i>').join('');
+      if (inMonth) offs += special.length;
     }
     const cls = ['cd', 'k-' + kind, inMonth ? '' : 'out', d === t ? 'today' : '', d === calSel ? 'sel' : ''].join(' ');
     html += `<button type="button" class="${cls}" data-cday="${d}" aria-label="${esc(parse(d).toLocaleDateString(undefined, {weekday:'long', month:'long', day:'numeric'}))}: ${esc(tag || label || KIND[kind])}">
       <span class="n">${dt.getDate()}</span>${tag ? `<span class="ctag k-${kind}">${esc(tag)}</span>` : ''}${label ? `<span class="l">${esc(label)}</span>` : ''}<span class="dots">${dots}</span></button>`;
   }
   el.innerHTML = html;
-  $('#calKick').textContent = p ? (p.id === S.me.id ? 'Your workdays and days off' : (p.full_name || p.email) + ': workdays and days off') : 'Whole team: holidays and who is off';
-  $('#calSum').innerHTML = p ? `<span><b>${work}</b>workdays</span><span><b>${offs}</b>days off</span><span><b>${hols}</b>holidays</span>`
-    : `<span><b>${hols}</b>holidays</span><span><b>${offs}</b>leave and days off</span>`;
+  $('#calKick').textContent = p ? (p.id === S.me.id ? 'Your workdays and days off' : (p.full_name || p.email) + ': workdays and days off') : 'Whole team: who is off';
+  $('#calSum').innerHTML = p ? `<span><b>${work}</b>workdays</span><span><b>${offs}</b>days off</span>`
+    : `<span><b>${offs}</b>days off</span>`;
   renderCalDay();
 }
 
 function renderCalDay() {
   const box = $('#calDay'), d = calSel;
-  if (!d) { box.innerHTML = `<p class="muted">Tap a day to see who is working.${isAdmin() ? ' You can add a holiday or day off there.' : ''}</p>`; return; }
+  if (!d) { box.innerHTML = `<p class="muted">Tap a day to see who is working.${isAdmin() ? ' You can add a day off there.' : ''}</p>`; return; }
   const who = isAdmin() ? $('#calWho').value : S.me.id;
   const ppl = who ? [person(who) || S.me] : S.people.filter(x => x.active);
   const rows = ppl.map(q => { const x = dayFor(q, d); return `<li><i class="k-${x.kind}"></i><span><b>${esc(q.full_name || q.email)}</b> · ${esc(KIND[x.kind])}${x.note ? ': ' + esc(x.note) : ''}</span>${isAdmin() && x.entry ? `<button type="button" class="ghost" data-deloff="${esc(x.entry.id)}">Remove</button>` : ''}</li>`; });
-  const hol = (S.daysOff || []).find(x => x.day === d && !x.user_id);
   box.innerHTML = `<h2 class="sect">${esc(parse(d).toLocaleDateString(undefined, {weekday:'long', month:'long', day:'numeric'}))}</h2>
-    ${hol ? `<p class="muted" style="margin-bottom:10px">Team holiday: <b>${esc(hol.note || 'Holiday')}</b>${isAdmin() ? ` <button type="button" class="ghost" data-deloff="${esc(hol.id)}" style="min-height:30px;padding:0 10px;margin-left:6px">Remove</button>` : ''}</p>` : ''}
     <ul class="offl">${rows.join('')}</ul>${isAdmin() ? `<button type="button" data-addoff="${d}">Add day off on this date</button>` : ''}`;
 }
 
@@ -1818,13 +1810,12 @@ function dayOffDialog(d) {
   const ppl = S.people.filter(x => x.active);
   openDlg('Add day off',
     fld('Date', `<input type="date" name="day" required value="${esc(d || todayStr())}">`) +
-    fld('Who', `<select name="user_id"><option value="">Whole team (holiday)</option>${ppl.map(q => `<option value="${esc(q.id)}"${q.id === $('#calWho').value ? ' selected' : ''}>${esc(q.full_name || q.email)}</option>`).join('')}</select>`) +
-    fld('Type', `<select name="kind"><option value="leave">Leave</option><option value="sick">Sick</option><option value="off">Day off</option></select>`) +
-    fld('Note (optional)', `<input name="note" maxlength="200" placeholder="e.g. Christmas Day, family trip">`) +
-    '<p class="muted">Whole team = a holiday for everyone; the type is ignored.</p>',
+    fld('Who', `<select name="user_id" required><option value="">Pick someone</option>${ppl.map(q => `<option value="${esc(q.id)}"${q.id === $('#calWho').value ? ' selected' : ''}>${esc(q.full_name || q.email)}</option>`).join('')}</select>`) +
+    fld('Note (optional)', `<input name="note" maxlength="200" placeholder="e.g. family trip">`),
     async f => {
       if (!f.day) throw new Error('Pick a date');
-      const row = {day:f.day, user_id:f.user_id || null, kind:f.user_id ? f.kind : 'holiday', note:(f.note || '').trim()};
+      if (!f.user_id) throw new Error('Pick who is off');
+      const row = {day:f.day, user_id:f.user_id, kind:'off', note:(f.note || '').trim()};
       S.daysOff.push(await api.addDayOff(row)); calSel = f.day;
     });
 }
