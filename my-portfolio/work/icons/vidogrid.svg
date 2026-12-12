@@ -1,0 +1,34 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- VidoGrid — AI video & image studio. A 2×2 media grid on a brand-lime tile:
+       a video tile (play), an image tile (sun + mountains), two empty slots, and
+       an AI sparkle at the centre where the tiles meet. Lime + ink only. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#d6ff5c"/>
+      <stop offset="1" stop-color="#b4f000"/>
+    </linearGradient>
+    <clipPath id="imageClip">
+      <rect x="268" y="268" width="188" height="188" rx="48"/>
+    </clipPath>
+  </defs>
+
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+
+  <!-- Empty slots -->
+  <rect x="268" y="56" width="188" height="188" rx="48" fill="#0a0b0d" fill-opacity="0.16"/>
+  <rect x="56" y="268" width="188" height="188" rx="48" fill="#0a0b0d" fill-opacity="0.16"/>
+
+  <!-- Video tile -->
+  <rect x="56" y="56" width="188" height="188" rx="48" fill="#0a0b0d"/>
+  <path d="M131 114 L131 186 L193 150 Z" fill="#c8ff2e" stroke="#c8ff2e" stroke-width="20" stroke-linejoin="round"/>
+
+  <!-- Image tile -->
+  <rect x="268" y="268" width="188" height="188" rx="48" fill="#0a0b0d"/>
+  <g clip-path="url(#imageClip)">
+    <circle cx="326" cy="323" r="19" fill="#c8ff2e"/>
+    <path d="M260 464 L260 431 L336 358 L376 398 L403 373 L464 431 L464 464 Z" fill="#c8ff2e"/>
+  </g>
+
+  <!-- AI sparkle where the tiles meet (lime stroke cuts it out of the tiles) -->
+  <path d="M256 174 C266 231 281 246 338 256 C281 266 266 281 256 338 C246 281 231 266 174 256 C231 246 246 231 256 174 Z" fill="#0a0b0d" stroke="#c8ff2e" stroke-width="16" stroke-linejoin="round" paint-order="stroke"/>
+</svg>
