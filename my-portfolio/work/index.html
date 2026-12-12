@@ -848,6 +848,47 @@ html.lite .dock ul{background:rgba(40,40,44,.95)}
 html.lite body.at-start .top{background:transparent!important}
 body::before{display:none}   /* the halftone dots replace the old orange glow */
 @media (prefers-reduced-transparency:reduce){.dock ul{background:#1c1c20;-webkit-backdrop-filter:none;backdrop-filter:none}}
+
+/* ---------- Sign-in, Apple ID style: centred, one field at a time, arrow inside the field ---------- */
+#screenLogin.auth{display:flex;justify-content:center;align-items:flex-start;max-width:none;margin:0;padding:min(11vh,110px) 20px 60px;border:0!important;border-radius:0;background:none!important;box-shadow:none!important;overflow:visible;
+  min-height:calc(100vh - 40px);-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#screenLogin.auth[hidden]{display:none}
+#screenLogin.auth{position:relative;z-index:0}
+#screenLogin.auth::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(min(820px,140vw) 760px at 50% 40%,rgba(0,0,0,.92),rgba(0,0,0,.7) 50%,rgba(0,0,0,.25) 80%,transparent)}
+.auth-in{position:relative;z-index:1;width:min(100%,420px);display:flex;flex-direction:column;align-items:center;text-align:center}
+#screenLogin .auth-logo{width:min(200px,52vw);height:auto;margin:0 0 26px;filter:drop-shadow(0 12px 28px rgba(0,0,0,.55))}
+#screenLogin .auth-hello{display:none}
+#screenLogin h1{font:600 clamp(28px,4vw,34px)/1.15 -apple-system,"SF Pro Display","InterVW","Segoe UI",sans-serif;letter-spacing:-.02em;margin:0 0 8px}
+#screenLogin .auth-lead{margin:0 0 26px;color:var(--gray);font-size:15.5px}
+#loginForm{position:relative;display:block;width:100%;gap:0}
+#loginForm .fld{position:relative;display:block;margin:0;text-align:left;transition:max-height .35s cubic-bezier(.2,.8,.2,1),opacity .25s,margin .35s;max-height:80px}
+#loginForm .fld>span:first-child{position:absolute;left:17px;top:18px;margin:0;font-size:16.5px;color:rgba(255,255,255,.5);pointer-events:none;transition:top .18s,font-size .18s,color .18s;z-index:1}
+#loginForm .fld:has(input:focus)>span:first-child,#loginForm .fld:has(input:not(:placeholder-shown))>span:first-child{top:8px;font-size:12px;color:rgba(255,255,255,.62)}
+#loginForm input{display:block;width:100%;height:58px;margin:0;padding:22px 64px 6px 16px;border:1px solid rgba(255,255,255,.22)!important;border-radius:0;background:rgba(18,18,20,.78)!important;color:#f5f5f7;
+  font:400 17px/1.2 -apple-system,"SF Pro Text","InterVW","Segoe UI",sans-serif;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;outline:0}
+#loginForm input::placeholder{color:transparent}
+#loginForm input:focus{position:relative;z-index:2;border-color:var(--acc)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 35%,transparent)!important}
+#loginForm .fld:not([hidden])+.fld:not([hidden]) input{margin-top:-1px}
+/* round the outer corners of the visible stack */
+#loginForm .fld.first input{border-radius:12px 12px 0 0}
+#loginForm .fld.last input{border-radius:0 0 12px 12px}
+#loginForm .fld.first.last input{border-radius:12px}
+#loginForm .fld>.pw{display:block;margin:0}
+#loginForm #pwShow{position:absolute;right:56px;top:50%;transform:translateY(-50%);z-index:3;min-height:0;height:28px;padding:0 10px;border:0!important;border-radius:8px;background:rgba(255,255,255,.08)!important;color:rgba(255,255,255,.75)!important;font-size:12.5px;box-shadow:none!important}
+#loginForm.step1 .fpw{max-height:0;opacity:0;overflow:hidden;pointer-events:none}
+#loginBtn{position:absolute;right:11px;bottom:11px;z-index:4;width:36px;height:36px;min-height:0;margin:0;padding:7px;border-radius:50%;border:1.5px solid rgba(255,255,255,.45)!important;background:transparent!important;color:#f5f5f7!important;box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;transition:background .15s,border-color .15s,transform .15s}
+#loginBtn svg{display:block;width:100%;height:100%}
+#loginBtn:hover,#loginBtn:focus-visible{background:var(--acc)!important;border-color:var(--acc)!important;color:var(--on-acc,#fff)!important}
+#loginBtn:active{transform:scale(.94)}#loginBtn:disabled{opacity:.45}
+#screenLogin .note{margin:16px 0 0;min-height:1.4em;text-align:center}
+#screenLogin .auth-links{flex-direction:column;align-items:center;justify-content:center;gap:2px;margin:18px 0 0;font-size:15px}
+#screenLogin .auth-links a{color:var(--acc);padding:5px 0}
+#screenLogin .auth-links a:hover{text-decoration:underline;color:var(--acc)}
+#screenLogin .auth-links a:not([hidden])::after{content:" \2197";font-size:.85em}
+#screenLogin .theme-wrap{margin-top:34px;display:flex;flex-direction:column;align-items:center}
+#screenLogin .themes{text-align:left}
+@media (max-width:760px){#screenLogin.auth{padding-top:9vh}#screenLogin .auth-logo{width:160px}}
 </style>
 <link rel="preload" href="/work/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/work/lg-glass.css?v=6">
@@ -927,25 +968,17 @@ body::before{display:none}   /* the halftone dots replace the old orange glow */
   </section>
 
   <section id="screenLogin" class="auth" hidden>
-    <div class="auth-art">
-      <p class="auth-mark"><img class="auth-logo" src="/work/victo-chrome.webp" alt="VICTO" width="1132" height="638"><span class="accent">Work</span></p>
-      <ul class="auth-days" aria-hidden="true"><li>Mon</li><li>Tue</li><li class="on">Wed</li><li>Thu</li><li>Fri</li></ul>
-      <div class="theme-wrap">
-        <button type="button" class="ghost theme-btn" id="themeToggle" aria-expanded="false" aria-controls="loginThemes"><span class="tdot" aria-hidden="true"></span>Theme<span class="chev" aria-hidden="true"></span></button>
-        <fieldset class="themes" id="loginThemes" data-themes hidden><legend>Pick your colors: <b></b></legend></fieldset>
-      </div>
-      <p class="auth-tag">Clients, deadlines and who's on what. For the VICTO team.</p>
-    </div>
-    <div class="auth-card">
+    <div class="auth-in">
+      <img class="auth-logo" src="/work/victo-chrome.webp" alt="VICTO" width="1132" height="638">
       <p class="auth-hello" id="authHello">Welcome back</p>
-      <h1 id="authTitle">Sign in</h1>
+      <h1 id="authTitle">Sign in to VICTO Work</h1>
       <p id="authLead" class="auth-lead"></p>
-      <form id="loginForm">
-        <label class="fld" data-m="signup"><span>Full name</span><input id="aName" autocomplete="name" maxlength="120"></label>
-        <label class="fld" data-m="signin signup forgot"><span>Email</span><input id="aEmail" type="email" autocomplete="email"></label>
-        <label class="fld" data-m="signin signup reset"><span id="pwLabel">Password</span><span class="pw"><input id="aPass" type="password" autocomplete="current-password"><button type="button" class="ghost" id="pwShow" aria-pressed="false">Show</button></span></label>
-        <label class="fld" data-m="reset"><span>Type it again</span><input id="aPass2" type="password" autocomplete="new-password"></label>
-        <button type="submit" id="loginBtn">Sign in</button>
+      <form id="loginForm" class="step1" novalidate>
+        <label class="fld" data-m="signup"><span>Full name</span><input id="aName" autocomplete="name" maxlength="120" placeholder=" "></label>
+        <label class="fld" data-m="signin signup forgot"><span>Email</span><input id="aEmail" type="email" autocomplete="username email" placeholder=" "></label>
+        <label class="fld fpw" data-m="signin signup reset"><span id="pwLabel">Password</span><span class="pw"><input id="aPass" type="password" autocomplete="current-password" placeholder=" "><button type="button" class="ghost" id="pwShow" aria-pressed="false">Show</button></span></label>
+        <label class="fld" data-m="reset"><span>Type it again</span><input id="aPass2" type="password" autocomplete="new-password" placeholder=" "></label>
+        <button type="submit" id="loginBtn" aria-label="Continue" title="Continue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>
       </form>
       <p id="loginNote" class="note" role="status"></p>
       <p class="auth-links">
@@ -953,6 +986,10 @@ body::before{display:none}   /* the halftone dots replace the old orange glow */
         <a href="#" data-go="signup" data-m="signin">New to the team? Create an account</a>
         <a href="#" data-go="signin" data-m="signup forgot">Back to sign in</a>
       </p>
+      <div class="theme-wrap">
+        <button type="button" class="ghost theme-btn" id="themeToggle" aria-expanded="false" aria-controls="loginThemes"><span class="tdot" aria-hidden="true"></span>Theme<span class="chev" aria-hidden="true"></span></button>
+        <fieldset class="themes" id="loginThemes" data-themes hidden><legend>Pick your colors: <b></b></legend></fieldset>
+      </div>
     </div>
   </section>
 
@@ -1355,7 +1392,7 @@ $('#themeClose').addEventListener('click', () => $('#themeDlg').close());
 
 // Sign-in screen modes: signin, signup, forgot, reset (new password after a reset link)
 const AUTH = {
-  signin: ['Sign in', 'Use your work email and password.', 'Sign in', 'Password'],
+  signin: ['Sign in to VICTO Work', 'Use your work email and password.', 'Sign in', 'Password'],
   signup: ['Create account', 'After you confirm your email, Reb approves your access.', 'Create account', 'Password (8 or more characters)'],
   forgot: ['Reset password', "Enter your email and we'll send a link to set a new password.", 'Send reset link', ''],
   reset:  ['Set a new password', 'Pick a password with 8 or more characters.', 'Save password', 'New password']
@@ -1365,15 +1402,24 @@ function setMode(m) {
   mode = m;
   const [title, lead, btn, pw] = AUTH[m];
   $('#authHello').textContent = m === 'signup' ? 'Welcome to the team' : m === 'signin' ? 'Welcome back' : 'Welcome';
-  $('#authTitle').textContent = title; $('#authLead').textContent = lead; $('#loginBtn').textContent = btn; $('#pwLabel').textContent = pw;
+  $('#authTitle').textContent = title; $('#authLead').textContent = lead; $('#loginBtn').setAttribute('aria-label', btn); $('#loginBtn').title = btn; $('#pwLabel').textContent = pw;
+  $('#loginForm').classList.toggle('step1', m === 'signin');   // like Apple: email first, then the password slides in
   for (const el of document.querySelectorAll('#screenLogin [data-m]')) {
     el.hidden = !el.dataset.m.split(' ').includes(m);
     const inp = el.querySelector('input'); if (inp) inp.required = !el.hidden && inp.id !== 'aName';
   }
+  syncFields();
   $('#aPass').autocomplete = m === 'signin' ? 'current-password' : 'new-password';
   $('#aPass').value = ''; $('#aPass2').value = '';
   note('');
 }
+function syncFields() {
+  const step1 = $('#loginForm').classList.contains('step1');
+  const vis = [...document.querySelectorAll('#loginForm .fld')].filter(f => !f.hidden && !(step1 && f.classList.contains('fpw')));
+  document.querySelectorAll('#loginForm .fld').forEach(f => f.classList.remove('first', 'last'));
+  if (vis.length) { vis[0].classList.add('first'); vis.at(-1).classList.add('last'); }
+}
+new MutationObserver(syncFields).observe($('#loginForm'), {attributes: true, attributeFilter: ['class']});
 function note(text, bad) { const n = $('#loginNote'); n.textContent = text; n.className = 'note' + (bad ? ' bad' : ''); }
 function showLogin(m) {
   document.body.classList.add('out');
@@ -1384,6 +1430,7 @@ $('#screenLogin').addEventListener('click', e => {
   const go = e.target.closest('[data-go]');
   if (go) { e.preventDefault(); setMode(go.dataset.go); const l = [...document.querySelectorAll('#loginForm .fld')].find(x => !x.hidden); if (l) l.querySelector('input').focus(); }
 });
+$('#aEmail').addEventListener('input', () => { if (mode === 'signin' && !$('#aPass').value) $('#loginForm').classList.add('step1'); });
 $('#pwShow').addEventListener('click', () => {
   const on = $('#aPass').type === 'password';
   for (const id of ['#aPass', '#aPass2']) $(id).type = on ? 'text' : 'password';
@@ -1399,6 +1446,11 @@ const friendly = err => {
 $('#loginForm').addEventListener('submit', async e => {
   e.preventDefault();
   const email = $('#aEmail').value.trim(), pw = $('#aPass').value, btn = $('#loginBtn');
+  for (const inp of document.querySelectorAll('#loginForm input')) if (inp.required && !inp.closest('[hidden]') && !(inp.id === 'aPass' && $('#loginForm').classList.contains('step1')) && !inp.reportValidity()) return;
+  if (mode === 'signin' && $('#loginForm').classList.contains('step1')) {
+    if (!pw) { $('#loginForm').classList.remove('step1'); setTimeout(() => $('#aPass').focus(), 60); return; }
+    $('#loginForm').classList.remove('step1');   // a password manager already filled it: go straight on
+  }
   if ((mode === 'signup' || mode === 'reset') && pw.length < 8) { note('Use 8 or more characters for the password.', true); return; }
   if (mode === 'reset' && pw !== $('#aPass2').value) { note('The two passwords are different.', true); return; }
   if (!api.sb) { note('Demo: nothing is sent.'); return; }
