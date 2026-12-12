@@ -85,7 +85,8 @@
     (function step(now) { const p = Math.min(1, (now - t0)/420); setBend(st, 1 - Math.pow(1 - p, 3)); if (p < 1) requestAnimationFrame(step); })(t0);
   }
 
-  const ro = new ResizeObserver(es => es.forEach(e => { const st = items.get(e.target); if (st && lens()) size(st); }));
+  // while the dock magnifies (class lg-moving) its lens is off and the map waits until it settles: re-filtering every frame is what stuttered
+  const ro = new ResizeObserver(es => es.forEach(e => { const st = items.get(e.target); if (st && lens() && !st.el.classList.contains('lg-moving')) size(st); }));
   const mo = new MutationObserver(ms => ms.forEach(m => {
     const st = items.get(m.target); if (!st) return;
     const shown = m.attributeName === 'open' ? m.target.open : !m.target.hidden;
@@ -122,7 +123,7 @@
   // moving light: the brightest point of the rim sits where a line from the centre toward the pointer meets the edge
   let mx = -1, my = -1, raf = 0;
   addEventListener('pointermove', e => {
-    if (e.pointerType !== 'mouse' || root.classList.contains('lite')) return;
+    if (e.pointerType !== 'mouse' || root.classList.contains('lite') || document.body.classList.contains('dock-hover')) return;   // no layout reads while the dock animates
     mx = e.clientX; my = e.clientY;
     if (!raf) raf = requestAnimationFrame(light);
   }, {passive: true});
@@ -139,7 +140,7 @@
     });
   }
 
-  window.lgGlass = {add, refresh: () => items.forEach(st => { st.mw = 0; size(st); })};
+  window.lgGlass = {add, refresh: () => items.forEach(st => { st.mw = 0; size(st); }), update: el => { const st = items.get(el); if (st && lens()) size(st); }};
   // Low Power can switch on later: the CSS drops the lens; switching back needs fresh maps
   new MutationObserver(() => { if (lens()) window.lgGlass.refresh(); }).observe(root, {attributes: true, attributeFilter: ['class']});
 })();

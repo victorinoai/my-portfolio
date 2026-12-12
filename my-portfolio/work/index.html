@@ -397,6 +397,7 @@ div.jc{cursor:default}div.jc:hover{transform:none;border-color:transparent}
   .stack td{display:flow-root;border:0;padding:3px 16px;padding-inline-start:9em;text-align:start}
   .stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--gray)}
   .stack td:empty{display:none}
+  .stack td:not([data-l]){padding-inline-start:16px}.stack td:not([data-l])::before{content:none}
 }
 </style>
 <style id="glass">
@@ -543,12 +544,17 @@ nav#tabs.dock[hidden]{display:none}
 .dock ul{list-style:none;margin:0;display:flex;align-items:flex-end;gap:0;padding:6px 6px 10px;border-radius:20px;pointer-events:auto;
   background:rgba(48,48,52,.38);border:1px solid rgba(255,255,255,.17);
   -webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);box-shadow:inset 0 0 0 .5px rgba(0,0,0,.4),0 10px 40px -10px rgba(0,0,0,.6);contain:layout style}
-.dock li{--w:58px;width:var(--w);display:flex;justify-content:center;transition:width .5s cubic-bezier(.16,1,.3,1)}
-.dock li.far{--w:66px}.dock li.near{--w:76px}.dock li.hover{--w:90px}
+.dock ul{--kf:1.14;--kn:1.31;--kh:1.55}
+/* Magnify: each slot widens (cheap: 15 boxes) while the icon itself only scales on the GPU. The icon is drawn once at its
+   largest size and scaled down, so it stays sharp and never has to be redrawn mid-animation. */
+.dock li{--w:58px;--k:1;width:calc(var(--w)*var(--k));display:flex;justify-content:center;transition:width .5s cubic-bezier(.16,1,.3,1)}
+.dock li.far{--k:var(--kf)}.dock li.near{--k:var(--kn)}.dock li.hover{--k:var(--kh)}
 .dock li[data-owner]{display:none}
 body.owner .dock li[data-owner]{display:flex}
-nav#tabs.dock a{position:relative;display:block;width:100%;padding:0 3px;background:none;box-shadow:none;border-radius:0;text-decoration:none}
-nav#tabs.dock .ic{display:block;width:100%;height:auto;border-radius:22.5%;box-shadow:0 3px 8px rgba(0,0,0,.35),0 1px 1px rgba(0,0,0,.25)}   /* box-shadow is far cheaper than SVG drop-shadow while icons grow */
+nav#tabs.dock a{position:relative;display:block;width:100%;height:calc(var(--w) - 6px);padding:0 3px;background:none;box-shadow:none;border-radius:0;text-decoration:none}
+nav#tabs.dock .ic{position:absolute;left:50%;bottom:0;display:block;width:calc((var(--w) - 6px)*var(--kh));height:calc((var(--w) - 6px)*var(--kh));max-width:none;
+  border-radius:22.5%;box-shadow:0 3px 8px rgba(0,0,0,.35),0 1px 1px rgba(0,0,0,.25);
+  transform-origin:50% 100%;transform:translateX(-50%) scale(calc(var(--k)/var(--kh)));transition:transform .5s cubic-bezier(.16,1,.3,1);backface-visibility:hidden}   /* box-shadow is far cheaper than SVG drop-shadow while icons grow */
 nav#tabs.dock a:active .ic{filter:brightness(.7)}
 nav#tabs.dock a:focus-visible{outline:none}
 nav#tabs.dock a:focus-visible .ic{outline:2px solid #0a84ff;outline-offset:2px;border-radius:22%}
@@ -561,8 +567,8 @@ nav#tabs.dock a[aria-current=page]::after{opacity:1}
   background:rgba(38,38,42,.9);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 18px rgba(0,0,0,.45);
   -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);transition:transform .5s cubic-bezier(.16,1,.3,1),opacity .35s cubic-bezier(.16,1,.3,1)}
 .dock .tip::after{content:"";position:absolute;left:50%;bottom:-5px;width:8px;height:8px;margin-left:-4px;background:rgba(38,38,42,.95);border-right:1px solid rgba(255,255,255,.16);border-bottom:1px solid rgba(255,255,255,.16);transform:rotate(45deg)}
-.dock a:hover .tip,.dock a:focus-visible .tip{opacity:1;transform:translate(-50%,-150%)}
-.dock .badge{position:absolute;top:-5px;right:-1px;min-width:21px;height:21px;padding:0 6px;border-radius:11px;background:#ff3b30;color:#fff;font:600 12.5px/21px -apple-system,"InterVW","Segoe UI",sans-serif;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.dock a:hover .tip,.dock a:focus-visible .tip{opacity:1;transform:translate(-50%,calc(-150% - (var(--k) - 1)*(var(--w) - 6px)))}
+.dock .badge{position:absolute;top:-5px;right:-1px;z-index:2;transform:translateY(calc((1 - var(--k))*(var(--w) - 6px)));transition:transform .5s cubic-bezier(.16,1,.3,1);min-width:21px;height:21px;padding:0 6px;border-radius:11px;background:#ff3b30;color:#fff;font:600 12.5px/21px -apple-system,"InterVW","Segoe UI",sans-serif;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.5)}
 .dock .badge:empty{display:none}
 .dock #pendingCount{color:#fff}   /* an older rule paints it in the theme colour, invisible on the red badge */
 /* icons pop in one after another on the start screen */
@@ -570,7 +576,7 @@ body.at-start .dock li{animation:dkIn .7s cubic-bezier(.16,1,.3,1) both}
 body.at-start .dock li:nth-child(2){animation-delay:.05s}body.at-start .dock li:nth-child(3){animation-delay:.1s}
 body.at-start .dock li:nth-child(4){animation-delay:.15s}body.at-start .dock li:nth-child(5){animation-delay:.2s}
 body.at-start .dock li:nth-child(6){animation-delay:.25s}body.at-start .dock li:nth-child(7){animation-delay:.3s}body.at-start .dock li:nth-child(8){animation-delay:.35s}body.at-start .dock li:nth-child(n+9){animation-delay:.4s}
-@media (max-width:600px){ .dock ul{--n:15} body.owner .dock ul{--n:16}
+@media (max-width:600px){ .dock ul{--n:15;--kf:1;--kn:1;--kh:1} body.owner .dock ul{--n:16}
   nav#tabs.dock li,nav#tabs.dock li.far,nav#tabs.dock li.near,nav#tabs.dock li.hover{--w:max(50px,min(68px,calc((100vw - 52px) / var(--n))));flex:none}
   /* too many apps for one row on a phone: the shelf scrolls sideways */
   nav#tabs.dock ul{max-width:calc(100vw - 20px);overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;justify-content:flex-start}
@@ -673,6 +679,7 @@ html.lite #dcDlg::after,html.lite #webDlg::after{display:none}
 main{padding-bottom:140px}
 @media (max-width:600px){
   .dock li,.dock li.far,.dock li.near,.dock li.hover{--w:min(62px,17vw)}
+  .dock ul{--kf:1;--kn:1;--kh:1}
   .dock ul{padding:7px 6px;border-radius:22px}
   .dock .tip{display:none}
   .start{min-height:calc(100svh - 220px)}
@@ -696,7 +703,7 @@ main{padding-bottom:140px}
   .who .tdot{width:10px;height:10px}
   .demo{margin-top:14px}
   /* dock at Mac proportions */
-  .dock li{--w:64px}.dock li.far{--w:76px}.dock li.near{--w:92px}.dock li.hover{--w:112px}
+  .dock li{--w:64px}.dock ul{--kf:1.19;--kn:1.44;--kh:1.75}
   .dock ul{padding:6px 7px 11px;border-radius:22px}
   nav#tabs.dock{bottom:16px}
   /* start screen fills the space between bar and dock */
@@ -730,7 +737,12 @@ main{padding-bottom:140px}
   /* dock like the iPhone dock: one wide glass shelf, bigger tap targets */
   nav#tabs.dock{bottom:calc(10px + env(safe-area-inset-bottom))}
   .dock ul{padding:9px 8px;border-radius:30px;background:rgba(60,60,66,.42)}
-  .dock li,.dock li.far,.dock li.near,.dock li.hover{--w:min(68px,18vw)}
+  .dock ul{--n:15;--kf:1;--kn:1;--kh:1;max-width:calc(100vw - 20px);overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
+  body.owner .dock ul{--n:16}
+  .dock ul::-webkit-scrollbar{display:none}
+  .dock li,.dock li.far,.dock li.near,.dock li.hover{--w:max(50px,min(68px,calc((100vw - 52px)/var(--n))));flex:none}
+  nav#tabs.dock a{height:auto}nav#tabs.dock .ic{position:static;width:100%;height:auto;transform:none;transition:none}
+  .dock .badge{transform:none}
   nav#tabs.dock a{padding:0 5px;transition:transform .15s}
   nav#tabs.dock a:active{transform:scale(.9)}
   nav#tabs.dock a::after{bottom:-6px}
@@ -742,7 +754,8 @@ main{padding-bottom:140px}
   .start-hello{font-size:16px;padding:0 24px}
   body.at-start .dock ul{padding:12px 8px 10px}
   body.at-start .dock .tip{display:block;position:static;transform:none;opacity:1;margin-top:6px;padding:0;border:0;background:none;box-shadow:none;
-    -webkit-backdrop-filter:none;backdrop-filter:none;text-align:center;font:500 11px/1.2 -apple-system,"SF Pro Text","InterVW","Segoe UI",sans-serif;color:rgba(255,255,255,.92);text-shadow:0 1px 3px rgba(0,0,0,.6)}
+    -webkit-backdrop-filter:none;backdrop-filter:none;text-align:center;font:500 11px/1.2 -apple-system,"SF Pro Text","InterVW","Segoe UI",sans-serif;color:rgba(255,255,255,.92);text-shadow:0 1px 3px rgba(0,0,0,.6);
+    max-width:none;width:calc(100% + 8px);margin-left:-4px;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.02em}
   body.at-start .dock .tip::after{display:none}
   body.at-start nav#tabs.dock a::after{display:none}
   main{padding-bottom:calc(130px + env(safe-area-inset-bottom))}
@@ -878,6 +891,17 @@ html.lite .top{background:rgba(18,18,22,.95)!important}
 html.lite .dock ul{background:rgba(40,40,44,.95)}
 html.lite body.at-start .top{background:transparent!important}
 body::before{display:none}   /* the halftone dots replace the old orange glow */
+/* iPad portrait (601-900px): Clients has 6 columns; tighter cells so it fits, and it scrolls sideways rather than cutting off */
+@media (min-width:601px) and (max-width:900px){
+  #clientTable{overflow-x:auto;scrollbar-width:none}
+  #clientTable :is(th,td){padding-inline:9px}#clientTable :is(th,td):first-child{padding-left:16px}
+  #clientTable td[data-admin] button{padding:0 12px;min-height:0;height:34px}
+  .paid{margin-left:5px}
+}
+/* Speed (2026-12-13): live blur only where something moves behind it. On content pages and inside windows the backdrop is a
+   black card, so blurred buttons and fields looked the same but each one was re-blurred whenever the dots redrew. */
+body.in-view :is(button.ghost,.theme-btn,input,select,textarea),dialog :is(button.ghost,.theme-btn,input,select,textarea),.dock .tip{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.dock .tip{background:rgba(38,38,42,.96)}
 @media (prefers-reduced-transparency:reduce){.dock ul{background:#1c1c20;-webkit-backdrop-filter:none;backdrop-filter:none}}
 
 /* ---------- Sign-in, Apple ID style: centred, one field at a time, arrow inside the field ---------- */
@@ -922,7 +946,7 @@ body::before{display:none}   /* the halftone dots replace the old orange glow */
 @media (max-width:760px){#screenLogin.auth{padding-top:9vh}#screenLogin .auth-logo{width:160px}}
 </style>
 <link rel="preload" href="/work/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/work/lg-glass.css?v=6">
+<link rel="stylesheet" href="/work/lg-glass.css?v=7">
 
 </head>
 <body>
@@ -1170,8 +1194,8 @@ body::before{display:none}   /* the halftone dots replace the old orange glow */
 </dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script src="/work/dots-bg.js?v=7"></script>
-<script src="/work/lg-glass.js?v=6"></script>
+<script src="/work/dots-bg.js?v=8"></script>
+<script src="/work/lg-glass.js?v=7"></script>
 <script src="/work/config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -1784,9 +1808,11 @@ const COMMS = {
   const ul = document.querySelector('#tabs ul'); let list = [], cur = -1;
   const paint = i => list.forEach((li, k) => { const d = Math.abs(k - i);
     li.classList.toggle('hover', d === 0); li.classList.toggle('near', d === 1); li.classList.toggle('far', d === 2); });
-  ul.addEventListener('mouseenter', () => { list = [...ul.children].filter(li => getComputedStyle(li).display !== 'none'); document.body.classList.add('dock-hover'); });
+  let settle = 0;
+  ul.addEventListener('mouseenter', () => { list = [...ul.children].filter(li => getComputedStyle(li).display !== 'none'); clearTimeout(settle); ul.classList.add('lg-moving'); document.body.classList.add('dock-hover'); });
   ul.addEventListener('mouseover', e => { const li = e.target.closest('li'); const i = list.indexOf(li); if (i < 0 || i === cur) return; cur = i; paint(i); });
-  ul.addEventListener('mouseleave', () => { cur = -1; paint(-9); document.body.classList.remove('dock-hover'); });
+  ul.addEventListener('mouseleave', () => { cur = -1; paint(-9); document.body.classList.remove('dock-hover');
+    settle = setTimeout(() => { ul.classList.remove('lg-moving'); if (window.lgGlass) lgGlass.update(ul); }, 650); });   // lens back once it has shrunk
   // the dots disperse from the icon you clicked
   ul.addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; const r = a.getBoundingClientRect(); window.vwOrigin = {x: r.left + r.width/2, y: r.top + r.height/2}; });
 })();
@@ -2374,8 +2400,8 @@ function renderClients() {
       salary = isOwner() ? lines.join('') : lines[0];
     }
     rcvTotal += received;
-    return `<tr><td><strong>${esc(c.name)}</strong></td><td data-team>${names}</td>${sal ? `<td class="n earn">${salary}</td>` : ''}
-      ${rcv ? `<td class="n earn">${received ? esc(PHP(received)) : dash}</td><td>${SCHED[sched] ? esc(SCHED[sched]) : dash}</td><td class="when">${last ? esc(fmtDay(last)) : dash}</td>` : ''}
+    return `<tr><td><strong>${esc(c.name)}</strong></td><td data-team data-l="Assigned to">${names}</td>${sal ? `<td class="n earn" data-l="Monthly salary">${salary}</td>` : ''}
+      ${rcv ? `<td class="n earn" data-l="Received">${received ? esc(PHP(received)) : dash}</td><td data-l="How often">${SCHED[sched] ? esc(SCHED[sched]) : dash}</td><td class="when" data-l="Date received">${last ? esc(fmtDay(last)) : dash}</td>` : ''}
       <td data-admin>${isAdmin() ? `<button type="button" class="ghost" data-client="${esc(c.id)}">Edit</button>` : ''}</td></tr>`;
   }).join('');
   const foot = (sal || rcv) ? `<tfoot><tr><td colspan="2"><strong>Total</strong></td>${sal ? `<td class="n earn"><strong>${esc(PHP(salTotal))}</strong></td>` : ''}${rcv ? `<td class="n earn"><strong>${esc(PHP(rcvTotal))}</strong></td><td></td><td></td>` : ''}<td data-admin></td></tr></tfoot>` : '';

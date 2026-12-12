@@ -28,7 +28,7 @@ vec3 dots(vec2 px, float k, float d){
   // mouse: every dot slides outward from the cursor as a whole (keeps its size), then drifts back
   vec2 src = org + (px - org)/(1. + k);
   vec2 px0 = src;
-  if (mStr > .003) for (int i = 0; i < 8; i++) src = px0 - disp(src);   // which dot's resting spot lands on this pixel (skipped when the mouse is away)
+  if (mStr > .003 && dot(px0 - m, px0 - m) < 9.*(170.*dpr)*(170.*dpr)) for (int i = 0; i < 8; i++) src = px0 - disp(src);   // only near the cursor: further out the push is zero   // which dot's resting spot lands on this pixel (skipped when the mouse is away)
   vec2 sh = warp*res.y;
   vec2 g = src + sh;
   float row = floor(g.y/S), sx = mod(row, 2.)*.5*S;
@@ -98,6 +98,7 @@ void main(){
   addEventListener('pointermove', e => {
     if (e.pointerType === 'touch') return;
     ms.tx = e.clientX*dpr; ms.ty = (innerHeight - e.clientY)*dpr; ms.ts = 1; ms.moved = performance.now();
+    const mn = Math.min(innerWidth, innerHeight); ms.edge = Math.min(e.clientX, innerWidth - e.clientX, e.clientY, innerHeight - e.clientY) < .22*mn;   // content pages show dots only near the edges
     if (ms.x < -1e3) { ms.x = ms.tx; ms.y = ms.ty; }
   }, {passive: true});
   document.documentElement.addEventListener('mouseleave', () => { ms.ts = 0; });
@@ -111,7 +112,7 @@ void main(){
   };
   function size() {
     // render resolution: dots are soft, so 1x (phones, lite) or up to 1.5x looks the same and costs far less
-    const d = Math.min(devicePixelRatio || 1, lite || touch ? 1 : 1.5); dpr = d;
+    const d = 1; dpr = d;   // the dots are soft: 1 canvas pixel per CSS pixel looks the same on every screen and costs up to 2.25x less
     cv.width = Math.round(innerWidth*d); cv.height = Math.round(innerHeight*d);
     gl.viewport(0, 0, cv.width, cv.height); gl.uniform2f(uRes, cv.width, cv.height); gl.uniform1f(uD, d); draw();
   }
@@ -133,11 +134,11 @@ void main(){
     }
     lastD = now;
     if (now - scrolled < 150) { last = now; return; }          // let scrolling have the whole frame
-    if (document.body.classList.contains('dock-hover')) { last = now; return; }   // hold still while the dock animates over it
-    const busy = now - ms.moved < 1500 || Math.abs(ms.s - ms.ts) > .01;   // full speed while the mouse is moving
+    if (document.body.classList.contains('dock-hover') || document.querySelector('dialog[open]')) { last = now; return; }   // hold still while the dock animates or a window is open (its blur would redo every frame)
+    const busy = (now - ms.moved < 1500 && (!inView() || ms.edge)) || Math.abs(ms.s - ms.ts) > .01;   // faster while the mouse moves over visible dots
     const behind = inView();
     if (lite && behind && !busy) { last = now; return; }      // lite: dots hold still behind content, move only with the mouse
-    const gap = busy ? (lite ? 33 : 15) : behind ? 66 : (lite ? 50 : 33);   // ~15 fps behind content, ~30 on the start screen
+    const gap = busy ? 33 : behind ? 66 : (lite ? 50 : 40);   // 30 fps with the mouse, ~25 on the start screen, ~15 behind content
     if (now - last < gap) return;
     const dt = now - last;
     if (!lite && pick !== '0' && saved !== '0') { slow = dt > gap + 40 ? slow + 1 : Math.max(0, slow - 1); if (slow > 25) setLite(true); }   // frames keep arriving late: go lite

@@ -2,6 +2,9 @@
    Content cards are NOT glass: Apple keeps Liquid Glass off the content layer. */
 @property --lg-glow{syntax:'<number>';inherits:false;initial-value:0}
 @property --lg-spread{syntax:'<number>';inherits:false;initial-value:0}
+/* the moving rim light: not inherited, so moving the mouse restyles only the glass, not every icon inside it */
+@property --lx{syntax:'<length-percentage>';inherits:false;initial-value:24%}
+@property --ly{syntax:'<length-percentage>';inherits:false;initial-value:0px}
 :root:root .lgx{
   --lg-tint:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.02));
   isolation:isolate;border-color:transparent;
@@ -17,6 +20,8 @@
 /* the real lens: bends what is behind the rim (desktop Chrome/Edge/Brave, not Low Power) */
 html.lg-lens:not(.lite) .lgx{
   -webkit-backdrop-filter:var(--lgf) blur(var(--lg-lb,.5px)) saturate(190%) brightness(1.1);backdrop-filter:var(--lgf) blur(var(--lg-lb,.5px)) saturate(190%) brightness(1.1)}
+/* while the dock magnifies: same glass without the edge bend, so nothing re-filters every frame (the bend returns when it settles) */
+html.lg-lens:not(.lite) .lgx.lg-moving{-webkit-backdrop-filter:blur(var(--lg-lb,.5px)) saturate(190%) brightness(1.1);backdrop-filter:blur(var(--lg-lb,.5px)) saturate(190%) brightness(1.1)}
 /* light rim: brightest where the light (your pointer) is, a softer catch on the far side */
 :root:root .lgx:not(.lg-norim)::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.3px;pointer-events:none;z-index:3;
   background:
