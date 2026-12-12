@@ -568,6 +568,33 @@ nav#tabs.dock a[aria-current=page]::after{opacity:1}
 body.at-start .dock li{animation:dkIn .7s cubic-bezier(.16,1,.3,1) both}
 body.at-start .dock li:nth-child(2){animation-delay:.05s}body.at-start .dock li:nth-child(3){animation-delay:.1s}
 body.at-start .dock li:nth-child(4){animation-delay:.15s}body.at-start .dock li:nth-child(5){animation-delay:.2s}
+body.at-start .dock li:nth-child(6){animation-delay:.25s}body.at-start .dock li:nth-child(7){animation-delay:.3s}body.at-start .dock li:nth-child(8){animation-delay:.35s}
+@media (max-width:600px){ .dock ul{--n:7} body.owner .dock ul{--n:8}
+  nav#tabs.dock li,nav#tabs.dock li.far,nav#tabs.dock li.near,nav#tabs.dock li.hover{--w:min(68px,calc((100vw - 52px) / var(--n)))} }
+/* Discord panel: voice channels (live from the server widget) + text chat (WidgetBot embed) */
+.dock #dcVoiceCount{background:#23a55a}   /* green: people in voice now, not an alert */
+#dcDlg{width:min(1040px,95vw);max-height:92vh;padding:20px 22px}
+.dc-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}.dc-head h2{font-size:22px;margin:0}
+.dc-open{color:#fff;text-decoration:none;font-weight:600;font-size:14px;padding:9px 16px;border-radius:999px;background:#5865F2}
+.dc-open:hover{background:#6b76f5}
+.dc-body{display:grid;grid-template-columns:300px 1fr;gap:16px;min-height:0}
+.dc-voice h3{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--gray);margin:2px 0 10px}
+#dcVoice{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:64vh;overflow:auto}
+#dcVoice li{padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.05);box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+.vc-top{display:flex;align-items:center;gap:8px}.vc-top b{flex:1;font-weight:600;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vc-top svg{width:16px;height:16px;flex:none;opacity:.7}
+.vc-join{font-size:12.5px;font-weight:600;color:#fff;text-decoration:none;padding:5px 12px;border-radius:999px;background:rgba(88,101,242,.85)}
+.vc-join:hover{background:#5865F2}
+.vc-who{list-style:none;margin:8px 0 0 24px;padding:0;display:grid;gap:5px}
+.vc-who li{display:flex!important;align-items:center;gap:8px;padding:0!important;background:none!important;box-shadow:none!important;font-size:13.5px;color:#d8d8de}
+.vc-who img,.vc-who i{width:22px;height:22px;border-radius:50%;flex:none;background:#5865F2;box-shadow:0 0 0 2px #23a55a}
+.vc-empty{font-size:12.5px;color:var(--gray);margin:6px 0 0 24px}
+.dc-note{font-size:12.5px;color:var(--gray);margin:10px 2px 0}
+#dcChat{height:min(64vh,640px);border-radius:16px;overflow:hidden;background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+#dcChat iframe{width:100%;height:100%;border:0;display:block}
+.dc-setup{padding:26px;font-size:14.5px;line-height:1.55;color:#d8d8de}.dc-setup b{color:#fff}
+@media (max-width:760px){.dc-body{grid-template-columns:1fr}#dcVoice{max-height:none}#dcChat{height:58vh}#dcDlg{padding:16px}.dc-head{flex-wrap:wrap;gap:8px 10px}.dc-head h2{flex:1}.dc-head .grow{display:none}
+  #dcServer{order:5;flex-basis:100%;font-size:13px}.dc-open,#dcClose{padding:7px 13px;font-size:13px;min-height:0}}
 @keyframes dkIn{from{opacity:0;transform:translateY(18px) scale(.8)}}
 main{padding-bottom:140px}
 @media (max-width:600px){
@@ -808,9 +835,20 @@ body::before{display:none}   /* the halftone dots replace the old orange glow */
     <li><a href="#calendar" data-tab="calendar"><svg class="ic" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="gCal" x1="0" y1="0" x2="0" y2="1"><stop offset="0.00" stop-color="#ffffff"/><stop offset="1.00" stop-color="#e6e6ea"/></linearGradient></defs><rect x="2" y="2" width="96" height="96" rx="22.5" fill="url(#gCal)"/><rect x="2.5" y="2.5" width="95" height="95" rx="22" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1"/><text class="cal-m" x="50" y="31" text-anchor="middle" font-size="15" font-weight="700" fill="#ff3b30" font-family="-apple-system,InterVW,Segoe UI,sans-serif" letter-spacing="1">DEC</text><text class="cal-d" x="50" y="80" text-anchor="middle" font-size="50" font-weight="300" fill="#1c1c1e" font-family="-apple-system,InterVW,Segoe UI,sans-serif">12</text></svg><span class="tip">Calendar</span></a></li>
     <li><a href="#tasks" data-tab="tasks"><svg class="ic" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="gRem" x1="0" y1="0" x2="0" y2="1"><stop offset="0.00" stop-color="#ffffff"/><stop offset="1.00" stop-color="#e9e9ed"/></linearGradient></defs><rect x="2" y="2" width="96" height="96" rx="22.5" fill="url(#gRem)"/><rect x="2.5" y="2.5" width="95" height="95" rx="22" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1"/><circle cx="27" cy="29" r="7.5" fill="#0a84ff"/><circle cx="27" cy="29" r="3.6" fill="#fff"/><rect x="41" y="26.5" width="38" height="5" rx="2.5" fill="#d1d1d6"/><circle cx="27" cy="50" r="7.5" fill="#ff3b30"/><circle cx="27" cy="50" r="3.6" fill="#fff"/><rect x="41" y="47.5" width="38" height="5" rx="2.5" fill="#d1d1d6"/><circle cx="27" cy="71" r="7.5" fill="#ff9f0a"/><circle cx="27" cy="71" r="3.6" fill="#fff"/><rect x="41" y="68.5" width="38" height="5" rx="2.5" fill="#d1d1d6"/></svg><span class="tip">Tasks</span></a></li>
     <li><a href="#clients" data-tab="clients"><svg class="ic" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="gCon" x1="0" y1="0" x2="0" y2="1"><stop offset="0.00" stop-color="#c99a6a"/><stop offset="1.00" stop-color="#8a5a36"/></linearGradient></defs><rect x="2" y="2" width="96" height="96" rx="22.5" fill="url(#gCon)"/><rect x="2.5" y="2.5" width="95" height="95" rx="22" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1"/><rect x="14" y="14" width="10" height="72" rx="3" fill="rgba(0,0,0,.22)"/><rect x="24" y="14" width="56" height="72" rx="5" fill="#f4e6d3"/><circle cx="52" cy="42" r="11" fill="#b68457"/><path d="M33 74c2-11 10-17 19-17s17 6 19 17z" fill="#b68457"/><rect x="80" y="20" width="7" height="13" rx="2.5" fill="#ff3b30"/><rect x="80" y="36" width="7" height="13" rx="2.5" fill="#ffcc00"/><rect x="80" y="52" width="7" height="13" rx="2.5" fill="#34c759"/><rect x="80" y="68" width="7" height="13" rx="2.5" fill="#0a84ff"/></svg><span class="tip">Clients</span></a></li>
+    <li><a href="#" data-app="discord"><svg class="ic" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="gDc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7983f5"/><stop offset="1" stop-color="#4752c4"/></linearGradient></defs><rect x="2" y="2" width="96" height="96" rx="22.5" fill="url(#gDc)"/><rect x="2.5" y="2.5" width="95" height="95" rx="22" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="1"/><path transform="translate(22 24) scale(2.333)" fill="#fff" d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg><span class="tip">Discord</span><span class="badge" id="dcVoiceCount"></span></a></li>
+    <li><a href="#" data-app="messenger" rel="noopener"><svg class="ic" viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="gMs" cx="20%" cy="100%" r="120%"><stop offset="0" stop-color="#0099ff"/><stop offset=".6" stop-color="#a033ff"/><stop offset=".9" stop-color="#ff5280"/><stop offset="1" stop-color="#ff7061"/></radialGradient></defs><rect x="2" y="2" width="96" height="96" rx="22.5" fill="#fff"/><rect x="2.5" y="2.5" width="95" height="95" rx="22" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1"/><path fill="url(#gMs)" d="M50 18c-18.6 0-33 13.6-33 32 0 9.6 3.9 17.9 10.3 23.6.5.5.9 1.2.9 1.9l.2 5.9c.1 1.9 2 3.1 3.8 2.3l6.5-2.9c.6-.2 1.2-.3 1.8-.1 3 .8 6.2 1.3 9.5 1.3 18.6 0 33-13.6 33-32S68.6 18 50 18z"/><path fill="#fff" d="M30.2 59.4l9.7-15.4c1.5-2.4 4.8-3 7.1-1.3l7.7 5.8c.7.5 1.7.5 2.4 0l10.4-7.9c1.4-1.1 3.2.6 2.3 2.1l-9.7 15.4c-1.5 2.4-4.8 3-7.1 1.3l-7.7-5.8c-.7-.5-1.7-.5-2.4 0l-10.4 7.9c-1.4 1.1-3.2-.6-2.3-2.1z"/></svg><span class="tip">Messenger</span></a></li>
     <li data-owner><a href="#admin" data-tab="admin"><svg class="ic" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="gSet" x1="0" y1="0" x2="0" y2="1"><stop offset="0.00" stop-color="#9a9aa0"/><stop offset="1.00" stop-color="#4a4a4f"/></linearGradient></defs><defs><linearGradient id="gGear" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8e8ed"/><stop offset="1" stop-color="#8e8e93"/></linearGradient></defs><rect x="2" y="2" width="96" height="96" rx="22.5" fill="url(#gSet)"/><rect x="2.5" y="2.5" width="95" height="95" rx="22" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1"/><path d="M75.8 46.7 L82.9 47.7 L82.9 52.3 L75.8 53.3 L74.5 58.8 L74.0 60.1 L79.7 64.5 L77.4 68.4 L70.7 65.7 L66.8 69.9 L65.7 70.7 L68.4 77.4 L64.5 79.7 L60.1 74.0 L54.6 75.6 L53.3 75.8 L52.3 82.9 L47.7 82.9 L46.7 75.8 L41.2 74.5 L39.9 74.0 L35.5 79.7 L31.6 77.4 L34.3 70.7 L30.1 66.8 L29.3 65.7 L22.6 68.4 L20.3 64.5 L26.0 60.1 L24.4 54.6 L24.2 53.3 L17.1 52.3 L17.1 47.7 L24.2 46.7 L25.5 41.2 L26.0 39.9 L20.3 35.5 L22.6 31.6 L29.3 34.3 L33.2 30.1 L34.3 29.3 L31.6 22.6 L35.5 20.3 L39.9 26.0 L45.4 24.4 L46.7 24.2 L47.7 17.1 L52.3 17.1 L53.3 24.2 L58.8 25.5 L60.1 26.0 L64.5 20.3 L68.4 22.6 L65.7 29.3 L69.9 33.2 L70.7 34.3 L77.4 31.6 L79.7 35.5 L74.0 39.9 L75.6 45.4Z" fill="url(#gGear)" stroke="rgba(0,0,0,.25)" stroke-width=".8"/><circle cx="50" cy="50" r="15" fill="#48484a"/><circle cx="50" cy="50" r="9" fill="url(#gGear)"/><circle cx="50" cy="50" r="4" fill="#3a3a3c"/></svg><span class="tip">Admin</span><span id="pendingCount" class="badge"></span></a></li>
   </ul>
 </nav>
+<dialog id="dcDlg" aria-labelledby="dcDlgT">
+  <header class="dc-head"><h2 id="dcDlgT">Discord</h2><span id="dcServer" class="muted"></span><span class="grow"></span>
+    <a id="dcOpen" class="dc-open" href="#" target="_blank" rel="noopener">Open Discord</a><button type="button" class="ghost" id="dcClose">Close</button></header>
+  <div class="dc-body">
+    <section class="dc-voice" aria-labelledby="dcVoiceT"><h3 id="dcVoiceT">Voice channels</h3><ul id="dcVoice"></ul>
+      <p class="dc-note">Voice runs in the Discord app. Join opens that channel there.</p></section>
+    <section class="dc-chat" aria-label="Chat"><div id="dcChat"></div></section>
+  </div>
+</dialog>
 <dialog id="themeDlg" aria-labelledby="themeDlgT">
   <h2 id="themeDlgT" style="font:28px/1 var(--ff-d);margin-bottom:14px">Theme</h2>
   <fieldset class="themes" data-themes><legend>Drag the wheel or tap a color: <b></b></legend></fieldset>
@@ -1437,6 +1475,67 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#cc').
   for (const t of document.querySelectorAll('.cal-m')) t.textContent = d.toLocaleDateString('en-US', {month:'short'}).toUpperCase();
   for (const t of document.querySelectorAll('.cal-d')) t.textContent = d.getDate();
   setTimeout(calIcon, 60000);
+})();
+// ---------- Team chat: Discord panel + Messenger group chat ----------
+// Fill these in to switch them on. None of them are secrets (anyone with the invite can see them).
+const COMMS = {
+  discordServer: '',     // server ID (Server Settings > Widget, or right-click the server > Copy Server ID)
+  discordChat: '',       // ID of the text channel shown in the chat (right-click the channel > Copy Channel ID)
+  discordInvite: '',     // a never-expiring invite link, for people not in the server yet
+  messenger: ''          // the group chat link (in the chat: name at the top > Invite link / or the m.me/j/... link)
+};
+(() => {
+  const dlg = $('#dcDlg'), MIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13"/></svg>';
+  const sample = {name: 'VICTO Team (sample)', channels: [{id: '1', name: 'General voice'}, {id: '2', name: 'Editing room'}, {id: '3', name: 'Client calls'}],
+    members: [{username: 'Ana Cruz', channel_id: '1'}, {username: 'Jomar Reyes', channel_id: '1'}, {username: 'Reb', channel_id: '3'}]};
+  let timer = 0;
+  const chUrl = id => `https://discord.com/channels/${COMMS.discordServer}/${id}`;
+  function paint(w) {
+    $('#dcServer').textContent = w ? w.name + (w.presence_count ? ` · ${w.presence_count} online` : '') : '';
+    const inVoice = (w?.members || []).filter(m => m.channel_id);
+    $('#dcVoiceCount').textContent = inVoice.length || '';
+    if (!w) return;
+    $('#dcVoice').innerHTML = (w.channels || []).map(c => {
+      const who = inVoice.filter(m => m.channel_id === c.id);
+      return `<li><div class="vc-top">${MIC}<b>${esc(c.name)}</b><a class="vc-join" href="${demo ? '#' : esc(chUrl(c.id))}" target="_blank" rel="noopener">Join</a></div>
+        ${who.length ? `<ul class="vc-who">${who.map(m => `<li>${m.avatar_url ? `<img src="${esc(m.avatar_url)}" alt="">` : '<i></i>'}${esc(m.username)}</li>`).join('')}</ul>` : '<p class="vc-empty">Nobody here</p>'}</li>`;
+    }).join('') || '<li class="vc-empty">No voice channels are shown. In Discord, give @everyone "View Channel" on the voice channels.</li>';
+  }
+  async function load() {
+    if (demo) return paint(sample);
+    if (!COMMS.discordServer) return;
+    try {
+      const r = await fetch(`https://discord.com/api/guilds/${COMMS.discordServer}/widget.json`);
+      if (!r.ok) throw r.status;
+      paint(await r.json());
+    } catch (e) { $('#dcVoice').innerHTML = '<li class="vc-empty">Couldn\'t load voice channels. In Discord: Server Settings > Widget > turn on Enable Server Widget.</li>'; }
+  }
+  function open() {
+    const ready = COMMS.discordServer;
+    $('#dcOpen').href = ready ? `https://discord.com/channels/${COMMS.discordServer}` : (COMMS.discordInvite || 'https://discord.com/app');
+    if (!ready && !demo) {
+      $('#dcVoice').innerHTML = ''; $('#dcServer').textContent = '';
+      $('#dcChat').innerHTML = `<div class="dc-setup">${isAdmin() ? '<b>Discord isn\'t connected yet.</b> Send Claude your server ID, the chat channel ID and an invite link, and it fills them in.' : 'Discord isn\'t connected yet. Ask Reb.'}</div>`;
+    } else if (COMMS.discordChat && !demo) {
+      if (!$('#dcChat iframe')) $('#dcChat').innerHTML = `<iframe title="Discord chat" src="https://e.widgetbot.io/channels/${encodeURIComponent(COMMS.discordServer)}/${encodeURIComponent(COMMS.discordChat)}" allow="clipboard-write; fullscreen"></iframe>`;
+    } else {
+      $('#dcChat').innerHTML = `<div class="dc-setup"><b>${demo ? 'Sample preview.' : 'Chat not set up yet.'}</b> The text chat shows here: your team reads and types in the chosen channel after signing in with Discord.</div>`;
+    }
+    load(); clearInterval(timer); timer = setInterval(load, 30000);
+    dlg.showModal();
+  }
+  dlg.addEventListener('close', () => clearInterval(timer));
+  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+  $('#dcClose').addEventListener('click', () => dlg.close());
+  $('#tabs ul').addEventListener('click', e => {
+    const a = e.target.closest('a[data-app]'); if (!a) return;
+    if (a.dataset.app === 'discord') { e.preventDefault(); open(); }
+    else if (a.dataset.app === 'messenger') {
+      if (COMMS.messenger && !demo) { a.href = COMMS.messenger; a.target = '_blank'; return; }
+      e.preventDefault(); toast(demo ? 'Opens your Messenger group chat (not in the demo)' : 'The Messenger group chat link isn\'t set yet', !demo);
+    }
+  });
+  setTimeout(load, 1500);   // fills the dock badge with how many people are in voice
 })();
 // Dock: the hovered icon grows most, its neighbours a bit less (Osmo Apple Dock mechanics)
 // Measures the visible icons once per visit and only touches classes when the hovered icon changes (no layout reads mid-animation).
