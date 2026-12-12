@@ -95,12 +95,16 @@ void main(){
   let t = opt.t0 || 0, last = performance.now(), raf = 0, slow = 0;
   // mouse, eased so the dots glide rather than snap
   const ms = {x: -1e4, y: -1e4, tx: -1e4, ty: -1e4, s: 0, ts: 0, moved: 0}; let dpr = 1;
-  addEventListener('pointermove', e => {
-    if (e.pointerType === 'touch') return;
+  // phones and iPads: a finger works like the mouse while it touches the screen; lifting it lets the dots drift back
+  const aim = e => {
     ms.tx = e.clientX*dpr; ms.ty = (innerHeight - e.clientY)*dpr; ms.ts = 1; ms.moved = performance.now();
     const mn = Math.min(innerWidth, innerHeight); ms.edge = Math.min(e.clientX, innerWidth - e.clientX, e.clientY, innerHeight - e.clientY) < .22*mn;   // content pages show dots only near the edges
-    if (ms.x < -1e3) { ms.x = ms.tx; ms.y = ms.ty; }
-  }, {passive: true});
+    if (ms.x < -1e3 || e.type === 'pointerdown') { ms.x = ms.tx; ms.y = ms.ty; }   // a new touch starts where the finger lands, not where the last one ended
+  };
+  addEventListener('pointermove', aim, {passive: true});
+  addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') aim(e); }, {passive: true});
+  const lift = e => { if (e.pointerType !== 'mouse') ms.ts = 0; };
+  addEventListener('pointerup', lift, {passive: true}); addEventListener('pointercancel', lift, {passive: true});
   document.documentElement.addEventListener('mouseleave', () => { ms.ts = 0; });
   addEventListener('blur', () => { ms.ts = 0; });
   const draw = () => {
