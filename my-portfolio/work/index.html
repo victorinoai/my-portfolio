@@ -576,25 +576,35 @@ body.at-start .dock li:nth-child(6){animation-delay:.25s}body.at-start .dock li:
   nav#tabs.dock ul::-webkit-scrollbar{display:none} }
 /* Discord panel: voice channels (live from the server widget) + text chat (WidgetBot embed) */
 .dock #dcVoiceCount{background:#23a55a}   /* green: people in voice now, not an alert */
-.nboard{position:relative;height:max(560px,calc(100vh - 300px));border-radius:22px}
-.note{position:absolute;width:230px;height:220px;display:flex;flex-direction:column;border-radius:6px 6px 18px 6px;color:#1c1c1e;
-  background:var(--nc);box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 14px 30px -10px rgba(0,0,0,.7),0 2px 6px rgba(0,0,0,.35);transition:box-shadow .2s,transform .2s}
-.note.lift{transform:scale(1.03) rotate(-.6deg);box-shadow:0 26px 50px -14px rgba(0,0,0,.8);transition:none}
-.c-yellow{--nc:#ffe066}.c-pink{--nc:#ffb3cd}.c-green{--nc:#b9efa3}.c-blue{--nc:#a9d6ff}.c-purple{--nc:#d4bcff}.c-orange{--nc:#ffc486}
-.nbar{display:flex;align-items:center;gap:6px;height:30px;padding:0 6px 0 10px;background:rgba(0,0,0,.07);border-radius:6px 6px 0 0;cursor:grab;touch-action:none}
-.nbar:active{cursor:grabbing}
-.ncols{display:flex;gap:5px;flex:1;opacity:0;transition:opacity .15s}
-.note:hover .ncols,.note:focus-within .ncols{opacity:1}
-#noteBoard .ncol{flex:none;width:13px;height:13px;min-width:0;min-height:0;padding:0;border-radius:50%;border:1.5px solid rgba(0,0,0,.25);background:var(--nc)!important;box-shadow:none}
-#noteBoard .ncol[aria-pressed]{border-color:#1c1c1e}
-#noteBoard .ndel{flex:none;width:24px;height:24px;min-width:0;min-height:0;padding:0;border:0;border-radius:50%;background:none!important;color:rgba(0,0,0,.45)!important;font-size:20px;line-height:1;box-shadow:none}
-#noteBoard .ndel:hover{background:rgba(0,0,0,.1)!important;color:#1c1c1e!important}
-.note textarea{flex:1;resize:none;border:0;outline:0;background:none;color:#1c1c1e;padding:10px 14px;font:500 15.5px/1.45 "InterVW",-apple-system,"Segoe UI",sans-serif;box-shadow:none}
-.note textarea::placeholder{color:rgba(0,0,0,.35)}
-.ntime{padding:0 14px 9px;font-size:11.5px;color:rgba(0,0,0,.45)}
-.nempty{color:var(--gray);padding:40px 4px}
-@media (max-width:700px){.nboard{height:auto;display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  .note{position:static;width:auto;height:190px}.ncols{opacity:1}.nbar{cursor:default}}
+.nt-app{display:grid;grid-template-columns:300px 1fr;height:max(560px,calc(100vh - 290px));padding:0!important;overflow:hidden}
+.nt-side{display:flex;flex-direction:column;min-height:0;border-right:1px solid rgba(255,255,255,.08);background:rgba(0,0,0,.18)}
+.nt-tools{display:flex;align-items:center;gap:6px;padding:12px 12px 6px 16px}.nt-count{font-size:12.5px;color:var(--gray)}
+#ntApp .nt-ib{width:34px;height:34px;min-height:0;padding:7px;border:0;border-radius:9px;background:none!important;color:#e5b50b!important;box-shadow:none}
+#ntApp .nt-ib:hover{background:rgba(255,255,255,.08)!important}#ntApp .nt-ib:disabled{opacity:.3}
+#ntApp .nt-ib svg{width:100%;height:100%;display:block}#ntApp .nt-ib.on{color:#fff!important;background:rgba(229,181,11,.85)!important}
+.nt-search{display:flex;align-items:center;gap:7px;margin:4px 12px 8px;padding:0 10px;height:34px;border-radius:9px;background:rgba(255,255,255,.07);color:var(--gray)}
+.nt-search svg{width:15px;height:15px;flex:none}.nt-search input{flex:1;min-width:0;border:0!important;background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:0!important;height:100%;color:var(--ink);font-size:14px;outline:0}
+.nt-list{flex:1;overflow:auto;padding:0 8px 12px}
+.nt-g{margin:14px 8px 6px;font-size:12px;font-weight:700;letter-spacing:.02em;color:var(--gray)}
+#ntApp .nt-it{display:block;width:100%;min-height:0;text-align:left;padding:10px 12px;margin:0 0 2px;border:0;border-radius:10px;background:none!important;color:var(--ink)!important;box-shadow:none;font:inherit}
+#ntApp .nt-it:hover{background:rgba(255,255,255,.05)!important}
+#ntApp .nt-it.on{background:rgba(229,181,11,.88)!important;color:#1c1400!important}
+.nt-it b{display:block;font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nt-it span{display:block;margin-top:2px;font-size:13px;color:var(--gray);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nt-it.on span{color:rgba(28,20,0,.72)}.nt-it time{color:inherit;font-weight:600;margin-right:4px}.nt-it:not(.on) time{color:#d6d6db}
+.nt-nolist{color:var(--gray);font-size:14px;padding:18px 10px}
+.nt-main{position:relative;display:flex;flex-direction:column;min-height:0}
+.nt-bar{display:flex;align-items:center;gap:4px;padding:10px 12px 0}
+#ntApp .nt-back{display:none;min-height:0;padding:6px 8px;border:0;background:none!important;color:#e5b50b!important;font-weight:600;box-shadow:none}
+#ntApp .nt-back::before{content:"\2039";font-size:24px;line-height:0;margin-right:4px;position:relative;top:2px}
+.nt-date{margin:2px 0 0;text-align:center;font-size:12.5px;color:var(--gray)}
+.nt-ed{flex:1;overflow:auto;padding:14px clamp(18px,4vw,48px) 40px;outline:0;white-space:pre-wrap;word-wrap:break-word;font:400 16px/1.55 "InterVW",-apple-system,"Segoe UI",sans-serif;color:var(--ink);caret-color:#e5b50b}
+.nt-ed::first-line{font-size:26px;font-weight:750;line-height:1.5}
+.nt-ed:empty::before{content:attr(data-ph);color:rgba(255,255,255,.3)}
+.nt-none{margin:auto;color:var(--gray)}
+@media (max-width:700px){.nt-app{grid-template-columns:1fr;height:calc(100vh - 260px);min-height:460px}
+  .nt-main{display:none}.nt-app.reading .nt-side{display:none}.nt-app.reading .nt-main{display:flex}
+  #ntApp .nt-back{display:inline-block}.nt-side{border-right:0;background:none}}
 #dcDlg{width:min(1040px,95vw);max-height:92vh;padding:20px 22px;isolation:isolate;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
   border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 30px 80px rgba(0,0,0,.6)}
 /* Any backdrop-filter on an element that holds an iframe blurs its own content in Chromium, so the frost sits on a layer behind it */
@@ -862,7 +872,7 @@ body::before{display:none}   /* the halftone dots replace the old orange glow */
     <li><a href="#calendar" data-tab="calendar"><svg class="ic" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="gCal" x1="0" y1="0" x2="0" y2="1"><stop offset="0.00" stop-color="#ffffff"/><stop offset="1.00" stop-color="#e6e6ea"/></linearGradient></defs><rect x="2" y="2" width="96" height="96" rx="22.5" fill="url(#gCal)"/><rect x="2.5" y="2.5" width="95" height="95" rx="22" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1"/><text class="cal-m" x="50" y="31" text-anchor="middle" font-size="15" font-weight="700" fill="#ff3b30" font-family="-apple-system,InterVW,Segoe UI,sans-serif" letter-spacing="1">DEC</text><text class="cal-d" x="50" y="80" text-anchor="middle" font-size="50" font-weight="300" fill="#1c1c1e" font-family="-apple-system,InterVW,Segoe UI,sans-serif">12</text></svg><span class="tip">Calendar</span></a></li>
     <li><a href="#tasks" data-tab="tasks"><svg class="ic" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="gRem" x1="0" y1="0" x2="0" y2="1"><stop offset="0.00" stop-color="#ffffff"/><stop offset="1.00" stop-color="#e9e9ed"/></linearGradient></defs><rect x="2" y="2" width="96" height="96" rx="22.5" fill="url(#gRem)"/><rect x="2.5" y="2.5" width="95" height="95" rx="22" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1"/><circle cx="27" cy="29" r="7.5" fill="#0a84ff"/><circle cx="27" cy="29" r="3.6" fill="#fff"/><rect x="41" y="26.5" width="38" height="5" rx="2.5" fill="#d1d1d6"/><circle cx="27" cy="50" r="7.5" fill="#ff3b30"/><circle cx="27" cy="50" r="3.6" fill="#fff"/><rect x="41" y="47.5" width="38" height="5" rx="2.5" fill="#d1d1d6"/><circle cx="27" cy="71" r="7.5" fill="#ff9f0a"/><circle cx="27" cy="71" r="3.6" fill="#fff"/><rect x="41" y="68.5" width="38" height="5" rx="2.5" fill="#d1d1d6"/></svg><span class="tip">Tasks</span></a></li>
     <li><a href="#clients" data-tab="clients"><svg class="ic" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="gCon" x1="0" y1="0" x2="0" y2="1"><stop offset="0.00" stop-color="#c99a6a"/><stop offset="1.00" stop-color="#8a5a36"/></linearGradient></defs><rect x="2" y="2" width="96" height="96" rx="22.5" fill="url(#gCon)"/><rect x="2.5" y="2.5" width="95" height="95" rx="22" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1"/><rect x="14" y="14" width="10" height="72" rx="3" fill="rgba(0,0,0,.22)"/><rect x="24" y="14" width="56" height="72" rx="5" fill="#f4e6d3"/><circle cx="52" cy="42" r="11" fill="#b68457"/><path d="M33 74c2-11 10-17 19-17s17 6 19 17z" fill="#b68457"/><rect x="80" y="20" width="7" height="13" rx="2.5" fill="#ff3b30"/><rect x="80" y="36" width="7" height="13" rx="2.5" fill="#ffcc00"/><rect x="80" y="52" width="7" height="13" rx="2.5" fill="#34c759"/><rect x="80" y="68" width="7" height="13" rx="2.5" fill="#0a84ff"/></svg><span class="tip">Clients</span></a></li>
-    <li><a href="#notes" data-tab="notes"><svg class="ic" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="gNt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe680"/><stop offset="1" stop-color="#f5c400"/></linearGradient></defs><rect x="2" y="2" width="96" height="96" rx="22.5" fill="url(#gNt)"/><rect x="2.5" y="2.5" width="95" height="95" rx="22" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="1"/><rect x="2" y="2" width="96" height="20" rx="22.5" fill="#000" fill-opacity=".08"/><path d="M22 40h56M22 54h56M22 68h38" stroke="#7a5d00" stroke-opacity=".55" stroke-width="5" stroke-linecap="round"/><path d="M98 70v6a22 22 0 0 1-22 22h-6z" fill="#c99d00"/></svg><span class="tip">Sticky Notes</span></a></li>
+    <li><a href="#notes" data-tab="notes"><svg class="ic" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="gNt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd84a"/><stop offset="1" stop-color="#f6b900"/></linearGradient><clipPath id="cNt"><rect x="2" y="2" width="96" height="96" rx="22.5"/></clipPath></defs><g clip-path="url(#cNt)"><rect x="2" y="2" width="96" height="96" fill="#fbfbfb"/><rect x="2" y="2" width="96" height="27" fill="url(#gNt)"/><path d="M2 31h96" stroke="#c9c9cc" stroke-width="2" stroke-dasharray="3 3"/><path d="M14 47h72M14 61h72M14 75h72M14 89h72" stroke="#d8d8dc" stroke-width="2"/></g><rect x="2.5" y="2.5" width="95" height="95" rx="22" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1"/></svg><span class="tip">Notes</span></a></li>
     <li><a href="#" data-app="discord"><svg class="ic" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="gDc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7983f5"/><stop offset="1" stop-color="#4752c4"/></linearGradient></defs><rect x="2" y="2" width="96" height="96" rx="22.5" fill="url(#gDc)"/><rect x="2.5" y="2.5" width="95" height="95" rx="22" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="1"/><path transform="translate(22 24) scale(2.333)" fill="#fff" d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg><span class="tip">Discord</span><span class="badge" id="dcVoiceCount"></span></a></li>
     <li><a href="#" data-app="messenger" rel="noopener"><svg class="ic" viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="gMs" cx="20%" cy="100%" r="120%"><stop offset="0" stop-color="#0099ff"/><stop offset=".6" stop-color="#a033ff"/><stop offset=".9" stop-color="#ff5280"/><stop offset="1" stop-color="#ff7061"/></radialGradient></defs><rect x="2" y="2" width="96" height="96" rx="22.5" fill="#fff"/><rect x="2.5" y="2.5" width="95" height="95" rx="22" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1"/><path fill="url(#gMs)" d="M50 18c-18.6 0-33 13.6-33 32 0 9.6 3.9 17.9 10.3 23.6.5.5.9 1.2.9 1.9l.2 5.9c.1 1.9 2 3.1 3.8 2.3l6.5-2.9c.6-.2 1.2-.3 1.8-.1 3 .8 6.2 1.3 9.5 1.3 18.6 0 33-13.6 33-32S68.6 18 50 18z"/><path fill="#fff" d="M30.2 59.4l9.7-15.4c1.5-2.4 4.8-3 7.1-1.3l7.7 5.8c.7.5 1.7.5 2.4 0l10.4-7.9c1.4-1.1 3.2.6 2.3 2.1l-9.7 15.4c-1.5 2.4-4.8 3-7.1 1.3l-7.7-5.8c-.7-.5-1.7-.5-2.4 0l-10.4 7.9c-1.4 1.1-3.2-.6-2.3-2.1z"/></svg><span class="tip">Messenger</span></a></li>
     <li><a href="https://claude.ai/new" target="_blank" rel="noopener" data-ext><svg class="ic" viewBox="0 0 100 100" aria-hidden="true"><rect x="2" y="2" width="96" height="96" rx="22.5" fill="#D97757"/><rect x="2.5" y="2.5" width="95" height="95" rx="22" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="1"/><path transform="translate(23 23) scale(2.25)" fill="#fff" d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg><span class="tip">Claude</span></a></li>
@@ -1036,8 +1046,23 @@ body::before{display:none}   /* the halftone dots replace the old orange glow */
   </section>
 
   <section id="viewNotes" hidden>
-    <div class="head"><div><p class="kicker">Only you can see your notes</p><h1>Sticky Notes</h1></div><button id="addNote" type="button">New note</button></div>
-    <div id="noteBoard" class="nboard" aria-label="Your sticky notes"></div>
+    <div class="head"><div><p class="kicker">Only you can see your notes</p><h1>Notes</h1></div></div>
+    <div id="ntApp" class="panel nt-app">
+      <aside class="nt-side">
+        <div class="nt-tools"><span id="ntCount" class="nt-count"></span><span class="grow"></span>
+          <button type="button" class="nt-ib" id="ntNew" title="New note" aria-label="New note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"/><path d="M18.4 2.6a2 2 0 0 1 2.8 2.8L12 14.6l-3.6.9.9-3.6z"/></svg></button></div>
+        <label class="nt-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="ntQ" type="search" placeholder="Search" aria-label="Search notes"></label>
+        <div id="ntList" class="nt-list" role="list"></div>
+      </aside>
+      <section class="nt-main" aria-label="Note">
+        <div class="nt-bar"><button type="button" class="nt-back" id="ntBack">Notes</button><span class="grow"></span>
+          <button type="button" class="nt-ib" id="ntPin" title="Pin note" aria-label="Pin note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6l-1 6 3 3H7l3-3z"/><path d="M12 13v7"/></svg></button>
+          <button type="button" class="nt-ib" id="ntDel" title="Delete note" aria-label="Delete note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div>
+        <p id="ntDate" class="nt-date"></p>
+        <div id="ntEd" class="nt-ed" contenteditable="plaintext-only" spellcheck="true" aria-label="Note text" data-ph="Start typing"></div>
+        <div id="ntEmpty" class="nt-none" hidden>No note selected</div>
+      </section>
+    </div>
   </section>
   <section id="viewClients" hidden>
     <div class="head"><div><p class="kicker" id="clKick"></p><h1>Clients</h1></div><button id="addClient" type="button" data-admin>Add client</button></div>
@@ -1148,10 +1173,11 @@ function demoApi() {
   const seen = {u1:0.2, u2:1, u3:95, u4:12, u5:9000};
   for (const q of db.people) { q.last_seen_at = ago(seen[q.id]); q.last_sign_in_at = ago(seen[q.id] + 60); }
   db.notes = [
-    {id:'n1', user_id:'u1', body:'Call Sample Skincare re: hook B voiceover\nSend v2 by 5pm', color:'yellow', x:.02, y:.04, z:1, updated_at:ago(25)},
-    {id:'n2', user_id:'u1', body:'Ideas: pet care UGC, "before the walk" angle', color:'green', x:.30, y:.10, z:2, updated_at:ago(180)},
-    {id:'n3', user_id:'u1', body:'Renew Kling + ElevenLabs plans', color:'pink', x:.58, y:.02, z:3, updated_at:ago(1500)},
-    {id:'n4', user_id:'u2', body:'Ana: export 4:5 cutdowns', color:'blue', x:.1, y:.5, z:1, updated_at:ago(60)}
+    {id:'n1', user_id:'u1', body:'Sample Skincare: hook B\nRe-record the voiceover line with more energy. Send v2 by 5pm.', pinned:true, updated_at:ago(25)},
+    {id:'n2', user_id:'u1', body:'Pet care UGC ideas\n"Before the walk" angle\nOwner POV unboxing\nVet-approved hook', pinned:false, updated_at:ago(180)},
+    {id:'n3', user_id:'u1', body:'Tools to renew\nKling, ElevenLabs, HeyGen', pinned:false, updated_at:ago(60 * 24 * 3)},
+    {id:'n4', user_id:'u1', body:'Academy module 4 outline\nIntro, prompt basics, Veo shot list, edit in CapCut', pinned:false, updated_at:ago(60 * 24 * 20)},
+    {id:'n5', user_id:'u2', body:'Ana: export 4:5 cutdowns', pinned:false, updated_at:ago(60)}
   ];
   db.activity = [['Ana Cruz', 'checked in', '9:02 AM', 194], ['Reb', 'added task', 'Hook Test Pack v2', 150], ['Jomar Reyes', 'task delivered', 'Product shots, Sample Supplements', 130],
     ['System', 'signed up', 'new.hire', 12], ['Jomar Reyes', 'checked out', '5:40 PM', 20], ['Reb', 'added day off', 'Ana Cruz · Dec 15', 900], ['Reb', 'suspended', 'Paolo Santos', 8640]]
@@ -1172,7 +1198,7 @@ function demoApi() {
     setPlannedEnd: async (id, planned_end) => up('shifts', {id, planned_end}),
     checkOut: async id => up('shifts', {id, end_at:new Date().toISOString()}),
     saveJob: async r => up('jobs', r),
-    saveNote: async r => up('notes', {user_id: as.id, ...r, updated_at: new Date().toISOString()}),
+    saveNote: async r => { const o = db.notes.find(x => x.id === r.id); return up('notes', {user_id: as.id, ...r, updated_at: !o || o.body !== r.body ? new Date().toISOString() : o.updated_at}); },
     delNote: async id => { db.notes = db.notes.filter(x => x.id !== id); },
     delJob: async id => { db.jobs = db.jobs.filter(x => x.id !== id); },
     saveClient: async r => up('clients', r),
@@ -1207,7 +1233,7 @@ function sbApi(sb) {
       const sh = await sb.from('shifts').select('*').gte('work_date', weekDays(0)[0]).order('start_at');
       // Calendar needs supabase/work-tracker-calendar.sql; without it the Calendar tab says so.
       const off = await sb.from('days_off').select('*').order('day');
-      // Sticky Notes need supabase/work-tracker-notes.sql; without it the Notes tab says so.
+      // Notes need supabase/work-tracker-notes.sql; without it the Notes tab says so.
       const nt = await sb.from('notes').select('*').order('z');
       return {me:chk(me), people:chk(people), clients:chk(clients), jobs:chk(jobs), shifts:sh.error ? null : sh.data, daysOff:off.error ? null : off.data, notes:nt.error ? null : nt.data};
     },
@@ -1447,7 +1473,7 @@ function route() {
   for (const a of document.querySelectorAll('#tabs a')) a.setAttribute('aria-current', a.dataset.tab === v ? 'page' : 'false');
   document.body.classList.toggle('at-start', v === 'start');
   document.body.classList.toggle('in-view', v !== 'start');
-  $('#barTitle').textContent = {start: '', home: 'Dashboard', calendar: 'Calendar', tasks: 'Tasks', admin: 'Admin', clients: 'Clients', notes: 'Sticky Notes'}[v];
+  $('#barTitle').textContent = {start: '', home: 'Dashboard', calendar: 'Calendar', tasks: 'Tasks', admin: 'Admin', clients: 'Clients', notes: 'Notes'}[v];
   render();
 }
 window.addEventListener('hashchange', route);
@@ -2064,67 +2090,81 @@ $('#adReset').addEventListener('submit', async e => {
   try { await api.resetPassword(em); toast('Reset email sent to ' + em); $('#adResetEmail').value = ''; } catch (err) { toast('Not sent: ' + (err.message || err), true); }
 });
 
-// ---------- Sticky Notes: private to each person; drag by the top bar on wide screens ----------
-const NOTE_COLORS = ['yellow', 'pink', 'green', 'blue', 'purple', 'orange'];
-const noteTimers = {};
-function notePos(n, W, H) { return {left: Math.round(n.x * Math.max(0, W - 230)), top: Math.round(n.y * Math.max(0, H - 220))}; }
+// ---------- Notes (like Apple Notes): private to each person; the first line is the title ----------
+let ntSel = null, ntTimer = 0;
+const ntTitle = n => (n.body.split('\n').find(l => l.trim()) || 'New Note').trim().slice(0, 80);
+const ntPreview = n => { const ls = n.body.split('\n').filter(l => l.trim()); return (ls[1] || 'No additional text').trim().slice(0, 90); };
+function ntWhen(iso, long) {
+  const d = new Date(iso || Date.now());
+  if (long) return d.toLocaleString(undefined, {month: 'long', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit'});
+  const days = (new Date().setHours(0, 0, 0, 0) - new Date(d).setHours(0, 0, 0, 0)) / 864e5;
+  if (days < 1) return d.toLocaleTimeString(undefined, {hour: 'numeric', minute: '2-digit'});
+  if (days < 7) return d.toLocaleDateString(undefined, {weekday: 'long'});
+  return d.toLocaleDateString(undefined, {month: 'numeric', day: 'numeric', year: '2-digit'});
+}
+function ntGroup(n) {
+  if (n.pinned) return 'Pinned';
+  const days = (new Date().setHours(0, 0, 0, 0) - new Date(n.updated_at || Date.now()).setHours(0, 0, 0, 0)) / 864e5;
+  return days < 1 ? 'Today' : days < 7 ? 'Previous 7 Days' : days < 30 ? 'Previous 30 Days' : 'Earlier';
+}
+const ntSorted = () => [...S.notes].sort((a, b) => (b.pinned - a.pinned) || (new Date(b.updated_at || 0) - new Date(a.updated_at || 0)));
 function renderNotes() {
-  const el = $('#noteBoard');
-  if (!el || el.contains(document.activeElement) || el.dataset.drag) return;   // never redraw under someone typing or dragging
+  const app = $('#ntApp'); if (!app) return;
   if (!S.notes) {
-    el.innerHTML = `<p class="muted">${isAdmin() ? 'Sticky Notes turn on after one database update: run supabase/work-tracker-notes.sql in the Supabase SQL editor.' : 'Sticky Notes are not switched on yet.'}</p>`;
-    $('#addNote').hidden = true; return;
+    app.innerHTML = `<p class="muted" style="padding:22px">${isAdmin() ? 'Notes turn on after one database update: run supabase/work-tracker-notes.sql in the Supabase SQL editor.' : 'Notes are not switched on yet.'}</p>`;
+    return;
   }
-  $('#addNote').hidden = false;
-  const W = el.clientWidth || 900, H = el.clientHeight || 600;
-  el.innerHTML = S.notes.length ? S.notes.map(n => { const p = notePos(n, W, H); return `<article class="note c-${esc(n.color)}" data-id="${esc(n.id)}" style="left:${p.left}px;top:${p.top}px;z-index:${+n.z || 0}">
-    <div class="nbar" title="Drag to move"><span class="ncols">${NOTE_COLORS.map(c => `<button type="button" class="ncol c-${c}" data-col="${c}" aria-label="${c[0].toUpperCase() + c.slice(1)}"${c === n.color ? ' aria-pressed="true"' : ''}></button>`).join('')}</span>
-      <button type="button" class="ndel" aria-label="Delete note">&times;</button></div>
-    <textarea aria-label="Note" maxlength="4000" placeholder="Write something">${esc(n.body)}</textarea>
-    <small class="ntime">${n.updated_at ? 'Edited ' + ago2(n.updated_at) : ''}</small></article>`; }).join('')
-    : '<p class="nempty">No notes yet. Tap <b>New note</b> to add one.</p>';
+  if (!ntSel || !S.notes.some(n => n.id === ntSel)) ntSel = matchMedia('(max-width:700px)').matches ? null : (ntSorted()[0] || {}).id || null;
+  renderNtList();
+  if ($('#ntEd') !== document.activeElement) renderNtEditor();
 }
-function saveNoteSoon(n, wait = 700) {
-  clearTimeout(noteTimers[n.id]);
-  noteTimers[n.id] = setTimeout(async () => {
-    try { const r = await api.saveNote({id: n.id, body: n.body, color: n.color, x: n.x, y: n.y, z: n.z}); n.updated_at = r.updated_at;
-      const t = $(`#noteBoard .note[data-id="${CSS.escape(n.id)}"] .ntime`); if (t) t.textContent = 'Saved';
-    } catch (err) { toast('Could not save the note: ' + (err.message || err), true); }
-  }, wait);
+function renderNtList() {
+  const q = $('#ntQ').value.trim().toLowerCase(), list = ntSorted().filter(n => !q || n.body.toLowerCase().includes(q));
+  $('#ntCount').textContent = S.notes.length + (S.notes.length === 1 ? ' note' : ' notes');
+  let last = '', html = '';
+  for (const n of list) {
+    const g = q ? 'Results' : ntGroup(n);
+    if (g !== last) { html += `<h3 class="nt-g">${g}</h3>`; last = g; }
+    html += `<button type="button" role="listitem" class="nt-it${n.id === ntSel ? ' on' : ''}" data-id="${esc(n.id)}"><b>${esc(ntTitle(n))}</b><span><time>${esc(ntWhen(n.updated_at))}</time> ${esc(ntPreview(n))}</span></button>`;
+  }
+  $('#ntList').innerHTML = html || `<p class="nt-nolist">${q ? 'No matches' : 'No notes yet. Tap the pencil to write one.'}</p>`;
 }
+function renderNtEditor() {
+  const n = S.notes.find(x => x.id === ntSel), ed = $('#ntEd');
+  $('#ntApp').classList.toggle('reading', !!n);
+  ed.hidden = !n; $('#ntEmpty').hidden = !!n; $('#ntPin').disabled = $('#ntDel').disabled = !n;
+  $('#ntDate').textContent = n ? ntWhen(n.updated_at, true) : '';
+  $('#ntPin').classList.toggle('on', !!(n && n.pinned)); $('#ntPin').setAttribute('aria-label', n && n.pinned ? 'Unpin note' : 'Pin note');
+  if (n && ed.textContent !== n.body) ed.textContent = n.body;
+}
+async function ntSave(n, now) {
+  clearTimeout(ntTimer);
+  const go = async () => { try { const r = await api.saveNote({id: n.id, body: n.body, pinned: !!n.pinned}); n.updated_at = r.updated_at || n.updated_at; renderNtList(); }
+    catch (err) { toast('Could not save the note: ' + (err.message || err), true); } };
+  if (now) return go(); ntTimer = setTimeout(go, 600);
+}
+async function ntDropIfEmpty(id) {   // like Apple Notes: an empty note goes away when you leave it
+  const n = S.notes && S.notes.find(x => x.id === id); if (!n || n.body.trim()) return;
+  clearTimeout(ntTimer); S.notes = S.notes.filter(x => x !== n); try { await api.delNote(n.id); } catch (e) {}
+}
+async function ntOpen(id) { if (ntSel && ntSel !== id) await ntDropIfEmpty(ntSel); ntSel = id; renderNtList(); renderNtEditor(); }
 (() => {
-  const board = $('#noteBoard'), find = el => S.notes && S.notes.find(n => n.id === el.closest('.note').dataset.id);
-  $('#addNote').addEventListener('click', async () => {
-    const z = Math.max(0, ...S.notes.map(n => +n.z || 0)) + 1, k = S.notes.length;
-    try {
-      const n = await api.saveNote({body: '', color: NOTE_COLORS[k % NOTE_COLORS.length], x: Math.min(.9, .04 + (k % 4) * .24), y: Math.min(.9, .06 + Math.floor(k / 4) * .3), z});
-      S.notes.push(n); renderNotes();
-      board.querySelector(`.note[data-id="${CSS.escape(n.id)}"] textarea`)?.focus();
-    } catch (err) { toast('Could not add a note: ' + (err.message || err), true); }
+  $('#ntList').addEventListener('click', e => { const it = e.target.closest('.nt-it'); if (it) ntOpen(it.dataset.id); });
+  $('#ntQ').addEventListener('input', renderNtList);
+  $('#ntNew').addEventListener('click', async () => {
+    if (ntSel) await ntDropIfEmpty(ntSel);
+    try { const n = await api.saveNote({body: '', pinned: false}); S.notes.push(n); ntSel = n.id; $('#ntQ').value = ''; renderNtList(); renderNtEditor(); $('#ntEd').focus(); }
+    catch (err) { toast('Could not add a note: ' + (err.message || err), true); }
   });
-  board.addEventListener('input', e => { if (e.target.tagName !== 'TEXTAREA') return; const n = find(e.target); if (!n) return;
-    n.body = e.target.value; e.target.closest('.note').querySelector('.ntime').textContent = 'Saving…'; saveNoteSoon(n); });
-  board.addEventListener('click', async e => {
-    const col = e.target.closest('.ncol'), del = e.target.closest('.ndel');
-    if (col) { const n = find(col); n.color = col.dataset.col; const a = col.closest('.note'); a.className = 'note c-' + n.color;
-      a.querySelectorAll('.ncol').forEach(b => b.toggleAttribute('aria-pressed', b === col)); saveNoteSoon(n, 0); }
-    if (del) { const n = find(del); if (n.body.trim() && !confirm('Delete this note? This can\'t be undone.')) return;
-      try { clearTimeout(noteTimers[n.id]); await api.delNote(n.id); S.notes = S.notes.filter(x => x !== n); renderNotes(); } catch (err) { toast('Could not delete: ' + (err.message || err), true); } }
-  });
-  // drag by the top bar (not on phones, where notes sit in a simple grid)
-  board.addEventListener('pointerdown', e => {
-    const bar = e.target.closest('.nbar'); if (!bar || e.target.closest('button') || matchMedia('(max-width:700px)').matches) return;
-    const a = bar.closest('.note'), n = find(bar), sx = e.clientX, sy = e.clientY, l0 = a.offsetLeft, t0 = a.offsetTop;
-    const W = board.clientWidth - a.offsetWidth, H = board.clientHeight - a.offsetHeight;
-    n.z = Math.max(0, ...S.notes.map(m => +m.z || 0)) + 1; a.style.zIndex = n.z; a.classList.add('lift'); board.dataset.drag = '1';
-    bar.setPointerCapture(e.pointerId);
-    const mv = ev => { a.style.left = Math.min(W, Math.max(0, l0 + ev.clientX - sx)) + 'px'; a.style.top = Math.min(H, Math.max(0, t0 + ev.clientY - sy)) + 'px'; };
-    const up = () => { bar.removeEventListener('pointermove', mv); a.classList.remove('lift'); delete board.dataset.drag;
-      n.x = W > 0 ? +(a.offsetLeft / (board.clientWidth - 230 || 1)).toFixed(4) : 0; n.y = H > 0 ? +(a.offsetTop / (board.clientHeight - 220 || 1)).toFixed(4) : 0;
-      n.x = Math.min(1, Math.max(0, n.x)); n.y = Math.min(1, Math.max(0, n.y)); saveNoteSoon(n, 0); };
-    bar.addEventListener('pointermove', mv); bar.addEventListener('pointerup', up, {once: true}); bar.addEventListener('pointercancel', up, {once: true});
-  });
-  window.addEventListener('resize', () => { if (!$('#viewNotes').hidden) renderNotes(); });
+  $('#ntEd').addEventListener('input', () => { const n = S.notes.find(x => x.id === ntSel); if (!n) return;
+    n.body = $('#ntEd').innerText.replace(/\n$/, ''); n.updated_at = new Date().toISOString(); $('#ntDate').textContent = ntWhen(n.updated_at, true); renderNtList(); ntSave(n); });
+  $('#ntEd').addEventListener('blur', () => { const n = S.notes && S.notes.find(x => x.id === ntSel); if (n && ntTimer) ntSave(n, true); });
+  $('#ntPin').addEventListener('click', () => { const n = S.notes.find(x => x.id === ntSel); if (!n) return; n.pinned = !n.pinned; renderNtList(); renderNtEditor(); ntSave(n, true); });
+  $('#ntDel').addEventListener('click', async () => { const n = S.notes.find(x => x.id === ntSel); if (!n) return;
+    if (n.body.trim() && !confirm('Delete "' + ntTitle(n) + '"? This can\'t be undone.')) return;
+    try { clearTimeout(ntTimer); await api.delNote(n.id); S.notes = S.notes.filter(x => x !== n); ntSel = null; renderNotes(); toast('Note deleted'); }
+    catch (err) { toast('Could not delete: ' + (err.message || err), true); } });
+  $('#ntBack').addEventListener('click', async () => { await ntDropIfEmpty(ntSel); ntSel = null; renderNtList(); renderNtEditor(); });
 })();
 
 function renderClients() {
