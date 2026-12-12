@@ -1511,7 +1511,7 @@ const COMMS = {
     if (demo) return paint(sample);
     if (!COMMS.discordServer) return;
     try {
-      const r = await fetch(`https://discord.com/api/guilds/${COMMS.discordServer}/widget.json`);
+      const r = await fetch(`https://discord.com/api/guilds/${COMMS.discordServer}/widget.json?t=${Date.now()}`, {cache: 'no-store'});   // Discord's CDN serves a stale copy of the plain URL
       if (!r.ok) throw r.status;
       paint(await r.json());
     } catch (e) { $('#dcVoice').innerHTML = '<li class="vc-empty">Couldn\'t load voice channels. In Discord: Server Settings > Widget > turn on Enable Server Widget.</li>'; }
@@ -1527,7 +1527,7 @@ const COMMS = {
     } else {
       $('#dcChat').innerHTML = `<div class="dc-setup"><b>${demo ? 'Sample preview.' : 'Chat not set up yet.'}</b> The text chat shows here: your team reads and types in the chosen channel after signing in with Discord.</div>`;
     }
-    load(); clearInterval(timer); timer = setInterval(load, 30000);
+    load(); clearInterval(timer); timer = setInterval(load, 15000);
     dlg.showModal();
   }
   dlg.addEventListener('close', () => clearInterval(timer));
