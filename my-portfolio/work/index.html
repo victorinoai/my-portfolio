@@ -243,6 +243,11 @@ body:not(.admin) .filters{grid-template-columns:2fr 1fr auto}
 .shrow label{display:flex;flex-direction:column}.shrow input[type=time]{width:150px}
 .shrow .grow{flex:1}
 .shnote{margin:0;font-size:14px;color:var(--gray)}
+.shbig{min-height:52px;padding:0 26px;font-size:17px;font-weight:650;border-radius:999px;display:inline-flex;align-items:center;gap:10px}
+.shbig.on{background:#1f9d55;border-color:#1f9d55;box-shadow:0 8px 24px -8px rgba(40,200,110,.6)}
+.shbig.on:hover{background:#23b061}
+.shbig.on i{width:10px;height:10px;border-radius:50%;background:#b9ffd4;box-shadow:0 0 10px #7dffb0}
+.state.done i{background:var(--gray);opacity:.9}
 .tt{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:8px}
 .tt li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;background:var(--panel2);border-radius:10px}
 .tt li>i{flex:none;margin-top:6px;width:9px;height:9px;border-radius:50%;background:var(--gray);opacity:.45}
@@ -932,7 +937,7 @@ body::before{display:none}   /* the halftone dots replace the old orange glow */
       <section class="panel">
         <div class="adhead"><h2 class="sect">People <small id="adCount"></small></h2>
           <div class="adtools"><input id="adSearch" type="search" placeholder="Search name or email" aria-label="Search people">
-            <select id="adFilter" aria-label="Filter people"><option value="">Everyone</option><option value="waiting">Waiting for approval</option><option value="active">Active</option><option value="online">Online now</option><option value="suspended">Suspended</option></select></div></div>
+            <select id="adFilter" aria-label="Filter people"><option value="">Everyone</option><option value="waiting">Waiting for approval</option><option value="active">Active</option><option value="online">On the site now</option><option value="suspended">Suspended</option></select></div></div>
         <div id="adPeople"></div>
       </section>
       <div class="adside">
@@ -941,7 +946,7 @@ body::before{display:none}   /* the halftone dots replace the old orange glow */
         <section class="panel"><h2 class="sect">Password help</h2><p class="muted">Sends a reset link to their email.</p>
           <form id="adReset" class="copyrow"><input type="email" required placeholder="their email" aria-label="Email for password reset" id="adResetEmail"><button type="submit">Send</button></form></section>
         <section class="panel"><div class="adhead"><h2 class="sect">Activity</h2>
-          <select id="adActFilter" aria-label="Filter activity"><option value="">Everything</option><option value="people">People</option><option value="task">Tasks</option><option value="check">Check-ins</option><option value="day off">Days off</option></select></div>
+          <select id="adActFilter" aria-label="Filter activity"><option value="">Everything</option><option value="people">People</option><option value="task">Tasks</option><option value="check">Online / Done work</option><option value="day off">Days off</option></select></div>
           <ul class="actl" id="adActivity"></ul></section>
       </div>
     </div>
@@ -1624,39 +1629,38 @@ function weekWorked() {
     .reduce((t, x) => t + ((x.end_at ? new Date(x.end_at) : new Date()) - new Date(x.start_at)), 0);
 }
 
-function renderShift() {
+function renderShift() {   // work status: Offline -> Online (one tap) -> Done work
   const el = $('#shiftCard');
   if (!S.shifts) {
-    el.innerHTML = `<header><h2 class="sect">Check-in</h2></header><p class="muted">${isAdmin()
-      ? 'Check-in turns on after one database update: run supabase/work-tracker-checkin.sql in the Supabase SQL editor.'
-      : 'Check-in is not switched on yet.'}</p>`;
+    el.innerHTML = `<header><h2 class="sect">Work status</h2></header><p class="muted">${isAdmin()
+      ? 'Work status turns on after one database update: run supabase/work-tracker-checkin.sql in the Supabase SQL editor.'
+      : 'Work status is not switched on yet.'}</p>`;
     return;
   }
   const s = myShift(), now = new Date();
   const wk = `<span class="shnote">This week: <b>${dur(weekWorked())}</b></span>`;
   if (!s) {
-    const def = new Date(now.getTime() + 8 * 36e5); def.setMinutes(Math.round(def.getMinutes() / 15) * 15, 0, 0);
-    el.innerHTML = `<header><h2 class="sect">Check-in</h2><span class="state"><i></i>Not checked in</span></header>
-      <p class="muted">Check in when you start. Set the time you plan to finish.</p>
-      <div class="shrow"><label><span>I'll finish at</span><input type="time" id="shEnd" value="${hhmm(def)}" step="900"></label>
-      <button type="button" data-sh="in">Check in now</button><span class="grow"></span>${wk}</div>`;
+    el.innerHTML = `<header><h2 class="sect">Work status</h2><span class="state"><i></i>Offline</span></header>
+      <p class="muted">Go online when you start working. Tap Done work when you finish for the day.</p>
+      <div class="shrow"><button type="button" class="shbig on" data-sh="in"><i aria-hidden="true"></i>Go online</button><span class="grow"></span>${wk}</div>`;
     return;
   }
   const st = new Date(s.start_at), pe = s.planned_end ? new Date(s.planned_end) : null, en = s.end_at ? new Date(s.end_at) : null;
   const worked = (en || now) - st, pct = pe ? Math.min(100, Math.max(2, worked / (pe - st) * 100)) : 0;
   if (en) {
-    el.innerHTML = `<header><h2 class="sect">Check-in</h2><span class="state"><i></i>Checked out</span></header>
-      <dl class="times"><div><dt>Started</dt><dd>${fmtT(s.start_at)}</dd></div><div><dt>Ended</dt><dd>${fmtT(s.end_at)}</dd></div><div><dt>Worked</dt><dd>${dur(worked)}</dd></div></dl>
+    el.innerHTML = `<header><h2 class="sect">Work status</h2><span class="state done"><i></i>Done work</span></header>
+      <dl class="times"><div><dt>Online</dt><dd>${fmtT(s.start_at)}</dd></div><div><dt>Done</dt><dd>${fmtT(s.end_at)}</dd></div><div><dt>Worked</dt><dd>${dur(worked)}</dd></div></dl>
       <div class="shrow"><span class="shnote">Done for today.</span><span class="grow"></span>${wk}</div>`;
     return;
   }
   const left = pe ? pe - now : 0;
-  el.innerHTML = `<header><h2 class="sect">Check-in</h2><span class="state in"><i></i>Working</span></header>
-    <dl class="times"><div><dt>Started</dt><dd>${fmtT(s.start_at)}</dd></div><div><dt>Ends</dt><dd>${pe ? fmtT(s.planned_end) : '&mdash;'}</dd></div><div><dt>Worked</dt><dd>${dur(worked)}</dd></div></dl>
-    ${pe ? `<div class="prog" role="img" aria-label="${Math.round(pct)}% of planned shift"><i style="width:${pct}%"></i></div>
-    <p class="shnote">${left > 0 ? dur(left) + ' left' : 'Past your planned end by ' + dur(-left)}</p>` : ''}
-    <div class="shrow"><label><span>Change end time</span><input type="time" id="shEnd" value="${pe ? hhmm(pe) : ''}" step="900"></label>
-    <button type="button" class="ghost" data-sh="end">Update</button><button type="button" data-sh="out">Check out</button><span class="grow"></span>${wk}</div>`;
+  el.innerHTML = `<header><h2 class="sect">Work status</h2><span class="state in"><i></i>Online</span></header>
+    <dl class="times"><div><dt>Online since</dt><dd>${fmtT(s.start_at)}</dd></div><div><dt>Finish around</dt><dd>${pe ? fmtT(s.planned_end) : '&mdash;'}</dd></div><div><dt>Worked</dt><dd>${dur(worked)}</dd></div></dl>
+    ${pe ? `<div class="prog" role="img" aria-label="${Math.round(pct)}% of planned day"><i style="width:${pct}%"></i></div>
+    <p class="shnote">${left > 0 ? dur(left) + ' left' : 'Past your planned finish by ' + dur(-left)}</p>` : ''}
+    <div class="shrow"><button type="button" class="shbig" data-sh="out">Done work</button>
+    <label><span>Finish around (optional)</span><input type="time" id="shEnd" value="${pe ? hhmm(pe) : ''}" step="900"></label>
+    <button type="button" class="ghost" data-sh="end">Save</button><span class="grow"></span>${wk}</div>`;
 }
 
 function renderTeamToday() {
@@ -1665,12 +1669,12 @@ function renderTeamToday() {
   const t = todayStr(), ppl = S.people.filter(p => p.active);
   const rows = ppl.map(p => {
     const s = (S.shifts || []).find(x => x.user_id === p.id && x.work_date === t);
-    const st = !s ? ['', 'Not checked in'] : s.end_at ? ['', `Out at ${fmtT(s.end_at)} · ${dur(new Date(s.end_at) - new Date(s.start_at))}`]
-      : ['in', `In since ${fmtT(s.start_at)}${s.planned_end ? ' · ends ' + fmtT(s.planned_end) : ''}`];
+    const st = !s ? ['', 'Offline'] : s.end_at ? ['', `Done work at ${fmtT(s.end_at)} · ${dur(new Date(s.end_at) - new Date(s.start_at))}`]
+      : ['in', `Online since ${fmtT(s.start_at)}${s.planned_end ? ' · finishes around ' + fmtT(s.planned_end) : ''}`];
     return `<li class="${st[0]}"><i></i><div><b>${esc(p.full_name || p.email)}</b><span>${esc(st[1])}</span>${p.role !== 'admin' ? `<span class="tg">${p.daily_target ? 'Target: ' + esc(p.daily_target.split('\n')[0]) : 'No target set'}</span>` : ''}</div>${p.role !== 'admin' ? `<button type="button" class="ghost set" data-person="${esc(p.id)}">Target</button>` : ''}</li>`;
   }).join('');
   const inNow = (S.shifts || []).filter(x => x.work_date === t && !x.end_at).length;
-  el.innerHTML = `<h2 class="sect">Team today <small>${inNow} working now</small></h2><ul class="tt">${rows}</ul>`;
+  el.innerHTML = `<h2 class="sect">Team today <small>${inNow} online now</small></h2><ul class="tt">${rows}</ul>`;
 }
 
 function dline(j) {
@@ -1747,17 +1751,16 @@ $('#shiftCard').addEventListener('click', async e => {
   try {
     b.disabled = true;
     if (act === 'in') {
-      if (!inp.value) { toast('Set the time you plan to finish', true); return; }
-      S.shifts.push(await api.checkIn(endFromInput(inp.value, new Date())));
-      toast('Checked in at ' + fmtT(new Date().toISOString()));
+      S.shifts.push(await api.checkIn(null));
+      toast('You\'re online · ' + fmtT(new Date().toISOString()));
     } else if (act === 'end' && s) {
       if (!inp.value) return;
       Object.assign(s, await api.setPlannedEnd(s.id, endFromInput(inp.value, new Date(s.start_at))));
-      toast('End time set to ' + fmtT(s.planned_end));
+      toast('Finish time set to ' + fmtT(s.planned_end));
     } else if (act === 'out' && s) {
-      if (!confirm('Check out now? This ends your day and can\'t be undone.')) return;
+      if (!confirm('Done work for today? You can\'t go online again until tomorrow.')) return;
       Object.assign(s, await api.checkOut(s.id));
-      toast('Checked out. Worked ' + dur(new Date(s.end_at) - new Date(s.start_at)));
+      toast('Done work. Worked ' + dur(new Date(s.end_at) - new Date(s.start_at)));
     }
   } catch (err) { toast('Not saved: ' + (err.message || err), true); }
   finally { b.disabled = false; renderShift(); renderTeamToday(); }
@@ -1811,10 +1814,10 @@ function ago2(iso) {
 const pinit = p => (p.full_name || p.email || '?').split(/[\s.@]+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
 function todayLine(p) {
   const sh = (S.shifts || []).find(x => x.user_id === p.id && x.work_date === todayStr());
-  if (sh && !sh.end_at) return 'Working since ' + fmtT(sh.start_at);
-  if (sh) return 'Checked out ' + fmtT(sh.end_at);
+  if (sh && !sh.end_at) return 'Online since ' + fmtT(sh.start_at);
+  if (sh) return 'Done work at ' + fmtT(sh.end_at);
   if (S.daysOff) { const d = dayFor(p, todayStr()); if (d.kind !== 'work') return d.kind === 'rest' ? 'Day off' : KIND[d.kind]; }
-  return 'Not checked in';
+  return 'Offline';
 }
 function renderAdmin() {
   const waiting = S.people.filter(p => pstatus(p) === 'waiting');
@@ -1823,7 +1826,7 @@ function renderAdmin() {
   const act = S.people.filter(p => p.active), t = todayStr();
   const working = (S.shifts || []).filter(x => x.work_date === t && !x.end_at).length;
   $('#adTiles').innerHTML = [['Active team', act.length, ''], ['Waiting for approval', waiting.length, waiting.length ? 'hot' : ''],
-    ['Online now', S.people.filter(isOnline).length, ''], ['Working now', working, ''], ['Suspended', S.people.filter(p => pstatus(p) === 'suspended').length, '']]
+    ['On the site now', S.people.filter(isOnline).length, ''], ['Online (working)', working, ''], ['Suspended', S.people.filter(p => pstatus(p) === 'suspended').length, '']]
     .map(([l, n, c]) => `<div class="tile ${c}"><b>${n}</b><span>${l}</span></div>`).join('');
   const q = $('#adSearch').value.trim().toLowerCase(), f = $('#adFilter').value;
   const order = {waiting:0, active:1, suspended:2};
@@ -1843,7 +1846,7 @@ function renderAdmin() {
     else acts = `<button type="button" class="ghost" data-person="${id}">Edit</button><button type="button" class="ghost" data-ad="tasks" data-id="${id}">Tasks</button>` +
       `<button type="button" class="ghost" data-ad="role" data-id="${id}">${p.role === 'admin' ? 'Make employee' : 'Make admin'}</button>` +
       `<button type="button" class="ghost" data-ad="reset" data-id="${id}">Reset password</button><button type="button" class="danger" data-ad="suspend" data-id="${id}">Suspend</button>`;
-    const seen = isOnline(p) ? '<b style="color:#5BE39A">Online now</b>' : 'Seen ' + esc(ago2(p.last_seen_at));
+    const seen = isOnline(p) ? '<b style="color:#5BE39A">On the site now</b>' : 'Seen ' + esc(ago2(p.last_seen_at));
     return `<li class="pp ${st}"><span class="pav${isOnline(p) ? ' on' : ''}" aria-hidden="true">${esc(pinit(p))}</span>
       <div class="pwho"><b>${esc(p.full_name || p.email)}</b><small>${esc(p.email)}${p.title ? ' · ' + esc(p.title) : ''}</small><div>${badges}</div></div>
       <div class="meta">${st === 'waiting' ? `Signed up ${esc(ago2(p.created_at))}` : seen}<small>${st === 'active' ? esc(todayLine(p)) : st === 'suspended' ? 'Suspended ' + esc(ago2(p.suspended_at)) : 'No access yet'}</small></div>
@@ -1857,8 +1860,9 @@ function renderActivity() {
   if (!S.activity) { el.innerHTML = '<li><span class="muted">Activity log turns on after one database update (supabase/work-tracker-admin.sql).</span></li>'; return; }
   const f = $('#adActFilter').value;
   const PEOPLE = /signed up|approved|suspended|reactivated|made /;
+  const ACT_LABEL = {'checked in': 'went online', 'checked out': 'done work'};   // the database still logs the old words
   const list = S.activity.filter(a => !f || (f === 'people' ? PEOPLE.test(a.action) : a.action.includes(f))).slice(0, 80);
-  el.innerHTML = list.length ? list.map(a => `<li><span><b>${esc(a.actor)}</b> ${esc(a.action)}</span><small>${esc(a.target)}</small><time datetime="${esc(a.at)}">${esc(ago2(a.at))}</time></li>`).join('')
+  el.innerHTML = list.length ? list.map(a => `<li><span><b>${esc(a.actor)}</b> ${esc(ACT_LABEL[a.action] || a.action)}</span><small>${esc(a.target)}</small><time datetime="${esc(a.at)}">${esc(ago2(a.at))}</time></li>`).join('')
     : '<li><span class="muted">Nothing logged yet.</span></li>';
 }
 async function adminAction(kind, p, btn) {
