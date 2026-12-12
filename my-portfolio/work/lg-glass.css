@@ -29,7 +29,7 @@ html.lg-lens:not(.lite) .lgx{
 :root:root .lgx.lg-btn{--lg-tint:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.03))}
 :root:root .lgx.lg-btn.lg-on{transform:scale(1.08,.94)}   /* gel-like squash on press, springs back */
 /* content scrolling under the dock: deeper shadow so it stays separate (Apple's adaptive shadow) */
-body.in-view .lgx.lg-clear{box-shadow:inset 0 0 0 .5px rgba(255,255,255,.08),inset 0 1px 8px rgba(255,255,255,.08),inset 0 -10px 20px -14px rgba(255,255,255,.16),0 16px 44px -6px rgba(0,0,0,.9),0 2px 8px rgba(0,0,0,.5)}
+body.in-view nav .lgx.lg-clear{box-shadow:inset 0 0 0 .5px rgba(255,255,255,.08),inset 0 1px 8px rgba(255,255,255,.08),inset 0 -10px 20px -14px rgba(255,255,255,.16),0 16px 44px -6px rgba(0,0,0,.9),0 2px 8px rgba(0,0,0,.5)}
 /* Low Power and reduced transparency: solid, no live blur, rim kept */
 :root.lite:root .lgx.lgx{--lg-tint:rgba(36,36,40,.96);-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 @media (prefers-reduced-transparency:reduce){:root:root .lgx.lgx{--lg-tint:rgba(30,30,34,.97);-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}

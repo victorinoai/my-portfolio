@@ -92,8 +92,13 @@
     if (shown) { setBend(st, 0); requestAnimationFrame(() => bendIn(st)); }
   }));
 
+  function prune() {   // controls that were redrawn (removed from the page) give back their filter
+    items.forEach((st, el) => { if (!el.isConnected) { st.f.remove(); ro.unobserve(el); mo.disconnect(); clearTimeout(st.tm); items.delete(el); } });
+    items.forEach((st, el) => mo.observe(el, {attributes: true, attributeFilter: ['hidden', 'open']}));
+  }
   function add(el, o) {
     if (!el || items.has(el)) return;
+    prune();
     const st = {el, o: Object.assign({scale: 40, bez: 16, kind: 'clear'}, o), mw: 0, mh: 0, k: 1};
     items.set(el, st);
     el.classList.add('lgx', 'lg-' + st.o.kind);
