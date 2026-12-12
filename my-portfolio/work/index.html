@@ -1099,6 +1099,7 @@ body::before{display:none}   /* the halftone dots replace the old orange glow */
 
   <section id="viewNotes" hidden>
     <div class="head"><div><p class="kicker">Only you can see your notes</p><h1>Notes</h1></div></div>
+    <p id="ntOff" class="muted" hidden></p>
     <div id="ntApp" class="panel nt-app">
       <aside class="nt-side">
         <div class="nt-tools"><span id="ntCount" class="nt-count"></span><span class="grow"></span>
@@ -1284,7 +1285,8 @@ function sbApi(sb) {
       // Calendar needs supabase/work-tracker-calendar.sql; without it the Calendar tab says so.
       const off = await sb.from('days_off').select('*').order('day');
       // Notes need supabase/work-tracker-notes.sql; without it the Notes tab says so.
-      const nt = await sb.from('notes').select('*').order('z');
+      const nt = await sb.from('notes').select('*').order('updated_at', {ascending: false});
+      if (nt.error) console.warn('Notes did not load:', nt.error.message);
       return {me:chk(me), people:chk(people), clients:chk(clients), jobs:chk(jobs), shifts:sh.error ? null : sh.data, daysOff:off.error ? null : off.data, notes:nt.error ? null : nt.data};
     },
     saveJob: r => save('jobs', r),
@@ -2199,10 +2201,9 @@ function ntGroup(n) {
 const ntSorted = () => [...S.notes].sort((a, b) => (b.pinned - a.pinned) || (new Date(b.updated_at || 0) - new Date(a.updated_at || 0)));
 function renderNotes() {
   const app = $('#ntApp'); if (!app) return;
-  if (!S.notes) {
-    app.innerHTML = `<p class="muted" style="padding:22px">${isAdmin() ? 'Notes turn on after one database update: run supabase/work-tracker-notes.sql in the Supabase SQL editor.' : 'Notes are not switched on yet.'}</p>`;
-    return;
-  }
+  // message beside the app, never in place of it, so Notes comes back on the next load
+  $('#ntOff').hidden = !!S.notes; app.hidden = !S.notes;
+  if (!S.notes) { $('#ntOff').textContent = 'Notes could not load. Refresh the page; if it keeps happening, tell Reb.'; return; }
   if (!ntSel || !S.notes.some(n => n.id === ntSel)) ntSel = matchMedia('(max-width:700px)').matches ? null : (ntSorted()[0] || {}).id || null;
   renderNtList();
   if ($('#ntEd') !== document.activeElement) renderNtEditor();
