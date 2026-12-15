@@ -1,0 +1,16 @@
+{
+  "name": "VICTO Work",
+  "short_name": "VICTO",
+  "description": "The VICTO team workspace: tasks, check-ins, calendar and pay.",
+  "id": "/work/",
+  "start_url": "/work/",
+  "scope": "/work/",
+  "display": "standalone",
+  "background_color": "#050505",
+  "theme_color": "#050505",
+  "icons": [
+    { "src": "/work/icons/app-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/work/icons/app-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/work/icons/app-mask-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

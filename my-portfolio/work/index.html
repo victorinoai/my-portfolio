@@ -19,6 +19,14 @@
 <meta property="og:image:alt" content="VICTO Work start screen">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="/favicon-v.svg?rev=4">
+<!-- install as an app (Add to Home Screen / Install app) -->
+<link rel="manifest" href="/work/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/work/icons/app-180.png">
+<meta name="theme-color" content="#050505">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="VICTO">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
 <script>
@@ -807,6 +815,7 @@ button.cc-open:hover{background:rgba(255,255,255,.14)}
 .cc button.cc-tile:focus-visible{outline:2px solid #0a84ff;outline-offset:2px}
 .cc-tx{display:flex;flex-direction:column;min-width:0;line-height:1.2}
 .cc-tx b{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cc button.cc-tile .cc-tx b{white-space:normal;line-height:1.15}   /* short labels like "Full screen" wrap to 2 lines on phones instead of being cut */
 .cc-tx small,.cc-time small{font-size:12px;color:rgba(255,255,255,.6);margin-top:2px}
 .cc-ic{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.16);color:#fff}
 .cc-ic svg{width:18px;height:18px}
@@ -958,6 +967,9 @@ body.in-view :is(button.ghost,.theme-btn,input,select,textarea),dialog :is(butto
 #loginBtn:hover,#loginBtn:focus-visible{background:var(--acc)!important;border-color:var(--acc)!important;color:var(--on-acc,#fff)!important}
 #loginBtn:active{transform:scale(.94)}#loginBtn:disabled{opacity:.45}
 #screenLogin .note{margin:16px 0 0;min-height:1.4em;text-align:center}
+.mfa-steps{margin:0 0 8px;padding-left:20px;line-height:1.5}
+.mfa-qr{display:block;width:184px;height:184px;margin:6px auto 12px;padding:10px;border-radius:14px;background:#fff}
+.mfa-key{font:600 13px/1.4 ui-monospace,Consolas,monospace;word-break:break-all;user-select:all}
 #screenLogin .auth-links{flex-direction:column;align-items:center;justify-content:center;gap:2px;margin:18px 0 0;font-size:15px}
 #screenLogin .auth-links a{color:var(--acc);padding:5px 0}
 #screenLogin .auth-links a:hover{text-decoration:underline;color:var(--acc)}
@@ -986,7 +998,8 @@ body.in-view :is(button.ghost,.theme-btn,input,select,textarea),dialog :is(butto
   <button id="themeBtn" class="cc-tile theme-btn" type="button"><span class="cc-ic cc-ic-theme"><span class="tdot" aria-hidden="true"></span></span><span class="cc-tx"><b>Theme</b><small>Accent colour</small></span></button>
   <button id="ccFull" class="cc-tile" type="button" aria-pressed="false"><span class="cc-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="cc-tx"><b>Full screen</b><small id="ccFullTx">Off</small></span></button>
   <button id="ccLite" class="cc-tile" type="button" aria-pressed="false"><span class="cc-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="7" width="17" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><rect x="5" y="9.5" width="7" height="5" rx="1.2" fill="currentColor"/><path d="M21.5 10.5v3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span class="cc-tx"><b>Low Power</b><small id="ccLiteTx">Off</small></span></button>
-  <button id="signOut" class="cc-tile cc-out" type="button"><span class="cc-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="cc-tx"><b>Sign out</b></span></button>
+  <button id="ccMfa" class="cc-tile" type="button" aria-pressed="false"><span class="cc-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span><span class="cc-tx"><b>2-step login</b><small id="ccMfaTx">Off</small></span></button>
+  <button id="signOut" class="cc-tile cc-out wide" type="button"><span class="cc-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="cc-tx"><b>Sign out</b></span></button>
 </div>
 <!-- Dock: Mac-style, the hovered icon and its neighbours swell (same mechanics as the Osmo Apple Dock) -->
 <nav id="tabs" class="dock" aria-label="Sections" hidden>
@@ -1053,6 +1066,7 @@ body.in-view :is(button.ghost,.theme-btn,input,select,textarea),dialog :is(butto
         <label class="fld" data-m="signup"><span>Full name</span><input id="aName" autocomplete="name" maxlength="120" placeholder=" "></label>
         <label class="fld" data-m="signin signup forgot"><span>Email</span><input id="aEmail" type="email" autocomplete="username email" placeholder=" "></label>
         <label class="fld fpw" data-m="signin signup reset"><span id="pwLabel">Password</span><span class="pw"><input id="aPass" type="password" autocomplete="current-password" placeholder=" "><button type="button" class="ghost" id="pwShow" aria-pressed="false">Show</button></span></label>
+        <label class="fld" data-m="mfa"><span>6-digit code</span><input id="aCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9 ]{6,7}" placeholder=" "></label>
         <label class="fld" data-m="reset"><span>Type it again</span><input id="aPass2" type="password" autocomplete="new-password" placeholder=" "></label>
         <button type="submit" id="loginBtn" aria-label="Continue" title="Continue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>
       </form>
@@ -1061,6 +1075,7 @@ body.in-view :is(button.ghost,.theme-btn,input,select,textarea),dialog :is(butto
         <a href="#" data-go="forgot" data-m="signin">Forgot password?</a>
         <a href="#" data-go="signup" data-m="signin">New to the team? Create an account</a>
         <a href="#" data-go="signin" data-m="signup forgot">Back to sign in</a>
+        <a href="#" data-go="out" data-m="mfa">Sign out</a>
       </p>
       <div class="theme-wrap">
         <button type="button" class="ghost theme-btn" id="themeToggle" aria-expanded="false" aria-controls="loginThemes"><span class="tdot" aria-hidden="true"></span>Theme<span class="chev" aria-hidden="true"></span></button>
@@ -1505,13 +1520,14 @@ const AUTH = {
   signin: ['Sign in to VICTO Work', 'Use your work email and password.', 'Sign in', 'Password'],
   signup: ['Create account', 'After you confirm your email, Reb approves your access.', 'Create account', 'Password (8 or more characters)'],
   forgot: ['Reset password', "Enter your email and we'll send a link to set a new password.", 'Send reset link', ''],
-  reset:  ['Set a new password', 'Pick a password with 8 or more characters.', 'Save password', 'New password']
+  reset:  ['Set a new password', 'Pick a password with 8 or more characters.', 'Save password', 'New password'],
+  mfa:    ['Two-step login', 'Enter the 6-digit code from your authenticator app.', 'Verify', '']
 };
 let mode = 'signin';
 function setMode(m) {
   mode = m;
   const [title, lead, btn, pw] = AUTH[m];
-  $('#authHello').textContent = m === 'signup' ? 'Welcome to the team' : m === 'signin' ? 'Welcome back' : 'Welcome';
+  $('#authHello').textContent = m === 'signup' ? 'Welcome to the team' : m === 'signin' || m === 'mfa' ? 'Welcome back' : 'Welcome';
   $('#authTitle').textContent = title; $('#authLead').textContent = lead; $('#loginBtn').setAttribute('aria-label', btn); $('#loginBtn').title = btn; $('#pwLabel').textContent = pw;
   $('#loginForm').classList.toggle('step1', m === 'signin');   // like Apple: email first, then the password slides in
   for (const el of document.querySelectorAll('#screenLogin [data-m]')) {
@@ -1538,6 +1554,7 @@ function showLogin(m) {
 }
 $('#screenLogin').addEventListener('click', e => {
   const go = e.target.closest('[data-go]');
+  if (go && go.dataset.go === 'out') { e.preventDefault(); api.signOut(); return; }
   if (go) { e.preventDefault(); setMode(go.dataset.go); const l = [...document.querySelectorAll('#loginForm .fld')].find(x => !x.hidden); if (l) l.querySelector('input').focus(); }
 });
 $('#aEmail').addEventListener('input', () => { if (mode === 'signin' && !$('#aPass').value) $('#loginForm').classList.add('step1'); });
@@ -1551,6 +1568,7 @@ const friendly = err => {
   if (/invalid login credentials/i.test(m)) return 'Wrong email or password.';
   if (/rate limit|too many/i.test(m)) return 'Too many tries just now. Wait a few minutes and try again.';
   if (/same.*password|different from the old/i.test(m)) return 'Use a password you haven\'t used here before.';
+  if (/totp|invalid.*code|code.*(invalid|expired)|challenge/i.test(m)) return 'That code didn\'t work. Type the newest code from your app.';
   return m;
 };
 $('#loginForm').addEventListener('submit', async e => {
@@ -1567,6 +1585,13 @@ $('#loginForm').addEventListener('submit', async e => {
   const auth = api.sb.auth, back = location.origin + '/work';
   btn.disabled = true; note('One moment...');
   try {
+    if (mode === 'mfa') {   // second step: the 6-digit code from the authenticator app
+      const {data:fs, error:e1} = await auth.mfa.listFactors(); if (e1) throw e1;
+      const f = (fs.totp || [])[0]; if (!f) { enter(); return; }
+      const {error} = await auth.mfa.challengeAndVerify({factorId:f.id, code:$('#aCode').value.replace(/\D/g, '')});
+      if (error) throw error;
+      $('#aCode').value = ''; note(''); enter(); return;
+    }
     if (mode === 'signin') {
       const {error} = await auth.signInWithPassword({email, password:pw});
       if (error) {
@@ -1601,6 +1626,10 @@ $('#signOut').addEventListener('click', () => api && api.signOut());
 
 async function enter() {
   message('Loading', '');
+  if (api.sb) {   // two-step login: the password alone isn't enough; the database also refuses data until the code is in
+    try { const {data:l} = await api.sb.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (l && l.nextLevel === 'aal2' && l.currentLevel !== 'aal2') { showLogin('mfa'); setTimeout(() => $('#aCode').focus(), 60); return; } } catch (e) {}
+  }
   let d;
   try { d = await api.load(); } catch (err) { message('Could not load', String(err.message || err), 'Try again', enter); return; }
   if (!d) { showLogin(); return; }
@@ -1686,7 +1715,7 @@ tickClock(); setInterval(tickClock, 15000);
 function ccShow(on) {
   const cc = $('#cc'); if (!cc) return;
   if (on) { const d = new Date(); $('#ccTime').textContent = d.toLocaleTimeString(undefined, {hour:'numeric', minute:'2-digit'});
-    $('#ccDate').textContent = d.toLocaleDateString(undefined, {weekday:'long', month:'long', day:'numeric'}); ccSync(); }
+    $('#ccDate').textContent = d.toLocaleDateString(undefined, {weekday:'long', month:'long', day:'numeric'}); ccSync(); mfaSync(); }
   cc.hidden = !on; $('#ccScrim').hidden = !on; $('#ccBtn').setAttribute('aria-expanded', on); document.body.classList.toggle('cc-on', on);
   if (on) cc.querySelector('button').focus({preventScroll: true});
 }
@@ -1700,6 +1729,36 @@ $('#ccScrim').addEventListener('click', () => ccShow(false));
 $('#themeBtn').addEventListener('click', () => ccShow(false));
 $('#ccFull').addEventListener('click', () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}); });
 document.addEventListener('fullscreenchange', ccSync);
+// Two-step login (authenticator app code). Once it's on for an account, the database refuses that account's data
+// until the code is entered (supabase/work-tracker-mfa.sql), so a stolen password alone gets nothing.
+async function mfaSync() {
+  if (!api || !api.sb) return;
+  let on = false;
+  try { const {data} = await api.sb.auth.mfa.listFactors(); on = !!(data && data.totp && data.totp.length); } catch (e) { return; }
+  $('#ccMfaTx').textContent = on ? 'On' : 'Off'; $('#ccMfa').setAttribute('aria-pressed', on);
+}
+$('#ccMfa').addEventListener('click', async () => {
+  ccShow(false);
+  if (!api.sb) { toast('Not in the demo'); return; }
+  const mfa = api.sb.auth.mfa;
+  const {data, error} = await mfa.listFactors(); if (error) { toast(friendly(error), true); return; }
+  if (data.totp.length) {
+    const f = data.totp[0];
+    openDlg('Two-step login is on', '<p class="muted">Signing in asks for the 6-digit code from your authenticator app. Turn it off only when you move to a new phone, then set it up again right away.</p>',
+      async () => { const {error:x} = await mfa.unenroll({factorId:f.id}); if (x) throw new Error(friendly(x)); await api.sb.auth.refreshSession(); mfaSync(); });
+    $('#dlgSave').textContent = 'Turn off'; return;
+  }
+  for (const f of data.all || []) if (f.factor_type === 'totp' && f.status !== 'verified') await mfa.unenroll({factorId:f.id});   // leftovers from a set-up that was closed halfway
+  const {data:en, error:e2} = await mfa.enroll({factorType:'totp', friendlyName:'Authenticator ' + Date.now()});
+  if (e2) { toast(friendly(e2), true); return; }
+  openDlg('Turn on two-step login',
+    `<ol class="mfa-steps"><li>Open an authenticator app on your phone: Google Authenticator, Microsoft Authenticator or 1Password.</li><li>Scan this code with it.</li></ol>
+    <img class="mfa-qr" src="${esc(en.totp.qr_code)}" alt="QR code for your authenticator app">
+    <p class="muted">Can't scan? Type this key into the app instead: <code class="mfa-key">${esc(en.totp.secret)}</code></p>
+    ${fld('Then type the 6-digit code it shows', '<input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required>')}`,
+    async f => { const {error:x} = await mfa.challengeAndVerify({factorId:en.id, code:String(f.code || '').replace(/\D/g, '')}); if (x) throw new Error(friendly(x)); mfaSync(); });
+  $('#dlgSave').textContent = 'Turn on';
+});
 $('#ccLite').addEventListener('click', () => { const on = !document.documentElement.classList.contains('lite'); window.vwSetLite ? vwSetLite(on, true) : document.documentElement.classList.toggle('lite', on); ccSync(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#cc').hidden) { e.stopImmediatePropagation(); ccShow(false); $('#ccBtn').focus(); } }, true);
 // phones: swipe down from the top-right corner opens it, swipe up closes it (like iOS)
@@ -2442,7 +2501,7 @@ const clientOpts = sel => opts(S.clients.map(c => ({id:c.id, label:c.name})), se
 
 function openDlg(title, body, save, del) {
   $('#dlgTitle').textContent = title; $('#dlgBody').innerHTML = body; $('#dlgErr').textContent = '';
-  onSave = save; onDel = del;
+  onSave = save; onDel = del; $('#dlgSave').textContent = 'Save';
   const d = $('#dlgDelete'); d.hidden = !del; d.textContent = 'Delete'; d.dataset.arm = '';
   $('#dlg').showModal();
   const f = $('#dlgBody').querySelector('input,textarea,select'); if (f) f.focus();
