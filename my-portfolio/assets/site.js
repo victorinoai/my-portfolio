@@ -293,7 +293,7 @@
   }
   addEventListener('hashchange', fromHash); if (location.hash) fromHash();
 
-  /* ---------- free ad form: no backend, builds a pre-filled email ---------- */
+  /* ---------- request form: no backend, builds a pre-filled email ---------- */
   var form = $('#test-form'), status = $('#test-status');
   var MSG = { link: 'Add your product page or website, starting with https://', brand: 'Add your brand or business name.' };
   form.noValidate = true;
@@ -312,7 +312,7 @@
     if (bad.length) { bad[0].focus(); return null; }
     var v = function (k) { return form.elements[k].value.trim(); };
     return {
-      subject: 'Free ad request: ' + v('brand'),
+      subject: 'Ad request: ' + v('brand'),
       body: 'Brand: ' + v('brand') + '\nWebsite: ' + v('link') + (v('notes') ? '\n\nNotes:\n' + v('notes') : '')
     };
   }
