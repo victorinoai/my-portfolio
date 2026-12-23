@@ -1,6 +1,6 @@
 # VICTO
 
-> VICTO is an AI video ad studio for DTC brands, founded in September 2026 by Reb Howard Victorino in Davao City, Philippines. It makes AI UGC ads, AI commercials, product video ads and video sales letters (VSLs) for skincare, supplement, wellness and pet care brands.
+> VICTO is an AI video ad studio for brands and businesses, founded in September 2026 by Reb Howard Victorino in Davao City, Philippines. It makes AI UGC ads, AI commercials, product video ads and video sales letters (VSLs) for products and services.
 
 ## Services
 
@@ -10,7 +10,7 @@
 ## Links
 
 - [Home and video portfolio](https://victohq.com/#work): 39 AI video samples in 11 categories
-- [Free ad](https://victohq.com/#free-test): one short video ad made free from a product page
+- [Free ad](https://victohq.com/#free-test): one short video ad made free from a product page or website
 - [About and FAQ](https://victohq.com/#about)
 - [VICTO Academy](https://victo-academy.com/): AI video course by the same founder
 - [LinkedIn: Reb Howard Victorino](https://www.linkedin.com/in/reb-howard-victorino-6445a5338/)

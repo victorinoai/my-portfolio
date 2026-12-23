@@ -295,7 +295,7 @@
 
   /* ---------- free ad form: no backend, builds a pre-filled email ---------- */
   var form = $('#test-form'), status = $('#test-status');
-  var MSG = { link: 'Add your product page, starting with https://', brand: 'Add your brand name.' };
+  var MSG = { link: 'Add your product page or website, starting with https://', brand: 'Add your brand or business name.' };
   form.noValidate = true;
   function check(el) {
     var bad = !el.checkValidity(); if (!MSG[el.name]) return true;
@@ -313,7 +313,7 @@
     var v = function (k) { return form.elements[k].value.trim(); };
     return {
       subject: 'Free ad request: ' + v('brand'),
-      body: 'Brand: ' + v('brand') + '\nProduct page: ' + v('link') + (v('notes') ? '\n\nNotes:\n' + v('notes') : '')
+      body: 'Brand: ' + v('brand') + '\nWebsite: ' + v('link') + (v('notes') ? '\n\nNotes:\n' + v('notes') : '')
     };
   }
   form.addEventListener('submit', function (e) {
