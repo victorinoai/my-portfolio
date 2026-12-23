@@ -71,7 +71,7 @@
       o.style.setProperty('--shade', (Math.max(0, 0.3 - c * 0.38)).toFixed(2));
       o.style.opacity = Math.min(1, Math.max(0, ease * 1.6 - i / n * 0.6)).toFixed(2);
     }
-    if (bi !== front) { front = bi; onFront(); }
+    if (bi !== front) { if (orbs[front]) orbs[front].classList.remove('front'); front = bi; orbs[bi].classList.add('front'); onFront(); }
   }
   function onFront() {
     var f = filmOf[front]; if (!f) return;
@@ -294,8 +294,8 @@
   addEventListener('hashchange', fromHash); if (location.hash) fromHash();
 
   /* ---------- free ad form: no backend, builds a pre-filled email ---------- */
-  var form = $('#test-form'), status = $('#test-status'), copyBtn = $('#copy-request'), request = '';
-  var MSG = { link: 'Add your product page, starting with https://', name: 'Add your name.', brand: 'Add your brand name.', email: 'Add an email address we can reply to.' };
+  var form = $('#test-form'), status = $('#test-status');
+  var MSG = { link: 'Add your product page, starting with https://', brand: 'Add your brand name.' };
   form.noValidate = true;
   function check(el) {
     var bad = !el.checkValidity(); if (!MSG[el.name]) return true;
@@ -306,26 +306,33 @@
     var v = this.value.trim(); if (v && !/^[a-z]+:\/\//i.test(v) && v.indexOf('.') > 0) this.value = 'https://' + v;
   });
   form.addEventListener('input', function (e) { if (e.target.getAttribute('aria-invalid') === 'true') check(e.target); });
-  form.addEventListener('submit', function (e) {
-    e.preventDefault();
+  function build() { // checks the form, then returns the email, or null if something is missing
     $('#f-link').dispatchEvent(new Event('blur'));
     var bad = $$('input', form).filter(function (el) { return !check(el); });
-    if (bad.length) { bad[0].focus(); return; }
-    var d = new FormData(form), f = {};
-    ['name', 'brand', 'link', 'email', 'notes'].forEach(function (k) { f[k] = String(d.get(k) || '').trim(); });
-    var subject = 'Free ad request: ' + f.brand;
-    var body = 'Name: ' + f.name + '\nBrand: ' + f.brand + '\nProduct page: ' + f.link + '\nReply to: ' + f.email + (f.notes ? '\n\nNotes:\n' + f.notes : '');
-    request = 'To: ' + EMAIL + '\nSubject: ' + subject + '\n\n' + body;
-    status.textContent = 'Opening your email app. Press send there to submit your request.';
-    copyBtn.hidden = false;
-    location.href = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+    if (bad.length) { bad[0].focus(); return null; }
+    var v = function (k) { return form.elements[k].value.trim(); };
+    return {
+      subject: 'Free ad request: ' + v('brand'),
+      body: 'Brand: ' + v('brand') + '\nProduct page: ' + v('link') + (v('notes') ? '\n\nNotes:\n' + v('notes') : '')
+    };
+  }
+  form.addEventListener('submit', function (e) {
+    e.preventDefault(); var m = build(); if (!m) return;
+    status.textContent = 'Opening your email app. Press send there to finish. Nothing opened? Use Copy request.';
+    location.href = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent(m.subject) + '&body=' + encodeURIComponent(m.body);
+  });
+  $('#gmail-request').addEventListener('click', function () {
+    var m = build(); if (!m) return;
+    status.textContent = 'Gmail opens in a new tab. Press send there to finish.';
+    open('https://mail.google.com/mail/?view=cm&fs=1&to=' + EMAIL + '&su=' + encodeURIComponent(m.subject) + '&body=' + encodeURIComponent(m.body), '_blank', 'noopener');
   });
   function copy(text) {
     if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text);
     return Promise.reject();
   }
-  copyBtn.addEventListener('click', function () {
-    copy(request).then(function () { status.textContent = 'Copied. Paste it into an email to ' + EMAIL + '.'; },
+  $('#copy-request').addEventListener('click', function () {
+    var m = build(); if (!m) return;
+    copy('To: ' + EMAIL + '\nSubject: ' + m.subject + '\n\n' + m.body).then(function () { status.textContent = 'Copied. Paste it into an email to ' + EMAIL + ' and press send.'; },
       function () { status.textContent = 'Copying is blocked in this browser. Please email ' + EMAIL + ' with your product page.'; });
   });
   var ce = $('#copy-email');
