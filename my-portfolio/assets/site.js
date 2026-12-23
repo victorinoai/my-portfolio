@@ -40,35 +40,28 @@
   function stopLoop(box) { var v = $('video', box); if (v) { delete v.dataset.on; v.pause(); } }
 
   /* ---------- orbit ---------- */
-  var stage = $('#stage'), orbs = $$('.orb'), n = orbs.length, reb = $('.reb'), hero = $('.hero');
+  var stage = $('#stage'), orbs = $$('.orb'), n = orbs.length, hero = $('.hero');
   var angle = 0, vel = 0, target = null, front = -1, W = 0, H = 0, R = 0, ow = 0, small = false;
   var visible = true, dragging = false, raf = 0, last = 0, intro = reduce.matches ? 1 : 0, scrollK = 0;
   var filmOf = orbs.map(function (o) { return document.getElementById('film-' + o.dataset.film); });
-  var CX = 0.71;
-  function copyRight() { // where the hero text really ends, so the orbit never crosses it
-    var r = document.createRange(), m = 0;
-    $$('.hero-headline span, .hero-sub').forEach(function (el) { r.selectNodeContents(el); m = Math.max(m, r.getBoundingClientRect().right); });
-    return m;
-  }
   function measure() {
     W = stage.clientWidth; H = stage.clientHeight; small = innerWidth < 900;
-    ow = small ? Math.min(W * 0.2, H * 0.21) : Math.min(W * 0.105, H * 0.19);
-    R = small ? Math.min(W * 0.46, H * 0.62) : Math.min(W * 0.29, H * 0.54, W * CX - copyRight() - ow * 0.6);
-    if (!small) ow = Math.min(ow, R * 0.37);
+    ow = small ? Math.min(W * 0.2, H * 0.24) : Math.min(W * 0.1, H * 0.25);
+    R = small ? W * 0.47 : Math.min(W * 0.38, H * 1.16);
     stage.style.setProperty('--ow', ow + 'px');
     draw();
   }
   function draw() {
-    var cx = W * (small ? 0.5 : CX), cy = H * (small ? 0.6 : 0.56);
-    var tilt = -0.21, best = -2, bi = 0, ease = 1 - Math.pow(1 - intro, 4), rad = R * (1.7 - 0.7 * ease);
+    var cx = W / 2, cy = H * (small ? 0.49 : 0.5);
+    var tilt = -0.05, best = -2, bi = 0, ease = 1 - Math.pow(1 - intro, 4), rad = R * (1.7 - 0.7 * ease);
     for (var i = 0; i < n; i++) {
       var a = angle + i / n * Math.PI * 2, s = Math.sin(a), c = Math.cos(a);
-      var x = s * rad, y = c * rad * 0.34 + x * tilt;
+      var x = s * rad, y = c * H * (small ? 0.29 : 0.28) + x * tilt;
       var sc = 0.86 + c * 0.32, o = orbs[i];
       if (c > best) { best = c; bi = i; }
       o.style.transform = 'translate3d(' + (cx + x - ow / 2).toFixed(1) + 'px,' + (cy + y - ow * 0.889 - scrollK * c * 60).toFixed(1) + 'px,0) scale(' + sc.toFixed(3) + ') perspective(700px) rotateY(' + (s * 38).toFixed(1) + 'deg) rotateZ(' + (tilt * 14).toFixed(1) + 'deg)';
       o.style.zIndex = c > 0 ? 51 + Math.round(c * 40) : 10 + Math.round((c + 1) * 30);
-      o.style.setProperty('--shade', (Math.max(0, 0.3 - c * 0.38)).toFixed(2));
+      o.style.setProperty('--shade', (Math.max(0, 0.34 - c * 0.42)).toFixed(2));
       o.style.opacity = Math.min(1, Math.max(0, ease * 1.6 - i / n * 0.6)).toFixed(2);
     }
     if (bi !== front) { if (orbs[front]) orbs[front].classList.remove('front'); front = bi; orbs[bi].classList.add('front'); onFront(); }
@@ -146,7 +139,7 @@
   });
   var toggle = $('.motion-toggle');
   function setPaused(p) {
-    paused = p; toggle.setAttribute('aria-pressed', String(p)); toggle.setAttribute('aria-label', p ? 'Play motion' : 'Pause motion');
+    paused = p; document.dispatchEvent(new CustomEvent('victo-motion', { detail: p })); toggle.setAttribute('aria-pressed', String(p)); toggle.setAttribute('aria-label', p ? 'Play motion' : 'Pause motion');
     if (p) $$('video').forEach(function (v) { v.pause(); });
     else { orbLoops(); $$('[data-inview]').forEach(startInView); }
     wake();
