@@ -43,7 +43,7 @@ ul,ol{list-style:none}
 .nav.away{transform:translateY(-100%)} .nav:focus-within{transform:none}
 .logo{display:flex;align-items:center;min-height:2.75rem;border-radius:8px} .logo img{width:3.35rem;height:auto}
 .nav-links{display:flex;margin:0 auto;gap:.5rem}
-.nav-links a{padding:.6rem .9rem;font-size:.9rem;color:#d2d2d7;border-radius:99px;transition:color .2s} .nav-links a:hover{color:#fff}
+.nav-links a{padding:.6rem .9rem;font-size:.9rem;color:#d2d2d7;border-radius:99px;transition:color .2s} .nav-links a:hover{color:#fff} .nav:not(.solid) .nav-links a{color:#fff;font-weight:550}
 .nav-cta{white-space:nowrap;min-height:2.25rem;padding:.35rem 1rem;font-size:.9rem;position:relative} .nav-cta::after{content:'';position:absolute;inset:-.35rem 0}
 .menu-btn{display:none;position:relative;width:2.75rem;height:2.75rem}
 .menu-btn span{position:absolute;left:.7rem;right:.7rem;top:50%;height:1.5px;background:currentColor;transition:transform .35s var(--out)}
@@ -54,9 +54,11 @@ ul,ol{list-style:none}
 .dots{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
 .veil{position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(min(60rem,120%) 78% at 50% 56%,rgba(0,0,0,.94),rgba(0,0,0,.72) 48%,rgba(0,0,0,.15) 82%,transparent),linear-gradient(transparent 72%,#000)}
 
-/* Hero: Reb in silhouette, the ads orbit him, dots of light behind */
+/* Hero: Reb's portrait in its original light, the ads orbit him, his orange glow fading to black */
 .hero{--display:'Sofia Sans Extra Condensed','Arial Narrow',Impact,sans-serif;--body:'Sofia Sans','Segoe UI',system-ui,sans-serif;position:relative;height:100svh;min-height:41rem;max-height:66rem;overflow:hidden;isolation:isolate;font-family:var(--body);letter-spacing:0}
-.hero .veil{background:linear-gradient(90deg,rgba(0,0,0,.82),rgba(0,0,0,.6) 34%,transparent 56%)}
+.glow{position:absolute;inset:0;z-index:-3;background:linear-gradient(transparent 34%,rgba(0,0,0,.55) 62%,#000 88%),linear-gradient(90deg,rgba(0,0,0,.5),transparent 52%),radial-gradient(62vw 78vh at 64% 34%,#ff7d14 0,#ff5a0c 28%,#f93009 52%,#d3150a 76%,#a50c08 100%)}
+.hero .dots{mix-blend-mode:overlay;opacity:.38}
+.hero .veil{display:none}
 .stage{position:absolute;inset:0;z-index:1;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 .stage.drag{cursor:grabbing}
 .orbit{position:absolute;inset:0}
@@ -200,7 +202,7 @@ html:not(.js) .deck{display:none}
   .nav-links a{font:600 1.9rem/1.1 var(--ff-d);letter-spacing:-.03em;color:var(--ink);padding:.7rem 0}
   html:not(.js) .menu-btn,html:not(.js) .nav-links{display:none}
   .hero{height:auto;max-height:none;min-height:0;padding:0 var(--pad) 1.5rem}
-  .hero .veil{background:linear-gradient(transparent 26svh,#000 58svh)}
+  .glow{background:linear-gradient(transparent 20svh,rgba(0,0,0,.6) 38svh,#000 54svh),radial-gradient(95vw 46svh at 42% 22svh,#ff7d14 0,#ff5a0c 30%,#f93009 56%,#d3150a 80%,#a50c08 100%)}
   .stage{position:relative;inset:auto;height:min(52svh,34rem);margin:0 calc(var(--pad)*-1)}
   .reb{left:50%;height:84%;bottom:0}
   .hero-fade{top:min(34svh,20rem);bottom:0;height:auto;background:linear-gradient(transparent,rgba(0,0,0,.95) 22svh,#000)}
