@@ -52,18 +52,18 @@
   }
   function measure() {
     W = stage.clientWidth; H = stage.clientHeight; small = innerWidth < 900;
-    ow = small ? Math.min(W * 0.2, H * 0.21) : Math.min(W * 0.105, H * 0.19);
-    R = small ? Math.min(W * 0.46, H * 0.62) : Math.min(W * 0.29, H * 0.54, W * CX - copyRight() - ow * 0.6);
+    ow = small ? Math.min(W * 0.15, H * 0.15) : Math.min(W * 0.075, H * 0.125);
+    R = small ? Math.min(W * 0.46, H * 0.62) : Math.min(W * 0.29, H * 0.48, W * CX - copyRight() - ow * 0.6);
     if (!small) ow = Math.min(ow, R * 0.37);
     stage.style.setProperty('--ow', ow + 'px');
     draw();
   }
   function draw() {
-    var cx = W * (small ? 0.5 : CX), cy = H * (small ? 0.6 : 0.56);
-    var tilt = -0.21, best = -2, bi = 0, ease = 1 - Math.pow(1 - intro, 4), rad = R * (1.7 - 0.7 * ease);
+    var cx = W * (small ? 0.5 : CX), cy = H * (small ? 0.72 : 0.665); // the ring circles his waist, so his chest and shoulders stay clear
+    var tilt = -0.1, best = -2, bi = 0, ease = 1 - Math.pow(1 - intro, 4), rad = R * (1.7 - 0.7 * ease);
     for (var i = 0; i < n; i++) {
       var a = angle + i / n * Math.PI * 2, s = Math.sin(a), c = Math.cos(a);
-      var x = s * rad, y = c * rad * 0.34 + x * tilt;
+      var x = s * rad, y = c * rad * 0.16 + x * tilt;
       var sc = 0.86 + c * 0.32, o = orbs[i];
       if (c > best) { best = c; bi = i; }
       o.style.transform = 'translate3d(' + (cx + x - ow / 2).toFixed(1) + 'px,' + (cy + y - ow * 0.889 - scrollK * c * 60).toFixed(1) + 'px,0) scale(' + sc.toFixed(3) + ') perspective(700px) rotateY(' + (s * 38).toFixed(1) + 'deg) rotateZ(' + (tilt * 14).toFixed(1) + 'deg)';

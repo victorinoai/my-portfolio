@@ -56,13 +56,13 @@ ul,ol{list-style:none}
 
 /* Hero: Reb's portrait in its original light, the ads orbit him, his orange glow fading to black */
 .hero{--display:Anton,Impact,'Arial Narrow',sans-serif;--body:'Helvetica Neue','InterVW',Arial,sans-serif;position:relative;height:100svh;min-height:41rem;max-height:66rem;overflow:hidden;isolation:isolate;font-family:var(--body);letter-spacing:-.01em}
-.glow{position:absolute;inset:0;z-index:-3;background:linear-gradient(transparent 34%,rgba(0,0,0,.55) 62%,#000 88%),linear-gradient(90deg,rgba(0,0,0,.5),transparent 52%),radial-gradient(62vw 78vh at 64% 34%,#ff7d14 0,#ff5a0c 28%,#f93009 52%,#d3150a 76%,#a50c08 100%)}
+.glow{position:absolute;inset:0;z-index:-3;background:linear-gradient(transparent 46%,rgba(0,0,0,.5) 76%,#000 96%),linear-gradient(90deg,rgba(0,0,0,.5),transparent 52%),radial-gradient(62vw 78vh at 64% 34%,#ff7d14 0,#ff5a0c 28%,#f93009 52%,#d3150a 76%,#a50c08 100%)}
 .hero .dots{mix-blend-mode:overlay;opacity:.38}
 .hero .veil{display:none}
 .stage{position:absolute;inset:0;z-index:1;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 .stage.drag{cursor:grabbing}
 .orbit{position:absolute;inset:0}
-.reb{position:absolute;z-index:50;left:71%;bottom:-3%;height:91%;width:auto;max-width:none;transform:translateX(-52%);pointer-events:none}
+.reb{position:absolute;z-index:50;left:71%;bottom:15%;height:76%;-webkit-mask:linear-gradient(#000 80%,transparent);mask:linear-gradient(#000 80%,transparent);width:auto;max-width:none;transform:translateX(-52%);pointer-events:none}
 .orb{position:absolute;left:0;top:0;width:var(--ow,140px);aspect-ratio:9/16;border-radius:8px;overflow:hidden;background:#111;opacity:0;will-change:transform;box-shadow:0 18px 40px rgba(0,0,0,.6)}
 .orb img,.orb video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
 .orb::after{content:'';position:absolute;inset:0;background:#000;opacity:var(--shade,0)}
@@ -205,7 +205,7 @@ html:not(.js) .deck{display:none}
   .hero{height:auto;max-height:none;min-height:0;padding:0 var(--pad) 1.5rem}
   .glow{background:linear-gradient(transparent 20svh,rgba(0,0,0,.6) 38svh,#000 54svh),radial-gradient(95vw 46svh at 42% 22svh,#ff7d14 0,#ff5a0c 30%,#f93009 56%,#d3150a 80%,#a50c08 100%)}
   .stage{position:relative;inset:auto;height:min(52svh,34rem);margin:0 calc(var(--pad)*-1)}
-  .reb{left:50%;height:84%;bottom:0}
+  .reb{left:50%;height:80%;bottom:6%}
   .hero-fade{top:min(34svh,20rem);bottom:0;height:auto;background:linear-gradient(transparent,rgba(0,0,0,.95) 22svh,#000)}
   .hero-copy{position:relative;left:auto;top:auto;transform:none;width:auto;margin-top:-1.1rem}
   .hero-label{font-size:clamp(.74rem,3.8vw,.97rem);margin-bottom:.7rem} .hero-headline{font-size:clamp(1.9rem,10.6vw,5.9rem);margin-bottom:.9rem} .hero-sub{font-size:1.0625rem;margin-bottom:1.15rem}
