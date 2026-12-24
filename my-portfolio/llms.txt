@@ -9,7 +9,7 @@
 
 ## Links
 
-- [Home and video portfolio](https://victohq.com/#work): 40 AI video samples in 13 categories
+- [Home and video portfolio](https://victohq.com/#work): 39 AI video samples in 12 categories
 - [Start an ad](https://victohq.com/#start): send your product page or website
 - [About and FAQ](https://victohq.com/#about)
 - [VICTO Academy](https://victo-academy.com/): AI video course by the same founder
