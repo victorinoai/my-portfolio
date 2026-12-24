@@ -183,7 +183,8 @@ html:not(.js) .deck{display:none}
 .theatre[open]{display:grid;grid-template-columns:minmax(0,1fr) 22.5rem}
 .theatre::backdrop{background:rgba(0,0,0,.72);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
 .th-screen{background:#000;display:grid;place-items:center;min-width:0;min-height:0;container-type:size}
-.th-screen iframe{border:0;width:min(100cqw,100cqh*var(--ar));height:min(100cqh,100cqw/var(--ar))}
+/* color-scheme matches Vimeo's page, or browsers put a white sheet behind it that shows as a thin line beside the video */
+.th-screen iframe{border:0;width:100%;height:100%;color-scheme:light;outline:0}
 .th-side{overflow:auto;padding:1.1rem 1.6rem 0;overscroll-behavior:contain}
 .th-bar{display:flex;gap:.4rem;margin:0 -.4rem 1.1rem} .th-bar .ico{background:rgba(255,255,255,.1)} .th-bar .ico:hover{background:rgba(255,255,255,.2)} .th-close{margin-left:auto}
 .film-summary{margin:1rem 0 1.4rem}
