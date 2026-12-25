@@ -8,6 +8,12 @@
   var hover = matchMedia('(hover: hover) and (pointer: fine)');
   var saveData = !!(navigator.connection && navigator.connection.saveData);
   var paused = reduce.matches; // one switch for every looping motion on the page
+  var root = document.documentElement;
+  // weak devices get a lighter page: one video at a time, half-rate orbit, no glass
+  var lite = saveData || (navigator.deviceMemory || 8) <= 2 || (navigator.hardwareConcurrency || 8) <= 2;
+  function goLite() { lite = true; root.classList.add('lite'); }
+  if (lite) goLite();
+  root.classList.toggle('still', paused);
 
   /* ---------- nav ---------- */
   var nav = $('.nav'), menuBtn = $('.menu-btn'), lastY = scrollY;
@@ -34,6 +40,7 @@
       var img = $('img', box);
       img.insertAdjacentElement('afterend', v);
     }
+    if (lite) $$('video').forEach(function (o) { if (o !== v) { delete o.dataset.on; o.pause(); } });
     v.dataset.on = '1';
     var p = v.play(); if (p) p.catch(function () {});
   }
@@ -80,7 +87,7 @@
     orbLoops();
   }
   function orbLoops() {
-    var reach = small ? 0 : 1;
+    var reach = small || lite ? 0 : 1;
     orbs.forEach(function (o, i) {
       var d = Math.min((i - front + n) % n, (front - i + n) % n), src = filmOf[i] && $('.film-poster', filmOf[i]).dataset.loop;
       if (src && d <= reach && visible && intro === 1 && !document.hidden) playLoop(o, src); else stopLoop(o);
@@ -88,6 +95,11 @@
   }
   function tick(t) {
     raf = 0;
+    if (lite && !dragging && intro === 1 && t - last < 30) { wake(); return; }
+    if (!lite && last && intro === 1) { // a device that keeps missing frames switches itself to the light page
+      slow = t - last > 34 ? slow + 1 : Math.max(0, slow - 0.5);
+      if (slow > 40) { goLite(); orbLoops(); }
+    }
     var dt = Math.min(50, t - last || 16) / 1000; last = t;
     if (intro < 1) { intro = Math.min(1, intro + dt / 1.9); if (intro === 1) orbLoops(); }
     if (target !== null) {
@@ -100,7 +112,7 @@
     }
     draw(); wake();
   }
-  var hold = 0;
+  var hold = 0, slow = 0, at = 0;
   function wake() {
     if (raf || !visible || document.hidden || (th && th.open)) return;
     if (!paused || dragging || target !== null || vel || intro < 1) raf = requestAnimationFrame(tick);
@@ -144,14 +156,16 @@
     else if (k === 'play') openFilm(filmOf[front], b);
     else setPaused(!paused);
   });
-  var toggle = $('.motion-toggle');
+  var toggles = $$('.motion-toggle');
+  function markToggles() { toggles.forEach(function (b) { b.setAttribute('aria-pressed', String(paused)); b.setAttribute('aria-label', paused ? 'Play motion' : 'Pause motion'); }); }
   function setPaused(p) {
-    paused = p; document.dispatchEvent(new CustomEvent('victo-motion', { detail: p })); toggle.setAttribute('aria-pressed', String(p)); toggle.setAttribute('aria-label', p ? 'Play motion' : 'Pause motion');
+    paused = p; root.classList.toggle('still', p); document.dispatchEvent(new CustomEvent('victo-motion', { detail: p })); markToggles();
     if (p) $$('video').forEach(function (v) { v.pause(); });
-    else { orbLoops(); $$('[data-inview]').forEach(startInView); }
+    else { orbLoops(); $$('[data-inview]').forEach(startInView); showStep(at); }
     wake();
   }
-  toggle.setAttribute('aria-pressed', String(paused)); if (paused) toggle.setAttribute('aria-label', 'Play motion');
+  $('.look-pause').addEventListener('click', function () { setPaused(!paused); });
+  markToggles();
   reduce.addEventListener('change', function () { setPaused(reduce.matches); });
   new IntersectionObserver(function (es) { visible = es[0].isIntersecting; if (n && front >= 0) orbLoops(); wake(); }).observe(hero);
   document.addEventListener('visibilitychange', function () { if (front >= 0) orbLoops(); last = 0; wake(); });
@@ -159,8 +173,12 @@
   measure(); wake();
   if (document.fonts) document.fonts.ready.then(measure);
 
-  /* ---------- scroll: nav state, process light ---------- */
-  var steps = $$('.step h3'), queued = false;
+  /* ---------- scroll: nav state, about text ---------- */
+  var lit = $('.lit'), words = [], litN = -1, queued = false;
+  if (!reduce.matches) {
+    lit.innerHTML = lit.textContent.trim().split(/\s+/).map(function (w) { return '<span>' + w + '</span>'; }).join(' ');
+    words = $$('span', lit);
+  }
   function onScroll() {
     queued = false;
     var y = scrollY, dy = y - lastY;
@@ -168,41 +186,40 @@
     if (Math.abs(dy) > 6) { nav.classList.toggle('away', dy > 0 && y > 500 && !nav.classList.contains('open')); lastY = y; }
     if (reduce.matches) return;
     if (visible) scrollK = Math.min(1, y / (H || 1));
-    var vh = innerHeight;
-    steps.forEach(function (h) {
-      var r = h.getBoundingClientRect();
-      h.style.setProperty('--fill', Math.max(0, Math.min(1, (vh * 0.9 - r.top) / (vh * 0.42))).toFixed(3));
-    });
+    if (!words.length) return;
+    var r = lit.getBoundingClientRect(), vh = innerHeight;
+    if (r.top > vh || (r.bottom < 0 && litN === words.length)) return;
+    var k = Math.round(words.length * Math.max(0, Math.min(1, (vh * 0.88 - r.top) / (vh * 0.4))));
+    if (k !== litN) { litN = k; words.forEach(function (w, i) { w.classList.toggle('lit-on', i < k); }); }
   }
   addEventListener('scroll', function () { if (!queued) { queued = true; requestAnimationFrame(onScroll); } }, { passive: true });
   onScroll();
 
   /* ---------- wall: filters, show more, hover motion ---------- */
   var films = $$('.film'), filters = $$('.filter'), more = $('#more'), wall = $('#wall');
-  var current = 'all', expanded = false;
-  function firstCount() { return innerWidth < 600 ? 8 : innerWidth < 1100 ? 11 : 14; }
+  var current = 'all', expanded = false, paddles = $$('[data-shelf]');
   function applyFilter() {
-    var shown = 0, total = 0, cap = current === 'all' && !expanded ? firstCount() : Infinity;
-    films.forEach(function (f) {
-      var ok = current === 'all' || f.dataset.cat.split(' ').indexOf(current) > -1;
-      if (ok) total++;
-      f.hidden = !ok || shown >= cap;
-      if (!f.hidden) shown++;
-    });
-    wall.classList.toggle('capped', shown < total);
-    if (shown < total) { // never leave a half-empty last row above the button
-      var vis = films.filter(function (f) { return !f.hidden; }), top = vis[vis.length - 1].offsetTop;
-      var row = vis.filter(function (f) { return f.offsetTop === top; }), end = row[row.length - 1];
-      if (row.length < vis.length && end.offsetLeft + end.offsetWidth < wall.offsetLeft + wall.clientWidth * 0.94) row.forEach(function (f) { f.hidden = true; shown--; });
-    }
-    more.hidden = shown === total;
+    var shown = 0;
+    films.forEach(function (f) { f.hidden = current !== 'all' && f.dataset.cat.split(' ').indexOf(current) < 0; if (!f.hidden) shown++; });
+    wall.classList.toggle('grid', expanded);
+    more.textContent = expanded ? 'Show less' : 'Show all ' + shown + ' videos';
+    more.setAttribute('aria-expanded', String(expanded));
+    edges();
     return shown;
   }
+  function edges() {
+    var x = wall.scrollLeft, end = wall.scrollWidth - wall.clientWidth;
+    paddles[0].disabled = x < 8; paddles[1].disabled = x > end - 8;
+    $('#paddles').style.visibility = expanded || end < 8 ? 'hidden' : '';
+  }
+  var edgeQ = 0;
+  wall.addEventListener('scroll', function () { if (!edgeQ) edgeQ = setTimeout(function () { edgeQ = 0; edges(); }, 120); }, { passive: true });
+  paddles.forEach(function (b) { b.addEventListener('click', function () { wall.scrollBy({ left: +b.dataset.shelf * wall.clientWidth * 0.75, behavior: reduce.matches ? 'auto' : 'smooth' }); }); });
   function setFilter(cat, quiet) {
     current = cat; var btn;
     filters.forEach(function (b) { var on = b.dataset.category === cat; b.setAttribute('aria-pressed', String(on)); if (on) btn = b; });
     $('#filter-desc').textContent = btn.dataset.desc;
-    var c = applyFilter();
+    var c = applyFilter(); wall.scrollLeft = 0;
     if (!quiet) $('#filter-status').textContent = 'Showing ' + c + ' videos in ' + btn.firstChild.textContent.trim() + '.';
     if (!quiet && !reduce.matches && wall.animate) films.filter(function (f) { return !f.hidden; }).slice(0, 14).forEach(function (f, i) {
       f.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: i * 28, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' });
@@ -210,13 +227,11 @@
   }
   filters.forEach(function (b) { b.addEventListener('click', function () { setFilter(b.dataset.category); }); });
   more.addEventListener('click', function () {
-    var before = films.filter(function (f) { return !f.hidden; }).length;
-    expanded = true; applyFilter();
-    $('.film-poster', films[before]).focus({ preventScroll: true });
+    expanded = !expanded; applyFilter();
+    if (!expanded) $('#work').scrollIntoView({ behavior: 'auto' });
   });
   setFilter('all', true);
-  var wallW = innerWidth;
-  addEventListener('resize', function () { if (innerWidth !== wallW) { wallW = innerWidth; if (!more.hidden) applyFilter(); } });
+  addEventListener('resize', edges);
   $$('.film-poster img').forEach(function (img) { img.addEventListener('error', function () { img.style.display = 'none'; }); });
 
   function startInView(el) { playLoop(el, loopSrc(el)); }
@@ -228,7 +243,6 @@
       else { delete e.target.dataset.inview; stopLoop(e.target); }
     });
   }, { threshold: 0.75 });
-  $$('.svc-img').forEach(function (b) { io.observe(b); });
   if (hover.matches) loopBoxes.forEach(function (b) {
     b.addEventListener('pointerenter', function () { playLoop(b, b.dataset.loop); });
     b.addEventListener('pointerleave', function () { stopLoop(b); });
@@ -236,6 +250,38 @@
     b.addEventListener('blur', function () { stopLoop(b); });
   });
   else loopBoxes.forEach(function (b) { io.observe(b); });
+
+  /* ---------- reveals, counters, service graphics ---------- */
+  function count(el) {
+    var to = +el.dataset.count, t0 = 0;
+    if (reduce.matches) return;
+    requestAnimationFrame(function f(t) { t0 = t0 || t; var k = Math.min(1, (t - t0) / 1100); el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(f); });
+  }
+  var seen = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (!e.isIntersecting) return; seen.unobserve(e.target); e.target.classList.add('in'); $$('[data-count]', e.target).forEach(count); });
+  }, { rootMargin: '0px 0px -8% 0px' });
+  $$('.rise').forEach(function (el) { seen.observe(el); });
+  var live = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle('live', e.isIntersecting); }); }, { threshold: 0.2 });
+  $$('.svc,.free-grid').forEach(function (el) { live.observe(el); });
+  var svcIO = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (e.isIntersecting) { e.target.dataset.inview = '1'; startInView(e.target); } else { delete e.target.dataset.inview; stopLoop(e.target); }
+    });
+  }, { threshold: 0.4 });
+  $$('.svc-img').forEach(function (b) { svcIO.observe(b); });
+
+  /* ---------- process: four steps, one picture ---------- */
+  var look = $('#look'), stepEls = $$('.step'), scs = $$('.sc'), fin = $('.final'), lookOn = false, touched = false;
+  function showStep(i) {
+    at = i;
+    stepEls.forEach(function (s, k) { s.classList.toggle('on', k === i); $('button', s).setAttribute('aria-expanded', String(k === i)); });
+    scs.forEach(function (s, k) { s.classList.toggle('on', k === i); });
+    look.classList.toggle('run', lookOn && !touched && !reduce.matches);
+    if (i === 3 && lookOn) playLoop(fin, fin.dataset.loop); else stopLoop(fin);
+  }
+  $('.steps').addEventListener('click', function (e) { var b = e.target.closest('[data-step]'); if (b) { touched = true; showStep(+b.dataset.step); } });
+  $('.steps').addEventListener('animationend', function (e) { if (e.animationName === 'fill' && !touched) showStep((at + 1) % 4); });
+  new IntersectionObserver(function (es) { lookOn = es[0].isIntersecting; showStep(at); }, { threshold: 0.35 }).observe(look);
 
   /* ---------- theatre ---------- */
   var th = $('#theatre'), screenEl = $('#th-screen'), now = null, opener = null;
@@ -278,7 +324,7 @@
   th.addEventListener('close', function () {
     screenEl.replaceChildren(); document.documentElement.style.overflow = '';
     if (opener) opener.focus({ preventScroll: true });
-    last = 0; wake(); if (visible) orbLoops(); $$('[data-inview]').forEach(startInView);
+    last = 0; wake(); if (visible) orbLoops(); $$('[data-inview]').forEach(startInView); showStep(at);
   });
 
   /* old deep links: #category-vsl and #film-murad still work */
@@ -288,7 +334,7 @@
       var c = id.slice(9);
       if (filters.some(function (b) { return b.dataset.category === c; })) { setFilter(c); $('#work').scrollIntoView(); }
     } else if (/^(ecommerce-|dtc-)?film-/.test(id) && (el = document.getElementById(id.replace(/^(ecommerce|dtc)-/, '')))) {
-      expanded = true; setFilter('all', true); el.scrollIntoView({ block: 'center' });
+      setFilter('all', true); el.scrollIntoView({ block: 'center', inline: 'center' });
     }
   }
   addEventListener('hashchange', fromHash); if (location.hash) fromHash();

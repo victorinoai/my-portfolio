@@ -29,7 +29,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/site.css?v=10" />
+  <link rel="stylesheet" href="assets/site.css?v=11" />
   <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -93,14 +93,15 @@
 
   <section class="work" id="work" aria-labelledby="work-heading">
     <div class="wrap">
-      <div class="work-top">
+      <div class="work-top rise">
         <h2 class="h2" id="work-heading">AI Video Ad Portfolio</h2>
-        <p class="work-lead">42 videos in 13 categories. Full video production from concept to final edit, powered by AI tools. Every video is labelled as a client project, a portfolio piece or an editing test.</p>
+        <p class="tally"><b data-count="43">43</b> videos in <b data-count="13">13</b> categories.</p>
+        <p class="work-lead">Full video production from concept to final edit, powered by AI tools. Every video is labelled as a client project, a portfolio piece or an editing test.</p>
       </div>
       <div class="filters" role="group" aria-label="Filter AI video portfolio">
-        <button type="button" class="filter" data-category="all" aria-pressed="true" data-desc="Explore AI video ads, creative concepts, and client work. Choose a category, then press play.">All work <span>42</span></button>
+        <button type="button" class="filter" data-category="all" aria-pressed="true" data-desc="Explore AI video ads, creative concepts, and client work. Choose a category, then press play.">All work <span>43</span></button>
         <button type="button" class="filter" id="category-ugc" data-category="ugc" aria-pressed="false" data-desc="Creator-style concepts, expert-led presentations, and product storytelling.">AI UGC Ads <span>7</span></button>
-        <button type="button" class="filter" id="category-3d" data-category="3d" aria-pressed="false" data-desc="Stylized character animation and product-led visual storytelling.">AI 3D Animation Ads <span>4</span></button>
+        <button type="button" class="filter" id="category-3d" data-category="3d" aria-pressed="false" data-desc="Stylized character animation and product-led visual storytelling.">AI 3D Animation Ads <span>5</span></button>
         <button type="button" class="filter" id="category-claymation" data-category="claymation" aria-pressed="false" data-desc="Tactile animated worlds, memorable characters, and visual metaphors.">AI Claymation <span>3</span></button>
         <button type="button" class="filter" id="category-singing" data-category="singing" aria-pressed="false" data-desc="Song-led ads where animated characters sing the product story.">AI Singing Ads <span>4</span></button>
         <button type="button" class="filter" id="category-podcast" data-category="podcast" aria-pressed="false" data-desc="Conversation-led concepts with presenter dialogue and supporting visuals.">AI Podcast Ads <span>4</span></button>
@@ -110,12 +111,13 @@
         <button type="button" class="filter" id="category-2d" data-category="2d" aria-pressed="false" data-desc="Cartoon-style storytelling with clear characters, callouts and captions.">AI 2D Animation Ads <span>3</span></button>
         <button type="button" class="filter" id="category-real" data-category="real" aria-pressed="false" data-desc="Edits cut from real creator and product footage, with captions, pacing and sound.">Real Footage Ads <span>6</span></button>
         <button type="button" class="filter" id="category-ecommerce" data-category="ecommerce" aria-pressed="false" data-desc="Product-focused AI ads for DTC and e-commerce brands across supplements, skincare, wellness, grooming, and direct-response products.">AI E-commerce <span>14</span></button>
-        <button type="button" class="filter" id="category-dtc" data-category="dtc" aria-pressed="false" data-desc="Direct-to-consumer product ads featuring problem-solution hooks, expert-led storytelling, demonstrations, and product-focused creative for paid social.">AI DTC Ads <span>33</span></button>
+        <button type="button" class="filter" id="category-dtc" data-category="dtc" aria-pressed="false" data-desc="Direct-to-consumer product ads featuring problem-solution hooks, expert-led storytelling, demonstrations, and product-focused creative for paid social.">AI DTC Ads <span>34</span></button>
         <button type="button" class="filter" id="category-service" data-category="service" aria-pressed="false" data-desc="Ads for services instead of products: consulting, photography, online training and online consultations.">Service Ads <span>4</span></button>
       </div>
       <p class="filter-desc" id="filter-desc">Explore AI video ads, creative concepts, and client work. Choose a category, then press play.</p>
       <p class="sr" id="filter-status" role="status"></p>
-      <div class="wall" id="wall">
+    </div>
+    <div class="wall" id="wall" tabindex="-1">
       <article class="film" id="film-primally-pure" data-cat="ugc ecommerce dtc" style="--ar:0.5625" aria-labelledby="title-primally-pure">
         <a class="film-poster" href="https://vimeo.com/1232986808" target="_blank" rel="noopener noreferrer" data-vimeo="1232986808" data-loop="media/loops/primally-pure.mp4" aria-label="Play Primally Pure (AI UGC Ads)">
           <img src="images/portfolio/primally-pure.webp" alt="Primally Pure: AI UGC ad video by VICTO" width="360" height="640" loading="lazy" decoding="async">
@@ -128,16 +130,16 @@
           <div class="work-row"><span class="work-row-label">Problem</span><p>A skincare product needed a compelling product video in a UGC ad style.</p></div><div class="work-row"><span class="work-row-label">What I did</span><p>Handled the full video production from concept through final edit, including product shots, UGC-style scenes, captions, and voiceover.</p></div><div class="work-row"><span class="work-row-label">Result</span><p>Completed personal portfolio sample; no client performance data available.</p></div><div class="work-row"><span class="work-row-label">Tools</span><div class="tools-list"><span class="tool-tag">Claude</span><span class="tool-tag">Flow by Google</span><span class="tool-tag">ElevenLabs</span><span class="tool-tag">CapCut</span></div></div><div class="work-row"><span class="work-row-label">Video format</span><p>0:45 · 1080 × 1920 · Vertical</p></div>
         </div>
       </article>
-      <article class="film" id="film-golden-ratio-frequency" data-cat="3d" style="--ar:0.5625" aria-labelledby="title-golden-ratio-frequency">
-        <a class="film-poster" href="https://vimeo.com/1250096125" target="_blank" rel="noopener noreferrer" data-vimeo="1250096125" data-loop="media/loops/golden-ratio-frequency.mp4" aria-label="Play Golden Ratio Frequency (AI 3D Animation Ads)">
-          <img src="images/portfolio/golden-ratio-frequency.webp" alt="Golden Ratio Frequency: AI 3D Animation Ads video by VICTO" width="360" height="640" loading="lazy" decoding="async">
-          <span class="film-dur">0:23</span>
+      <article class="film" id="film-tethr-one-shot-hook" data-cat="3d dtc" style="--ar:0.5625" aria-labelledby="title-tethr-one-shot-hook">
+        <a class="film-poster" href="https://vimeo.com/1257943884" target="_blank" rel="noopener noreferrer" data-vimeo="1257943884" data-loop="media/loops/tethr-one-shot-hook.mp4" aria-label="Play Tethr One-Shot Hook (AI 3D Animation Ads)">
+          <img src="images/portfolio/tethr-one-shot-hook.webp" alt="Tethr One-Shot Hook: AI 3D Animation Ads video by VICTO" width="360" height="640" loading="lazy" decoding="async">
+          <span class="film-dur">0:11</span>
         </a>
-        <h3 class="film-title" id="title-golden-ratio-frequency">Golden Ratio Frequency</h3>
-        <p class="film-type">AI 3D Animation Ads · AI video portfolio</p>
+        <h3 class="film-title" id="title-tethr-one-shot-hook">Tethr One-Shot Hook</h3>
+        <p class="film-type">AI 3D Animation Ads · Client project</p>
         <div class="film-info" hidden>
-          <p class="film-summary">A 3D octopus character with headphones goes from stressed to calm.</p>
-          <div class="work-row"><span class="work-row-label">Creative focus</span><p>Pixar-style character story with bold word-by-word captions.</p></div><div class="work-row"><span class="work-row-label">Video format</span><p>0:23 · 1080 × 1920 · Vertical</p></div>
+          <p class="film-summary">A frayed cheap lanyard gives way to the Tethr phone tether, down to the steel core of its cable, in one unbroken shot.</p>
+          <div class="work-row"><span class="work-row-label">Creative focus</span><p>One continuous camera move with no cuts, macro product detail, and captions timed to the voiceover.</p></div><div class="work-row"><span class="work-row-label">Video format</span><p>0:11 · 1080 × 1920 · Vertical</p></div>
         </div>
       </article>
       <article class="film" id="film-clay-workshop" data-cat="claymation dtc" style="--ar:0.5625" aria-labelledby="title-clay-workshop">
@@ -248,16 +250,16 @@
           <div class="work-row"><span class="work-row-label">Creative focus</span><p>AI-generated cast, a shoe toss that links two scenes, and one-word captions timed to the voice.</p></div><div class="work-row"><span class="work-row-label">Video format</span><p>0:27 · 1080 × 1920 · Vertical</p></div>
         </div>
       </article>
-      <article class="film" id="film-every-country-bracelet" data-cat="3d dtc" style="--ar:0.5625" aria-labelledby="title-every-country-bracelet">
-        <a class="film-poster" href="https://vimeo.com/1250096133" target="_blank" rel="noopener noreferrer" data-vimeo="1250096133" data-loop="media/loops/every-country-bracelet.mp4" aria-label="Play Every Country Bracelet (AI 3D Animation Ads)">
-          <img src="images/portfolio/every-country-bracelet.webp" alt="Every Country Bracelet: AI 3D Animation Ads video by VICTO" width="360" height="640" loading="lazy" decoding="async">
+      <article class="film" id="film-golden-ratio-frequency" data-cat="3d" style="--ar:0.5625" aria-labelledby="title-golden-ratio-frequency">
+        <a class="film-poster" href="https://vimeo.com/1250096125" target="_blank" rel="noopener noreferrer" data-vimeo="1250096125" data-loop="media/loops/golden-ratio-frequency.mp4" aria-label="Play Golden Ratio Frequency (AI 3D Animation Ads)">
+          <img src="images/portfolio/golden-ratio-frequency.webp" alt="Golden Ratio Frequency: AI 3D Animation Ads video by VICTO" width="360" height="640" loading="lazy" decoding="async">
           <span class="film-dur">0:23</span>
         </a>
-        <h3 class="film-title" id="title-every-country-bracelet">Every Country Bracelet</h3>
+        <h3 class="film-title" id="title-golden-ratio-frequency">Golden Ratio Frequency</h3>
         <p class="film-type">AI 3D Animation Ads · AI video portfolio</p>
         <div class="film-info" hidden>
-          <p class="film-summary">A traveller at passport control shows off a bracelet with a charm for every country.</p>
-          <div class="work-row"><span class="work-row-label">Creative focus</span><p>Pixar-style dialogue scene built around a playful product reveal.</p></div><div class="work-row"><span class="work-row-label">Video format</span><p>0:23 · 1080 × 1920 · Vertical</p></div>
+          <p class="film-summary">A 3D octopus character with headphones goes from stressed to calm.</p>
+          <div class="work-row"><span class="work-row-label">Creative focus</span><p>Pixar-style character story with bold word-by-word captions.</p></div><div class="work-row"><span class="work-row-label">Video format</span><p>0:23 · 1080 × 1920 · Vertical</p></div>
         </div>
       </article>
       <article class="film" id="film-talking-perfume-bottle" data-cat="claymation ecommerce dtc" style="--ar:0.5625" aria-labelledby="title-talking-perfume-bottle">
@@ -356,16 +358,16 @@
           <div class="work-row"><span class="work-row-label">Problem</span><p>An acne-treatment product needed a more credible, education-led ad that could build trust around the skincare problem and solution instead of relying on a typical testimonial-style pitch.</p></div><div class="work-row"><span class="work-row-label">What I did</span><p>Built the concept around an authority and expert angle, using a skincare-professional-style presentation, clear problem-and-solution framing, product-focused visuals, supporting B-roll, captions, and voiceover to make the message feel informed, trustworthy, and easy to follow.</p></div><div class="work-row"><span class="work-row-label">Result</span><p>Completed personal portfolio sample demonstrating an expert-led skincare ad format designed to communicate product value through credibility and education; no client performance data available.</p></div><div class="work-row"><span class="work-row-label">Tools</span><div class="tools-list"><span class="tool-tag">Claude</span><span class="tool-tag">Flow by Google</span><span class="tool-tag">ElevenLabs</span><span class="tool-tag">CapCut</span></div></div><div class="work-row"><span class="work-row-label">Video format</span><p>0:57 · 1080 × 1920 · Vertical</p></div>
         </div>
       </article>
-      <article class="film" id="film-why-you-get-ghosted" data-cat="3d ecommerce dtc" style="--ar:0.5625" aria-labelledby="title-why-you-get-ghosted">
-        <a class="film-poster" href="https://vimeo.com/1250033939" target="_blank" rel="noopener noreferrer" data-vimeo="1250033939" data-loop="media/loops/why-you-get-ghosted.mp4" aria-label="Play Why You Get Ghosted (AI 3D Animation Ads)">
-          <img src="images/portfolio/why-you-get-ghosted.webp" alt="Why You Get Ghosted: AI 3D Animation Ads video by VICTO" width="360" height="640" loading="lazy" decoding="async">
-          <span class="film-dur">1:38</span>
+      <article class="film" id="film-every-country-bracelet" data-cat="3d dtc" style="--ar:0.5625" aria-labelledby="title-every-country-bracelet">
+        <a class="film-poster" href="https://vimeo.com/1250096133" target="_blank" rel="noopener noreferrer" data-vimeo="1250096133" data-loop="media/loops/every-country-bracelet.mp4" aria-label="Play Every Country Bracelet (AI 3D Animation Ads)">
+          <img src="images/portfolio/every-country-bracelet.webp" alt="Every Country Bracelet: AI 3D Animation Ads video by VICTO" width="360" height="640" loading="lazy" decoding="async">
+          <span class="film-dur">0:23</span>
         </a>
-        <h3 class="film-title" id="title-why-you-get-ghosted">Why You Get Ghosted</h3>
+        <h3 class="film-title" id="title-every-country-bracelet">Every Country Bracelet</h3>
         <p class="film-type">AI 3D Animation Ads · AI video portfolio</p>
         <div class="film-info" hidden>
-          <p class="film-summary">A 3D-animated explainer on why perfect first dates still end in silence.</p>
-          <div class="work-row"><span class="work-row-label">Creative focus</span><p>Short-form 3D explainer style with a question hook and a candle-lit date scene.</p></div><div class="work-row"><span class="work-row-label">Video format</span><p>1:38 · 1080 × 1920 · Vertical</p></div>
+          <p class="film-summary">A traveller at passport control shows off a bracelet with a charm for every country.</p>
+          <div class="work-row"><span class="work-row-label">Creative focus</span><p>Pixar-style dialogue scene built around a playful product reveal.</p></div><div class="work-row"><span class="work-row-label">Video format</span><p>0:23 · 1080 × 1920 · Vertical</p></div>
         </div>
       </article>
       <article class="film" id="film-30th-birthday-hangover" data-cat="claymation dtc" style="--ar:0.5625" aria-labelledby="title-30th-birthday-hangover">
@@ -464,16 +466,16 @@
           <div class="work-row"><span class="work-row-label">Creative focus</span><p>Built around a blind-test hook and natural on-camera reactions.</p></div><div class="work-row"><span class="work-row-label">Video format</span><p>0:31 · 1080 × 1920 · Vertical</p></div>
         </div>
       </article>
-      <article class="film" id="film-varicose-veins" data-cat="3d dtc" style="--ar:0.5625" aria-labelledby="title-varicose-veins">
-        <a class="film-poster" href="https://vimeo.com/1250033952" target="_blank" rel="noopener noreferrer" data-vimeo="1250033952" aria-label="Play Varicose Veins (AI 3D Animation Ads)">
-          <img src="images/portfolio/varicose-veins.webp" alt="Varicose Veins: AI 3D Animation Ads video by VICTO" width="360" height="640" loading="lazy" decoding="async">
-          <span class="film-dur">0:59</span>
+      <article class="film" id="film-why-you-get-ghosted" data-cat="3d ecommerce dtc" style="--ar:0.5625" aria-labelledby="title-why-you-get-ghosted">
+        <a class="film-poster" href="https://vimeo.com/1250033939" target="_blank" rel="noopener noreferrer" data-vimeo="1250033939" data-loop="media/loops/why-you-get-ghosted.mp4" aria-label="Play Why You Get Ghosted (AI 3D Animation Ads)">
+          <img src="images/portfolio/why-you-get-ghosted.webp" alt="Why You Get Ghosted: AI 3D Animation Ads video by VICTO" width="360" height="640" loading="lazy" decoding="async">
+          <span class="film-dur">1:38</span>
         </a>
-        <h3 class="film-title" id="title-varicose-veins">Varicose Veins</h3>
+        <h3 class="film-title" id="title-why-you-get-ghosted">Why You Get Ghosted</h3>
         <p class="film-type">AI 3D Animation Ads · AI video portfolio</p>
         <div class="film-info" hidden>
-          <p class="film-summary">A 3D-animated explainer on varicose veins, set in a stylized digital space.</p>
-          <div class="work-row"><span class="work-row-label">Creative focus</span><p>Uses clean 3D character animation to show the body problem step by step.</p></div><div class="work-row"><span class="work-row-label">Video format</span><p>0:59 · 720 × 1280 · Vertical</p></div>
+          <p class="film-summary">A 3D-animated explainer on why perfect first dates still end in silence.</p>
+          <div class="work-row"><span class="work-row-label">Creative focus</span><p>Short-form 3D explainer style with a question hook and a candle-lit date scene.</p></div><div class="work-row"><span class="work-row-label">Video format</span><p>1:38 · 1080 × 1920 · Vertical</p></div>
         </div>
       </article>
       <article class="film" id="film-turned-50" data-cat="singing dtc" style="--ar:0.5625" aria-labelledby="title-turned-50">
@@ -548,6 +550,18 @@
           <div class="work-row"><span class="work-row-label">Creative focus</span><p>Uses a personal confession hook and a relaxed at-home setting.</p></div><div class="work-row"><span class="work-row-label">Video format</span><p>0:24 · 1080 × 1920 · Vertical</p></div>
         </div>
       </article>
+      <article class="film" id="film-varicose-veins" data-cat="3d dtc" style="--ar:0.5625" aria-labelledby="title-varicose-veins">
+        <a class="film-poster" href="https://vimeo.com/1250033952" target="_blank" rel="noopener noreferrer" data-vimeo="1250033952" aria-label="Play Varicose Veins (AI 3D Animation Ads)">
+          <img src="images/portfolio/varicose-veins.webp" alt="Varicose Veins: AI 3D Animation Ads video by VICTO" width="360" height="640" loading="lazy" decoding="async">
+          <span class="film-dur">0:59</span>
+        </a>
+        <h3 class="film-title" id="title-varicose-veins">Varicose Veins</h3>
+        <p class="film-type">AI 3D Animation Ads · AI video portfolio</p>
+        <div class="film-info" hidden>
+          <p class="film-summary">A 3D-animated explainer on varicose veins, set in a stylized digital space.</p>
+          <div class="work-row"><span class="work-row-label">Creative focus</span><p>Uses clean 3D character animation to show the body problem step by step.</p></div><div class="work-row"><span class="work-row-label">Video format</span><p>0:59 · 720 × 1280 · Vertical</p></div>
+        </div>
+      </article>
       <article class="film" id="film-mirror-ads" data-cat="real dtc" style="--ar:0.5625" aria-labelledby="title-mirror-ads">
         <a class="film-poster" href="https://vimeo.com/1250096164" target="_blank" rel="noopener noreferrer" data-vimeo="1250096164" data-loop="media/loops/mirror-ads.mp4" aria-label="Play Mirror Ads (Real Footage Ads)">
           <img src="images/portfolio/mirror-ads.webp" alt="Mirror Ads: Real Footage Ads video by VICTO" width="360" height="640" loading="lazy" decoding="async">
@@ -620,27 +634,32 @@
           <div class="work-row"><span class="work-row-label">Creative focus</span><p>Keeps the same product story while testing an alternate first impression and opening sequence.</p></div><div class="work-row"><span class="work-row-label">Video format</span><p>0:45 · 1080 × 1080 · Square</p></div>
         </div>
       </article>
+    </div>
+    <div class="wrap shelf-bar">
+      <button type="button" class="btn btn-line more" id="more" aria-expanded="false" aria-controls="wall">Show all 43 videos</button>
+      <div class="paddles" id="paddles">
+        <button type="button" class="ico" data-shelf="-1" aria-label="Previous videos"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button type="button" class="ico" data-shelf="1" aria-label="More videos"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
       </div>
-      <button type="button" class="btn btn-line more" id="more" hidden>Show all 42 videos</button>
     </div>
   </section>
 
   <section class="services" aria-labelledby="services-heading">
     <div class="wrap">
-      <h2 class="h2" id="services-heading">AI Video Ad Services</h2>
+      <h2 class="h2 rise" id="services-heading">AI Video Ad Services</h2>
       <div class="svc-grid">
-        <article class="svc">
-          <div class="svc-img"><img src="images/portfolio/beetroot-music-video.webp" data-loop="media/loops/beetroot-music-video.mp4" alt="Frame from the Beetroot Music Video ad" width="360" height="640" loading="lazy"></div>
+        <article class="svc rise">
+          <div class="vis v-fan"><img class="fan-l" src="images/portfolio/talking-perfume-bottle.webp" alt="" width="360" height="640" loading="lazy"><img class="fan-r" src="images/portfolio/every-country-bracelet.webp" alt="" width="360" height="640" loading="lazy"><div class="svc-img"><img src="images/portfolio/beetroot-music-video.webp" data-loop="media/loops/beetroot-music-video.mp4" alt="Frame from the Beetroot Music Video ad" width="360" height="640" loading="lazy"></div></div>
           <h3 class="h3">AI Product Video Ads</h3>
           <p>Product-focused video ads built to present your product clearly and give viewers a reason to consider it. We can create short-form or long-form ads based on your campaign needs.</p>
         </article>
-        <article class="svc">
-          <div class="svc-img"><img src="images/portfolio/mirror-ads.webp" data-loop="media/loops/mirror-ads.mp4" alt="Frame from the Mirror Ads real footage edit" width="360" height="640" loading="lazy"></div>
+        <article class="svc rise">
+          <div class="vis v-cut"><div class="svc-img"><img src="images/portfolio/mirror-ads.webp" data-loop="media/loops/mirror-ads.mp4" alt="Frame from the Mirror Ads real footage edit" width="360" height="640" loading="lazy"></div><div class="cutter" aria-hidden="true"><div class="clips"><i></i><i></i><i></i><i></i></div><div class="clips wave"><i></i><i></i></div><b class="head"></b></div></div>
           <h3 class="h3">AI Video Editing &amp; Post-Production</h3>
           <p>AI-powered editing and post-production that turns your footage or generated assets into a finished video. You get a clean, edited video ready to publish.</p>
         </article>
-        <article class="svc">
-          <div class="svc-img"><img src="images/portfolio/anxiety-turning-point.webp" data-loop="media/loops/anxiety-turning-point.mp4" alt="Frame from the Anxiety Turning Point ad" width="360" height="640" loading="lazy"></div>
+        <article class="svc rise">
+          <div class="vis v-voice"><div class="svc-img"><img src="images/portfolio/anxiety-turning-point.webp" data-loop="media/loops/anxiety-turning-point.mp4" alt="Frame from the Anxiety Turning Point ad" width="360" height="640" loading="lazy"></div><div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
           <h3 class="h3">AI UGC &amp; AI Avatar Ads</h3>
           <p>AI avatar, faceless, and other AI-powered video formats created for brands that need content without a traditional filming setup. You get a complete video from concept through final edit.</p>
         </article>
@@ -650,22 +669,41 @@
 
   <section class="process" id="process" aria-labelledby="process-heading">
     <div class="wrap">
-      <div class="process-top">
+      <div class="process-top rise">
         <h2 class="h2" id="process-heading">How an AI Video Ad Gets Made</h2>
         <p>We start by understanding your product or service and the goal of the video before production begins. You know what we're creating before we start.</p>
       </div>
-      <ol class="steps">
-        <li class="step"><h3 data-t="Share Your Vision">Share Your Vision</h3><p>You tell us about your product or service, goals, and the type of video you want.</p></li>
-        <li class="step"><h3 data-t="Plan the Video">Plan the Video</h3><p>We turn your ideas into a script, storyboard, and production plan.</p></li>
-        <li class="step"><h3 data-t="Produce the Ad">Produce the Ad</h3><p>We create the video using AI-powered production and editing tools.</p></li>
-        <li class="step"><h3 data-t="Review &amp; Deliver">Review &amp; Deliver</h3><p>You review the finished video, we make the agreed revisions, and the final version is delivered.</p></li>
-      </ol>
+      <div class="look rise" id="look">
+        <div class="scene" id="scene" aria-hidden="true">
+          <div class="sc s1 on">
+            <div class="brief"><span class="row"><em>Product or service</em><i></i></span><span class="row"><em>Goal</em><i></i></span><span class="row"><em>Type of video</em><span class="chips"><u>UGC</u><u class="pick">Claymation</u><u>Podcast</u><u>VSL</u></span></span></div>
+          </div>
+          <div class="sc s2">
+            <div class="board"><figure><img src="images/process/clay-1.webp" alt="" width="240" height="426" loading="lazy"><i></i><i></i></figure><figure><img src="images/process/clay-2.webp" alt="" width="240" height="426" loading="lazy"><i></i><i></i></figure><figure><img src="images/process/clay-3.webp" alt="" width="240" height="426" loading="lazy"><i></i><i></i></figure></div>
+          </div>
+          <div class="sc s3">
+            <div class="stack"><div class="ly l1"><img src="images/process/clay-3.webp" alt="" width="240" height="426" loading="lazy"></div><div class="ly l2"><svg viewBox="0 0 24 24"><path class="solid" d="M8 5v14l11-7z"/></svg></div><div class="ly l3"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="ly l4"><i></i><i></i></div></div>
+            <ul class="tags"><li>Captions</li><li>Voice</li><li>Video</li><li>Image</li></ul>
+          </div>
+          <div class="sc s4">
+            <div class="final" data-loop="media/loops/clay-workshop.mp4"><img src="images/portfolio/clay-workshop.webp" alt="" width="360" height="640" loading="lazy"></div>
+            <span class="done"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Final version</span>
+          </div>
+        </div>
+        <ol class="steps">
+          <li class="step on"><h3><button type="button" aria-expanded="true" aria-controls="step-1" data-step="0"><span>Share Your Vision</span></button></h3><div class="step-body" id="step-1"><p>You tell us about your product or service, goals, and the type of video you want.</p></div><b class="bar"></b></li>
+          <li class="step"><h3><button type="button" aria-expanded="false" aria-controls="step-2" data-step="1"><span>Plan the Video</span></button></h3><div class="step-body" id="step-2"><p>We turn your ideas into a script, storyboard, and production plan.</p></div><b class="bar"></b></li>
+          <li class="step"><h3><button type="button" aria-expanded="false" aria-controls="step-3" data-step="2"><span>Produce the Ad</span></button></h3><div class="step-body" id="step-3"><p>We create the video using AI-powered production and editing tools.</p></div><b class="bar"></b></li>
+          <li class="step"><h3><button type="button" aria-expanded="false" aria-controls="step-4" data-step="3"><span>Review &amp; Deliver</span></button></h3><div class="step-body" id="step-4"><p>You review the finished video, we make the agreed revisions, and the final version is delivered.</p></div><b class="bar"></b></li>
+        </ol>
+        <button type="button" class="ico motion-toggle look-pause" aria-pressed="false" aria-label="Pause motion"><svg viewBox="0 0 24 24"><path class="i-pause" d="M9 6v12M15 6v12"/><path class="i-go" d="M5 12a7 7 0 1 1 2 5M5 20v-4h4"/></svg></button>
+      </div>
     </div>
   </section>
 
   <section class="free" id="start" aria-labelledby="test-heading">
     <span id="free-test"></span>
-    <div class="wrap free-grid">
+    <div class="wrap"><div class="free-grid rise">
       <div class="free-copy">
         <h2 class="h2" id="test-heading">Tell Us About Your Ad</h2>
         <p>Send us your product page or website and what you have in mind.</p>
@@ -673,6 +711,7 @@
           <li>9:16, 4:5 and 16:9, with captions and sound</li>
           <li>Built from your real product or service and your own claims</li>
         </ul>
+        <div class="ratios" aria-hidden="true"><i><b>9:16</b></i><i><b>4:5</b></i><i><b>16:9</b></i></div>
       </div>
       <form class="form" id="test-form" action="mailto:victorino.rhv@gmail.com" method="post" enctype="text/plain">
         <div class="field"><label for="f-link">Product page or website</label><input id="f-link" name="link" type="url" inputmode="url" autocomplete="url" placeholder="https://" required maxlength="300" aria-describedby="e-link"><p class="err" id="e-link"></p></div>
@@ -685,18 +724,18 @@
         </div>
         <p class="form-note" id="test-status" role="status">We fill in the email, you press send. It goes straight to Reb at <a href="mailto:victorino.rhv@gmail.com">victorino.rhv@gmail.com</a>.</p>
       </form>
-    </div>
+    </div></div>
   </section>
 
   <section class="about" id="about" aria-labelledby="about-heading">
     <div class="wrap about-grid">
-      <figure class="about-photo"><img src="images/hero-landscape.webp" alt="Reb Howard Victorino, founder of VICTO AI video ad studio, in profile against red light" width="1672" height="941" loading="lazy"><figcaption>Reb Howard Victorino, Founder &amp; AI Creative Director</figcaption></figure>
+      <figure class="about-photo rise"><img src="images/hero-landscape.webp" alt="Reb Howard Victorino, founder of VICTO AI video ad studio, in profile against red light" width="1672" height="941" loading="lazy"><figcaption>Reb Howard Victorino, Founder &amp; AI Creative Director</figcaption></figure>
       <div>
-        <h2 class="h2" id="about-heading">AI Video Ads, Made by a Small Studio</h2>
-        <p>VICTO is an AI video ad studio founded in September 2026 by Reb Howard Victorino in Davao City, Philippines. We make ads for brands and businesses that need fresh creative every month without booking shoots or creators.</p>
+        <h2 class="h2 rise" id="about-heading">AI Video Ads, Made by a Small Studio</h2>
+        <p class="lit">VICTO is an AI video ad studio founded in September 2026 by Reb Howard Victorino in Davao City, Philippines. We make ads for brands and businesses that need fresh creative every month without booking shoots or creators.</p>
       </div>
     </div>
-    <div class="wrap faq">
+    <div class="wrap faq rise">
       <h2 class="h2 sm" id="faq-heading">Questions Clients Ask</h2>
       <div class="faq-list">
         <details class="faq-item"><summary>What does VICTO make?</summary><p>AI video ads for DTC brands: AI UGC ads, product ads, AI commercials, VSLs, podcast-style and newscast-style ads, claymation and 3D product ads. The studio focuses on skincare, supplement, wellness and pet care brands.</p></details>
@@ -711,7 +750,7 @@
     <canvas class="dots" aria-hidden="true"></canvas>
     <div class="veil" aria-hidden="true"></div>
     <div class="wrap">
-      <h2 class="contact-heading" id="contact-heading">Need an AI video ad for your business?</h2>
+      <h2 class="contact-heading rise" id="contact-heading">Need an AI video ad for your business?</h2>
       <p>Send us an email with what you sell and what you have in mind.</p>
       <div class="actions">
         <a href="mailto:victorino.rhv@gmail.com" class="btn btn-light">Send an Email</a>
@@ -750,7 +789,7 @@
     </div>
   </dialog>
 
-  <script src="assets/site.js?v=8" defer></script>
+  <script src="assets/site.js?v=9" defer></script>
   <script src="assets/dots.js?v=2" defer></script>
 </body>
 </html>
